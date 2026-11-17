@@ -24,11 +24,12 @@ import DocToolbar from "@/components/docs/DocToolbar.vue";
 import DocTableContextBar from "@/components/docs/DocTableContextBar.vue";
 import DocPageViewSheet from "@/components/docs/DocPageViewSheet.vue";
 import DocContinuousViewSheet from "@/components/docs/DocContinuousViewSheet.vue";
+import DocLinkModal from "@/components/docs/DocLinkModal.vue";
+import DocLinkBubble from "@/components/docs/DocLinkBubble.vue";
 import ErrorBoundary from "@/components/ui/ErrorBoundary.vue";
 import VaultAuthView from "@/components/ui/VaultAuthView.vue";
 
 import { useToast } from "@/composables/ui/useToast";
-import { useInput } from "@/composables/ui/useInput";
 import { useDocumentTitle } from "@/composables/app/useDocumentTitle";
 import { useKeyboardShortcuts } from "@/composables/app/useKeyboardShortcuts";
 import { useToolbarPosition } from "@/composables/ui/useToolbarPosition";
@@ -48,7 +49,6 @@ const { pathMatch } = defineProps<{ pathMatch?: string | string[] }>();
 
 const router = useRouter();
 const { showToast } = useToast();
-const { requestInput } = useInput();
 
 const segments = computed(() =>
   Array.isArray(pathMatch) ? pathMatch : pathMatch ? [pathMatch] : [],
@@ -238,23 +238,103 @@ function insertTable(rows: number, cols: number) {
   editor.value?.chain().focus().insertTable({ rows, cols, withHeaderRow: true }).run();
 }
 
-async function setLink() {
-  const previousUrl = editor.value?.getAttributes("link").url as string | undefined;
-  if (previousUrl) {
-    editor.value?.chain().focus().unsetLink().run();
-    return;
-  }
-  const url = await requestInput({
-    title: "Insert Link",
-    message: "Enter the URL you want to link to:",
-    placeholder: "https://example.com",
-    confirmLabel: "Add Link",
-  });
+// Link modal and link preview bubble state
+const isLinkModalOpen = ref(false);
+const linkModalText = ref("");
+const linkModalUrl = ref("");
+const isEditingLink = ref(false);
+const savedLinkSelection = ref<{ from: number; to: number }>({ from: 0, to: 0 });
 
-  if (!url) {
-    return;
+const isLinkBubbleOpen = ref(false);
+const linkBubbleUrl = ref("");
+const linkBubbleAnchorRect = ref<DOMRect | null>(null);
+
+function setLink() {
+  if (!editor.value) return;
+  const { from, to, empty } = editor.value.state.selection;
+  savedLinkSelection.value = { from, to };
+  const activeUrl = (editor.value.getAttributes("link").url as string) || "";
+  const selectedText = empty ? "" : editor.value.state.doc.textBetween(from, to, " ");
+
+  linkModalText.value = selectedText;
+  linkModalUrl.value = activeUrl;
+  isEditingLink.value = Boolean(activeUrl);
+  isLinkModalOpen.value = true;
+  isLinkBubbleOpen.value = false;
+}
+
+function handleApplyLink({ text, url }: { text: string; url: string }) {
+  if (!editor.value) return;
+  const { from, to } = savedLinkSelection.value;
+  const isCollapsed = from === to;
+
+  if (!isCollapsed) {
+    const existingText = editor.value.state.doc.textBetween(from, to, " ");
+    if (text && text !== existingText) {
+      editor.value
+        .chain()
+        .focus()
+        .setTextSelection({ from, to })
+        .insertContent({
+          type: "text",
+          text,
+          marks: [{ type: "link", attrs: { href: url } }],
+        })
+        .run();
+    } else {
+      editor.value.chain().focus().setTextSelection({ from, to }).setLink({ href: url }).run();
+    }
+  } else {
+    const displayText = text.trim() || url;
+    editor.value
+      .chain()
+      .focus()
+      .setTextSelection(from)
+      .insertContent({
+        type: "text",
+        text: displayText,
+        marks: [{ type: "link", attrs: { href: url } }],
+      })
+      .run();
   }
-  editor.value?.chain().focus().setLink({ href: url }).run();
+
+  isLinkModalOpen.value = false;
+}
+
+function handleUnlink() {
+  if (!editor.value) return;
+  const { from, to } = savedLinkSelection.value;
+  editor.value
+    .chain()
+    .focus()
+    .setTextSelection({ from, to })
+    .extendMarkRange("link")
+    .unsetLink()
+    .run();
+  isLinkModalOpen.value = false;
+  isLinkBubbleOpen.value = false;
+}
+
+function handleOpenLink(url: string) {
+  isLinkBubbleOpen.value = false;
+  if (url.startsWith("/")) {
+    router.push(url);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}
+
+function handleEditFromBubble() {
+  if (!editor.value) return;
+  const activeUrl = linkBubbleUrl.value;
+  const { from, to } = savedLinkSelection.value;
+  const selectedText = from !== to ? editor.value.state.doc.textBetween(from, to, " ") : "";
+
+  linkModalUrl.value = activeUrl;
+  linkModalText.value = selectedText;
+  isEditingLink.value = true;
+  isLinkBubbleOpen.value = false;
+  isLinkModalOpen.value = true;
 }
 
 // Tiptap Editor initialization
@@ -283,13 +363,18 @@ const tiptapEditor = useEditor({
           const { tr } = editor.value.state;
           tr.setNodeMarkup(foundPos, undefined, { ...node.attrs, checked });
           editor.value.view.dispatch(tr);
-          saveContent(currentDoc.value.id, editor.value.getJSON());
+          saveContent(currentDoc.value.id);
           return true;
         }
         return false;
       },
     }),
-    Link.configure({ openOnClick: false }),
+    Link.configure({
+      openOnClick: false,
+      autolink: true,
+      linkOnPaste: true,
+      defaultProtocol: "https",
+    }),
     Image,
     Placeholder.configure({ placeholder: "Start writing…" }),
     TextAlign.configure({ types: ["heading", "paragraph"] }),
@@ -325,22 +410,61 @@ const tiptapEditor = useEditor({
     }
   },
   onTransaction() {
-    if (editor.value?.view?.dom) {
-      const paginationElement = editor.value.view.dom.querySelector("[data-rm-pagination]");
-      const count = paginationElement?.children?.length || 1;
-      setPageCount(count);
-    }
+    if (!isPageView.value) return;
+    requestAnimationFrame(() => {
+      if (editor.value?.view?.dom && isPageView.value) {
+        const paginationElement = editor.value.view.dom.querySelector("[data-rm-pagination]");
+        const count = paginationElement?.children?.length || 1;
+        setPageCount(count);
+      }
+    });
   },
   editorProps: {
     handleClick(view, pos, event) {
       const target = event.target as HTMLElement;
       const link = target.closest("a");
-      if (link && (isReadMode.value || event.metaKey || event.ctrlKey)) {
+      if (!link) {
+        isLinkBubbleOpen.value = false;
+        return false;
+      }
+
+      const href = link.getAttribute("href") ?? "";
+
+      // In read mode, or with Cmd/Ctrl pressed: follow link directly
+      if (isReadMode.value || event.metaKey || event.ctrlKey) {
         event.preventDefault();
-        window.open(link.getAttribute("href") ?? "", "_blank", "noopener,noreferrer");
+        handleOpenLink(href);
         return true;
       }
-      return false;
+
+      // In edit mode (mobile touch or desktop click): show the floating link bubble
+      event.preventDefault();
+      linkBubbleUrl.value = href;
+      linkBubbleAnchorRect.value = link.getBoundingClientRect();
+      isLinkBubbleOpen.value = true;
+
+      let start = pos;
+      let end = pos;
+      while (
+        start > 0 &&
+        view.state.doc
+          .resolve(start - 1)
+          .marks()
+          .some((m) => m.type.name === "link")
+      ) {
+        start--;
+      }
+      while (
+        end < view.state.doc.content.size &&
+        view.state.doc
+          .resolve(end + 1)
+          .marks()
+          .some((m) => m.type.name === "link")
+      ) {
+        end++;
+      }
+      savedLinkSelection.value = { from: start, to: end };
+      return true;
     },
     handleDrop(view, event) {
       const files = [...(event.dataTransfer?.files ?? [])].filter((f) =>
@@ -357,6 +481,17 @@ const tiptapEditor = useEditor({
       return true;
     },
     handlePaste(view, event) {
+      const text = event.clipboardData?.getData("text/plain")?.trim();
+      // Smart Paste-to-Link: If text is a valid URL and user has text selected, wrap it!
+      if (text && !view.state.selection.empty) {
+        const isUrl = /^https?:\/\/[^\s]+$/i.test(text) || /^\/[^\s]+$/.test(text);
+        if (isUrl) {
+          event.preventDefault();
+          editor.value?.chain().focus().setLink({ href: text }).run();
+          return true;
+        }
+      }
+
       const files = [...(event.clipboardData?.files ?? [])].filter((f) =>
         f.type.startsWith("image/"),
       );
@@ -371,11 +506,11 @@ const tiptapEditor = useEditor({
       return true;
     },
   },
-  onUpdate({ editor: instance }) {
+  onUpdate() {
     if (!currentDoc.value) {
       return;
     }
-    saveContent(currentDoc.value.id, instance.getJSON());
+    saveContent(currentDoc.value.id);
   },
 });
 
@@ -712,6 +847,28 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </ErrorBoundary>
+
+        <!-- Link Insertion / Editing Modal -->
+        <DocLinkModal
+          :is-open="isLinkModalOpen"
+          :initial-text="linkModalText"
+          :initial-url="linkModalUrl"
+          :is-editing="isEditingLink"
+          @apply="handleApplyLink"
+          @unlink="handleUnlink"
+          @close="isLinkModalOpen = false"
+        />
+
+        <!-- Floating Link Preview & Action Bubble -->
+        <DocLinkBubble
+          :is-open="isLinkBubbleOpen"
+          :url="linkBubbleUrl"
+          :anchor-rect="linkBubbleAnchorRect"
+          @open="handleOpenLink"
+          @edit="handleEditFromBubble"
+          @unlink="handleUnlink"
+          @close="isLinkBubbleOpen = false"
+        />
       </div>
     </template>
   </div>

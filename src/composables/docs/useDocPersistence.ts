@@ -36,8 +36,11 @@ export function useDocPersistence(params: {
   const renameValue = ref("");
   let activeLoadToken = 0;
 
-  const saveContent = debounce(async (id: string, contentJSON: Record<string, unknown>) => {
-    await docsStore.updateDoc(id, { contentJSON });
+  const saveContent = debounce(async (id: string, optionalJSON?: Record<string, unknown>) => {
+    const contentJSON = optionalJSON ?? (editor.value ? editor.value.getJSON() : null);
+    if (contentJSON) {
+      await docsStore.updateDoc(id, { contentJSON });
+    }
   }, AUTOSAVE_DELAY_MS);
 
   function resolveFolderId(segs: string[]): string | null | undefined {

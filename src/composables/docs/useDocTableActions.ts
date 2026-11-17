@@ -35,7 +35,7 @@ export function useDocTableActions(params: { editor: { value: Editor | undefined
   );
 
   function getCurrentTableDimensions(): { rows: number; cols: number } | null {
-    if (!editor.value) {
+    if (!editor.value || !editor.value.isActive("table")) {
       return null;
     }
     const { $from } = editor.value.state.selection;
