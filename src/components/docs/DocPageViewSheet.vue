@@ -1,13 +1,13 @@
 <!-- src/components/docs/DocPageViewSheet.vue -->
 <script setup lang="ts">
 import { type Editor, EditorContent } from "@tiptap/vue-3";
-import { A4_SHEET_WIDTH_PX } from "@/composables/docs/usePageView";
+import { A4_SHEET_HEIGHT_PX, A4_SHEET_WIDTH_PX } from "@/composables/docs/usePageView";
 
 defineProps<{
   editor?: Editor;
   isReadMode: boolean;
   effectiveScale: number;
-  totalSheetHeight: number;
+  totalSheetHeight?: number;
 }>();
 </script>
 
@@ -16,7 +16,7 @@ defineProps<{
     class="page-view-sheet-wrapper"
     :style="{
       width: `${A4_SHEET_WIDTH_PX * effectiveScale}px`,
-      minHeight: `${totalSheetHeight * effectiveScale}px`,
+      minHeight: `${(totalSheetHeight || A4_SHEET_HEIGHT_PX) * effectiveScale}px`,
     }"
   >
     <div
@@ -30,7 +30,7 @@ defineProps<{
       <div
         class="page-view-sheet"
         :style="{
-          minHeight: `${totalSheetHeight}px`,
+          minHeight: `${totalSheetHeight || A4_SHEET_HEIGHT_PX}px`,
         }"
       >
         <EditorContent

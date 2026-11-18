@@ -17,7 +17,6 @@ import Underline from "@tiptap/extension-underline";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
 import { Markdown } from "@tiptap/markdown";
-import { PaginationPlus } from "tiptap-pagination-plus";
 
 import DocHeader from "@/components/docs/DocHeader.vue";
 import DocToolbar from "@/components/docs/DocToolbar.vue";
@@ -33,12 +32,7 @@ import { useToast } from "@/composables/ui/useToast";
 import { useDocumentTitle } from "@/composables/app/useDocumentTitle";
 import { useKeyboardShortcuts } from "@/composables/app/useKeyboardShortcuts";
 import { useToolbarPosition } from "@/composables/ui/useToolbarPosition";
-import {
-  A4_SHEET_GAP_PX,
-  A4_SHEET_HEIGHT_PX,
-  A4_SHEET_WIDTH_PX,
-  usePageView,
-} from "@/composables/docs/usePageView";
+import { A4_SHEET_HEIGHT_PX, usePageView } from "@/composables/docs/usePageView";
 import { useDocExport } from "@/composables/docs/useDocExport";
 import { useDocPersistence } from "@/composables/docs/useDocPersistence";
 import { useDocFileImport, fileToDataUrl } from "@/composables/docs/useDocFileImport";
@@ -389,34 +383,15 @@ const tiptapEditor = useEditor({
     ColorableTableCell,
     ColorableTableHeader,
     Markdown.configure({ markedOptions: { gfm: true } }),
-    PaginationPlus.configure({
-      enabled: isPageView.value,
-      pageHeight: A4_SHEET_HEIGHT_PX,
-      pageWidth: A4_SHEET_WIDTH_PX,
-      pageGap: A4_SHEET_GAP_PX,
-      marginTop: 76,
-      marginBottom: 76,
-      marginLeft: 68,
-      marginRight: 68,
-      pageBreakBackground: "var(--desk-bg, #ded6d8)",
-      footerRight: "Page {page}",
-    }),
   ],
-  onCreate({ editor: currentEditor }) {
-    if (isPageView.value) {
-      currentEditor.commands?.enablePagination?.();
-    } else {
-      currentEditor.commands?.disablePagination?.();
-    }
-  },
   onTransaction() {
     if (!isPageView.value) return;
     requestAnimationFrame(() => {
-      if (editor.value?.view?.dom && isPageView.value) {
-        const paginationElement = editor.value.view.dom.querySelector("[data-rm-pagination]");
-        const count = paginationElement?.children?.length || 1;
-        setPageCount(count);
-      }
+      if (!editor.value?.view?.dom) return;
+      const scrollHeight = editor.value.view.dom.scrollHeight;
+      const usablePageHeight = A4_SHEET_HEIGHT_PX - 152;
+      const count = Math.max(1, Math.ceil(scrollHeight / usablePageHeight));
+      setPageCount(count);
     });
   },
   editorProps: {
@@ -524,7 +499,6 @@ watch(
 
 watch(isPageView, (active) => {
   if (active) {
-    editor.value?.commands?.enablePagination?.();
     nextTick().then(() => {
       updateContainerWidth();
       if (
@@ -533,9 +507,14 @@ watch(isPageView, (active) => {
       ) {
         setZoom("fit");
       }
+      if (editor.value?.view?.dom) {
+        const scrollHeight = editor.value.view.dom.scrollHeight;
+        const usablePageHeight = A4_SHEET_HEIGHT_PX - 152;
+        setPageCount(Math.max(1, Math.ceil(scrollHeight / usablePageHeight)));
+      }
     });
   } else {
-    editor.value?.commands?.disablePagination?.();
+    setPageCount(1);
   }
 });
 

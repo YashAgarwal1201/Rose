@@ -22,6 +22,12 @@
   width: 100%;
 }
 
+.rose-editor-content.page-view-content .ProseMirror {
+  max-width: 100% !important;
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .rose-editor-content h1 {
   font-size: 2em;
   font-weight: 700;
