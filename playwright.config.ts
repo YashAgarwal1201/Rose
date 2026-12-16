@@ -34,7 +34,7 @@ export default defineConfig({
     /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
     actionTimeout: 0,
     /* Base URL to use in actions like `await page.goto('/')`. */
-    baseURL: process.env.CI ? "https://localhost:4176" : "https://localhost:5176",
+    baseURL: process.env.CI ? "http://localhost:4176" : "https://localhost:5176",
     ignoreHTTPSErrors: true,
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
@@ -105,7 +105,7 @@ export default defineConfig({
      * Playwright will re-use the local server if there is already a dev-server running.
      */
     command: process.env.CI ? "npx vite preview --port 4176" : "npm run dev",
-    url: process.env.CI ? "https://localhost:4176" : "https://localhost:5176",
+    url: process.env.CI ? "http://localhost:4176" : "https://localhost:5176",
     ignoreHTTPSErrors: true,
     reuseExistingServer: !process.env.CI,
   },

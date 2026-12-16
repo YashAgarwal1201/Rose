@@ -52,6 +52,31 @@ jobs:
       - name: Verify Module Federation remoteEntry.js
         run: test -s dist/assets/remoteEntry.js
 
+  e2e:
+    name: E2E (Playwright)
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle
+        run: npm run build
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
