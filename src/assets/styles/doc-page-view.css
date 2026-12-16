@@ -33,6 +33,7 @@
   flex-shrink: 0;
 }
 
+/* The A4 paper sheet: standard 794px width with 76px vertical and 68px horizontal margins */
 .page-view-sheet {
   width: 794px;
   min-height: 1123px;
@@ -117,12 +118,14 @@
 
 /* Inside paper sheet, typography mirrors print exactly */
 .page-view-sheet .rose-editor-content .ProseMirror {
-  max-width: 100% !important;
   width: 100%;
+  max-width: 100% !important;
   font-size: 11pt;
   line-height: 1.6;
   margin: 0;
   color: #2b1a1e;
+  min-height: calc(1123px - 152px);
+  outline: none;
 }
 
 /* Consistent document ink contrast inside paper sheet */
@@ -130,6 +133,10 @@
 .page-view-sheet .rose-editor-content h2,
 .page-view-sheet .rose-editor-content h3 {
   color: #2b1a1e;
+}
+
+.page-view-sheet .rose-editor-content p {
+  margin: 0.5rem 0;
 }
 
 .page-view-sheet .rose-editor-content p,
@@ -220,5 +227,38 @@
   .page-view-sheet,
   .continuous-doc-card {
     border: 2px solid CanvasText !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm 18mm;
+  }
+
+  .page-view-desk {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .page-view-sheet-wrapper,
+  .page-view-sheet-scaler,
+  .page-view-sheet {
+    width: 100% !important;
+    min-height: auto !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .rm-pages-wrapper,
+  .rm-first-page-header,
+  [data-rm-pagination],
+  .rm-pagination-gap,
+  .rm-page-header,
+  .rm-page-footer {
+    display: none !important;
   }
 }

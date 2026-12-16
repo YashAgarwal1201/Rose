@@ -1,5 +1,5 @@
 // src/composables/docs/useDocPersistence.ts
-import { ref, toRaw, nextTick, type ShallowRef } from "vue";
+import { nextTick, ref, type ShallowRef, toRaw } from "vue";
 import type { Router } from "vue-router";
 import type { Editor } from "@tiptap/core";
 import { useDocsStore } from "@/stores/docs";
@@ -36,8 +36,11 @@ export function useDocPersistence(params: {
   const renameValue = ref("");
   let activeLoadToken = 0;
 
-  const saveContent = debounce(async (id: string, contentJSON: Record<string, unknown>) => {
-    await docsStore.updateDoc(id, { contentJSON });
+  const saveContent = debounce(async (id: string, optionalJSON?: Record<string, unknown>) => {
+    const contentJSON = optionalJSON ?? (editor.value ? editor.value.getJSON() : null);
+    if (contentJSON) {
+      await docsStore.updateDoc(id, { contentJSON });
+    }
   }, AUTOSAVE_DELAY_MS);
 
   function resolveFolderId(segs: string[]): string | null | undefined {

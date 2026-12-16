@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import db from "@/db";
-import type { AppSettings } from "@/db/types";
+import type { AppSettings, LinkedDocOpenBehavior } from "@/db/types";
 
 const SETTINGS_ID = 1;
 
@@ -10,6 +10,7 @@ function createDefaultSettings(): AppSettings {
   return {
     createdAt: Date.now(),
     id: SETTINGS_ID,
+    linkedDocOpenBehavior: "split",
     onboardingCompleted: false,
     onboardingStep: 0,
     showActivityChart: true,
@@ -22,6 +23,7 @@ export const useSettingsStore = defineStore("settings", () => {
   const onboardingCompleted = ref(false);
   const onboardingStep = ref(0);
   const showActivityChart = ref(true);
+  const linkedDocOpenBehavior = ref<LinkedDocOpenBehavior>("split");
   const isLoaded = ref(false);
 
   function applySettings(settings: AppSettings) {
@@ -29,6 +31,7 @@ export const useSettingsStore = defineStore("settings", () => {
     onboardingCompleted.value = settings.onboardingCompleted;
     onboardingStep.value = settings.onboardingStep;
     showActivityChart.value = settings.showActivityChart ?? true;
+    linkedDocOpenBehavior.value = settings.linkedDocOpenBehavior ?? "split";
   }
 
   // Loads the singleton settings row, creating it with defaults on first run.
@@ -68,6 +71,10 @@ export const useSettingsStore = defineStore("settings", () => {
     await persist({ onboardingCompleted: true, onboardingStep: 0 });
   }
 
+  async function setLinkedDocOpenBehavior(behavior: LinkedDocOpenBehavior) {
+    await persist({ linkedDocOpenBehavior: behavior });
+  }
+
   // Used by the "Replay onboarding" button and by "Reset app completely".
   async function resetOnboarding() {
     await persist({ onboardingCompleted: false, onboardingStep: 0 });
@@ -76,10 +83,12 @@ export const useSettingsStore = defineStore("settings", () => {
   return {
     completeOnboarding,
     isLoaded,
+    linkedDocOpenBehavior,
     loadSettings,
     onboardingCompleted,
     onboardingStep,
     resetOnboarding,
+    setLinkedDocOpenBehavior,
     setOnboardingStep,
     showActivityChart,
     toggleActivityChart,

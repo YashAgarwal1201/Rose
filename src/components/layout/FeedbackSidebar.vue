@@ -26,11 +26,19 @@
     <div
       v-if="isOpen"
       ref="sidebarRef"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="feedback-sidebar-title"
       @keydown.escape="close"
       class="fixed top-0 right-0 h-full z-50 w-full max-w-3xl rounded-none md:rounded-l-xl! bg-rose-bg shadow-2xl flex flex-col border-l border-rose-border"
     >
       <div class="flex items-center justify-between p-5 shrink-0">
-        <h3 class="text-lg sm:text-xl md:text-2xl font-semibold text-rose-text">Let's connect</h3>
+        <h3
+          id="feedback-sidebar-title"
+          class="text-lg sm:text-xl md:text-2xl font-semibold text-rose-text"
+        >
+          Let's connect
+        </h3>
         <button
           class="p-2 hover:bg-rose-surface-alt rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-rose-primary"
           @click="close"
@@ -93,6 +101,30 @@
 
             <div class="divider" />
 
+            <!-- Decoy fields positioned off-screen (avoid display:none which bots detect) -->
+            <div
+              class="absolute left-[-9999px] top-[-9999px] h-0 w-0 opacity-0 overflow-hidden pointer-events-none"
+              aria-hidden="true"
+            >
+              <label for="referral-source">How did you hear about us?</label>
+              <input
+                id="referral-source"
+                name="referral_source"
+                v-model="referralSource"
+                type="text"
+                tabindex="-1"
+                autocomplete="new-password"
+              />
+              <label for="subscribe-updates">Receive product updates</label>
+              <input
+                id="subscribe-updates"
+                name="subscribe_updates"
+                v-model="subscribeUpdates"
+                type="checkbox"
+                tabindex="-1"
+              />
+            </div>
+
             <!-- Actions -->
             <div class="gap-3 grid grid-cols-2">
               <button
@@ -127,17 +159,51 @@ import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import { z } from "zod";
 import { useField, useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";
+import { useToast } from "@/composables/ui/useToast.ts";
 
 const { isOpen } = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ close: []; cancel: [] }>();
 
 const sidebarRef = ref<HTMLElement | null>(null);
+const referralSource = ref("");
+const subscribeUpdates = ref(false);
+const openedAt = ref<number>(0);
 const { activate, deactivate } = useFocusTrap(sidebarRef, { escapeDeactivates: false });
+
+const RATE_LIMIT_KEY = "rose_feedback_submissions";
+const RATE_LIMIT_MAX = 3;
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const MIN_SUBMIT_TIME_MS = 1500; // 1.5 seconds
+
+function getRecentSubmissions(): number[] {
+  try {
+    const raw = localStorage.getItem(RATE_LIMIT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as number[];
+    const cutoff = Date.now() - RATE_LIMIT_WINDOW_MS;
+    return parsed.filter((ts) => typeof ts === "number" && ts > cutoff);
+  } catch {
+    return [];
+  }
+}
+
+function recordSubmission() {
+  try {
+    const recent = getRecentSubmissions();
+    recent.push(Date.now());
+    localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(recent));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 watch(
   () => isOpen,
   (val) => {
     if (val) {
+      openedAt.value = Date.now();
+      referralSource.value = "";
+      subscribeUpdates.value = false;
       nextTick().then(() => activate());
     } else {
       deactivate();
@@ -167,19 +233,65 @@ const { value: name, errorMessage: nameError } = useField<string>("name");
 const { value: email, errorMessage: emailError } = useField<string>("email");
 const { value: message, errorMessage: messageError } = useField<string>("message");
 
-const submit = handleSubmit((values) => {
-  // Simulate network delay for animation effect
-  setTimeout(() => {
-    const targetEmail = import.meta.env.VITE_FEEDBACK_EMAIL || "support@rose-app.com";
-    const subject = encodeURIComponent(`App Feedback from ${values.name}`);
-    const body = encodeURIComponent(
-      `Name: ${values.name}\nEmail: ${values.email}\n\nMessage:\n${values.message}`,
-    );
+const { showToast } = useToast();
 
-    globalThis.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+function openMailtoFallback(values: { name: string; email: string; message: string }) {
+  const targetEmail = import.meta.env.VITE_FEEDBACK_EMAIL;
+  const subject = encodeURIComponent(`Rose Journal App Feedback from ${values.name}`);
+  const body = encodeURIComponent(
+    `Name: ${values.name}\nEmail: ${values.email}\n\nMessage:\n${values.message}`,
+  );
+  globalThis.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
+}
 
+const submit = handleSubmit(async (values) => {
+  // Honeypot & timing check: silently succeed for bots without hitting API
+  if (
+    referralSource.value.trim() !== "" ||
+    subscribeUpdates.value ||
+    Date.now() - openedAt.value < MIN_SUBMIT_TIME_MS
+  ) {
+    showToast("Feedback sent! Thank you.", "success");
     emit("close");
-  }, 600);
+    return;
+  }
+
+  // Client-side rate limiting
+  const recentSubmissions = getRecentSubmissions();
+  if (recentSubmissions.length >= RATE_LIMIT_MAX) {
+    showToast("Too many feedback requests. Please try again later.", "warning");
+    return;
+  }
+
+  try {
+    const apiUrl = import.meta.env.VITE_FEEDBACK_API_URL;
+    if (!apiUrl) {
+      throw new Error("VITE_FEEDBACK_API_URL is not configured");
+    }
+
+    const response = await fetch(apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: values.name,
+        email: values.email,
+        message: values.message,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Feedback API responded with status ${response.status}`);
+    }
+
+    recordSubmission();
+    showToast("Feedback sent! Thank you.", "success");
+    emit("close");
+  } catch (error) {
+    console.error("Failed to submit feedback:", error);
+    showToast("Failed to send feedback. Opening your email app instead.", "error");
+    openMailtoFallback(values);
+    emit("close");
+  }
 });
 
 function close() {

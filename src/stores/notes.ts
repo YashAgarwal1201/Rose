@@ -11,6 +11,7 @@ import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
 import { useTrashStore } from "./trash";
 import { encryptJSONField, decryptJSONField, encryptField, decryptField } from "@/utils/crypto";
+import { syncRenamedEntityTitle } from "@/utils/workspaceSync";
 
 export const useNotesStore = defineStore("notes", () => {
   const notes = ref<Note[]>([]);
@@ -141,6 +142,9 @@ export const useNotesStore = defineStore("notes", () => {
     }
 
     await db.notes.update(id, sanitized);
+    if (changes.title) {
+      await syncRenamedEntityTitle("note", id, changes.title);
+    }
     if ("canvasJSON" in changes) {
       await useActivityStore().record("note_updated", id);
     }
@@ -227,6 +231,19 @@ export const useNotesStore = defineStore("notes", () => {
     await loadNotes();
   }
 
+  async function togglePinNote(id: string) {
+    const note = notes.value.find((n) => n.id === id) ?? (await db.notes.get(id));
+    if (!note) {
+      return;
+    }
+    const pinnedAt = note.pinnedAt ? null : Date.now();
+    await db.notes.update(id, { pinnedAt });
+    const inMemory = notes.value.find((n) => n.id === id);
+    if (inMemory) {
+      inMemory.pinnedAt = pinnedAt;
+    }
+  }
+
   return {
     createNote,
     deleteNote,
@@ -235,6 +252,7 @@ export const useNotesStore = defineStore("notes", () => {
     loadNotes,
     moveNote,
     notes,
+    togglePinNote,
     touchNote,
     updateNote,
   };

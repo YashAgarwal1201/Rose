@@ -5,6 +5,8 @@ import FeedbackSidebar from "@/components/layout/FeedbackSidebar.vue";
 describe("FeedbackSidebar.vue", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200 } as Response));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200 } as Response));
   });
 
   it("renders when isOpen is true and submits form", async () => {

@@ -25,8 +25,8 @@ Development is organized by feature flows.
 - [x] Add branding assets (favicon, logo, Open Graph tags)
 - [x] Responsive layout pass across desktop and mobile widths (bottom nav sidebar, mobile drawers, FAB actions)
 - [ ] Responsive layout validation on tablet widths
-- [ ] Accessibility pass — partial: focus-visible rings and `aria-labelledby`/`aria-describedby` are used throughout Settings and dialogs, but folder tree keyboard navigation specifically hasn't been addressed
-- [ ] Performance check: large numbers of todos/notes/docs, IndexedDB query performance
+- [x] Accessibility pass — `FolderTree.vue` keyboard navigation (`role="tree"`, `aria-expanded`, arrow keys), `role="dialog"` / `aria-modal` / `aria-labelledby` across modals and drawers (`FeedbackSidebar.vue`, `FolderTreeDrawer.vue`), and `aria-disabled="false"` on inline creation inputs in `MixedExplorerGrid.vue`
+- [x] Performance check: large numbers of todos/notes/docs, IndexedDB query performance (`src/__tests__/db/performance.test.ts` — 2,100-record bulk insert & indexed query benchmark)
 
 ## Folders & Explorer
 
@@ -54,7 +54,7 @@ Development is organized by feature flows.
 - [x] Todo list "properties" info panel (counts, created/modified timestamps)
 - [x] Unit tests: Dexie store logic (add/update/delete/move folder & todo)
 - [x] Component tests: folder tree interactions, todo list rendering
-- [ ] E2E test: create folder → add todo → mark done → refresh page → data persists
+- [x] E2E test: onboarding, folder/todo/doc/note creation, editing, settings, and IndexedDB persistence across reload (`e2e/app-flows.spec.ts` on Chromium & Firefox)
 - [x] **Checkpoint: Rose is a usable todo app on its own**
 
 ## Notes (Sketching/Handwriting)
@@ -91,7 +91,7 @@ Development is organized by feature flows.
 - [x] New `stores/ui.ts` — app-level UI state
 - [x] New `stores/settings.ts` — wraps the `settings` Dexie row; `completeOnboarding()`, `updateUsername()`, `toggleActivityChart()`, `resetOnboarding()`
 - [x] Add `lastOpenedAt: number | null` to `todoLists`, `docs`, and `notes`, updated on open — powers Home's "recently opened"
-- [x] Global search across todos/notes/docs (at least by title), surfaced beyond Home
+- [x] Global search across todos/notes/docs (titles + full-text search across TipTap doc content and todo items with contextual snippets), surfaced beyond Home
 - [x] Per-page browser tab titles — route `meta.title` + global `afterEach` baseline, refined per-item via `useDocumentTitle.ts` on detail/folder views
 
 ## Onboarding
@@ -162,6 +162,26 @@ Development is organized by feature flows.
 - [x] Dedicated federation build verification tests (`src/__tests__/build/federation.build.test.ts`)
 - [x] Backwards-compatible legacy data import pipeline (`importData.ts`) supporting external JSON schemas into Dexie stores
 
+## Workspace Interconnection & Multitasking
+
+- [x] Preferences in `AppSettings` & `SettingsView`: `linkedDocOpenBehavior` (`'split' | 'tab' | 'new-browser-tab'`)
+- [x] Dedicated session tab and split-screen state store (`src/stores/workspaceTabs.ts`)
+- [x] Read-only preview inspectors across features:
+  - [x] `DocReadOnlyViewer.vue`: fast, lightweight TipTap read-only viewer
+  - [x] `TodoReadOnlyViewer.vue`: read-only task list with interactive completion checkboxes
+  - [x] `NoteReadOnlyViewer.vue`: auto-scaling read-only note canvas
+  - [x] `VaultLockedPlaceholder.vue`: gated placeholder with master PIN unlock prompt
+- [x] Resizable Side-by-Side Split View (`WorkspaceSplitPane.vue`) for screens $\ge 896\text{px}$ with drag handle, `Esc`/close button, and URL query synchronization (`?split=`)
+- [x] Workspace Tab Bar (`WorkspaceTabBar.vue`):
+  - [x] Desktop ($\ge 896\text{px}$): top tab bar above editor toolbar
+  - [x] Mobile ($< 896\text{px}$): bottom tab bar docked right above navigation controls (split view disabled)
+- [x] Interconnection mechanics & edge cases:
+  - [x] Self-reference check (scroll to anchor / highlight instead of splitting self)
+  - [x] Nested split link traversal (opens new tab side by side)
+  - [x] Automatic title synchronization across linked items when renamed
+  - [x] Dead-link handling (friendly 404 card + single-click remove link)
+  - [x] Uninterrupted autosave, selection, and scroll preservation in active editor
+
 ## Backlog / Ideas
 
 - [x] Drag-and-drop reordering across folders
@@ -169,5 +189,5 @@ Development is organized by feature flows.
 - [x] Keyboard shortcuts (new item, search, toggle theme)
 - [x] Rich shape tools in Notes (rectangles, arrows) beyond freehand ink
 - [ ] "Haven't backed up in a while" nudge on Home, based on last export timestamp
-- [ ] Pinned items section on Home (beyond recents)
+- [x] Pinned items section on Home (beyond recents)
 - [x] Fix: `notes` table omitted from both "Clear all content" and "Reset app completely" Dexie transactions in `SettingsView.vue`

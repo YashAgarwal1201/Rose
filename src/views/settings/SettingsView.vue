@@ -53,6 +53,27 @@
         </SettingsRow>
 
         <SettingsRow
+          label="Connected documents"
+          description="How linked workspace documents and notes should open."
+          v-slot="{ labelId, descriptionId }"
+        >
+          <select
+            :value="settingsStore.linkedDocOpenBehavior"
+            :aria-labelledby="labelId"
+            :aria-describedby="descriptionId"
+            class="w-full sm:w-56 rounded-lg border border-rose-border bg-rose-bg px-3 py-2 text-sm sm:text-base text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            @change="
+              (e) =>
+                settingsStore.setLinkedDocOpenBehavior((e.target as HTMLSelectElement).value as any)
+            "
+          >
+            <option value="split">Split screen view</option>
+            <option value="tab">New workspace tab</option>
+            <option value="new-browser-tab">New browser tab</option>
+          </select>
+        </SettingsRow>
+
+        <SettingsRow
           label="Replay onboarding"
           description="Go through the welcome setup again."
           v-slot="{ descriptionId }"

@@ -120,7 +120,12 @@
                 class="text-rose-text-muted shrink-0"
                 :class="index === selectedIndex ? 'text-rose-primary' : ''"
               />
-              <span class="text-base text-rose-text truncate">{{ result.title }}</span>
+              <div class="min-w-0 flex-1 flex flex-col">
+                <span class="text-base text-rose-text truncate">{{ result.title }}</span>
+                <span v-if="result.matchSnippet" class="text-xs text-rose-text-muted truncate">{{
+                  result.matchSnippet
+                }}</span>
+              </div>
             </button>
           </div>
           <div

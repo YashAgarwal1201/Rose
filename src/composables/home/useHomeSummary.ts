@@ -11,9 +11,11 @@ export interface HomeItem {
   type: RecentItemType;
   title: string;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
   updatedAt: number;
   folderName: string | null;
   path: string[];
+  matchSnippet?: string;
 }
 
 export interface FolderSummary {
@@ -39,6 +41,41 @@ const RECENT_ITEMS_LIMIT = 6;
 const RECENT_BY_TYPE_LIMIT = 12;
 const TOP_FOLDERS_LIMIT = 3;
 const SEARCH_RESULTS_LIMIT = 6;
+const SNIPPET_RADIUS = 30;
+
+/** Extracts plain text from TipTap JSON content for full-text search. */
+function extractDocText(node: unknown): string {
+  if (!node || typeof node !== "object") {
+    return "";
+  }
+  const record = node as { text?: unknown; content?: unknown };
+  const parts: string[] = [];
+  if (typeof record.text === "string") {
+    parts.push(record.text);
+  }
+  if (Array.isArray(record.content)) {
+    for (const child of record.content) {
+      const childText = extractDocText(child);
+      if (childText) {
+        parts.push(childText);
+      }
+    }
+  }
+  return parts.join(" ").replaceAll(/\s+/g, " ").trim();
+}
+
+function buildSnippet(text: string, query: string): string {
+  const lower = text.toLowerCase();
+  const idx = lower.indexOf(query);
+  if (idx === -1) {
+    return "";
+  }
+  const start = Math.max(0, idx - SNIPPET_RADIUS);
+  const end = Math.min(text.length, idx + query.length + SNIPPET_RADIUS);
+  const prefix = start > 0 ? "…" : "";
+  const suffix = end < text.length ? "…" : "";
+  return `${prefix}${text.slice(start, end).trim()}${suffix}`;
+}
 
 function buildFolderPath(folderId: string | null, folders: Folder[]): string[] {
   const path: string[] = [];
@@ -98,6 +135,7 @@ export function useHomeSummary() {
       folderName: immediateFolderName(list.folderId, folders.value),
       id: list.id,
       lastOpenedAt: list.lastOpenedAt ?? null,
+      pinnedAt: list.pinnedAt ?? null,
       path: [...buildFolderPath(list.folderId, folders.value), list.name],
       title: list.name,
       type: "todo" as const,
@@ -107,6 +145,7 @@ export function useHomeSummary() {
       folderName: immediateFolderName(doc.folderId, folders.value),
       id: doc.id,
       lastOpenedAt: doc.lastOpenedAt ?? null,
+      pinnedAt: doc.pinnedAt ?? null,
       path: [...buildFolderPath(doc.folderId, folders.value), doc.title],
       title: doc.title,
       type: "doc" as const,
@@ -116,12 +155,19 @@ export function useHomeSummary() {
       folderName: immediateFolderName(note.folderId, folders.value),
       id: note.id,
       lastOpenedAt: note.lastOpenedAt ?? null,
+      pinnedAt: note.pinnedAt ?? null,
       path: [...buildFolderPath(note.folderId, folders.value), note.title],
       title: note.title,
       type: "note" as const,
       updatedAt: note.updatedAt,
     })),
   ]);
+
+  const pinnedItems = computed(() =>
+    allItems.value
+      .filter((item) => item.pinnedAt != null)
+      .toSorted((a, b) => (b.pinnedAt as number) - (a.pinnedAt as number)),
+  );
 
   const recentItems = computed(() =>
     allItems.value
@@ -188,14 +234,72 @@ export function useHomeSummary() {
       notes.value.length === 0,
   );
 
+  const docTextMap = computed(() => {
+    const map = new Map<string, string>();
+    for (const doc of docs.value) {
+      if (!doc.isVaulted) {
+        map.set(doc.id, extractDocText(doc.contentJSON));
+      }
+    }
+    return map;
+  });
+
+  const todoItemsByList = computed(() => {
+    const map = new Map<string, string[]>();
+    for (const todo of todos.value) {
+      if (todo.isVaulted) {
+        continue;
+      }
+      const text = todo.title || (todo as { text?: string }).text || "";
+      if (!text) {
+        continue;
+      }
+      const existing = map.get(todo.listId);
+      if (existing) {
+        existing.push(text);
+      } else {
+        map.set(todo.listId, [text]);
+      }
+    }
+    return map;
+  });
+
   function search(query: string): HomeItem[] {
     const trimmed = query.trim().toLowerCase();
     if (!trimmed) {
       return [];
     }
-    return allItems.value
-      .filter((item) => item.title.toLowerCase().includes(trimmed))
-      .slice(0, SEARCH_RESULTS_LIMIT);
+
+    const titleMatches: HomeItem[] = [];
+    const contentMatches: HomeItem[] = [];
+
+    for (const item of allItems.value) {
+      if (item.title.toLowerCase().includes(trimmed)) {
+        titleMatches.push(item);
+        continue;
+      }
+
+      if (item.type === "doc") {
+        const text = docTextMap.value.get(item.id) ?? "";
+        if (text.toLowerCase().includes(trimmed)) {
+          contentMatches.push({
+            ...item,
+            matchSnippet: buildSnippet(text, trimmed),
+          });
+        }
+      } else if (item.type === "todo") {
+        const tasks = todoItemsByList.value.get(item.id) ?? [];
+        const matchedTask = tasks.find((task) => task.toLowerCase().includes(trimmed));
+        if (matchedTask) {
+          contentMatches.push({
+            ...item,
+            matchSnippet: `Task: ${buildSnippet(matchedTask, trimmed)}`,
+          });
+        }
+      }
+    }
+
+    return [...titleMatches, ...contentMatches].slice(0, SEARCH_RESULTS_LIMIT);
   }
 
   const dueSoonTodos = computed<DueSoonItem[]>(() => {
@@ -289,6 +393,7 @@ export function useHomeSummary() {
     noteCount: computed(() => notes.value.length),
     openTodoCount,
     overflowFolderCount,
+    pinnedItems,
     recentDocs,
     recentItems,
     recentNotes,
