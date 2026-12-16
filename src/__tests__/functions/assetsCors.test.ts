@@ -16,18 +16,19 @@ describe("Cloudflare Pages Function: assets CORS", () => {
       ).toBeTruthy();
     });
 
-    it("allows local development origins on any port", () => {
-      expect(isAllowedOrigin("http://localhost:5173", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("http://localhost:5174", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("https://localhost:4176", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("http://127.0.0.1:3000", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("http://localhost", selfUrl)).toBeTruthy();
+    it("blocks localhost and pages.dev when ALLOWED_ORIGINS is not set", () => {
+      expect(isAllowedOrigin("http://localhost:5173", selfUrl)).toBeFalsy();
+      expect(isAllowedOrigin("http://127.0.0.1:3000", selfUrl)).toBeFalsy();
+      expect(isAllowedOrigin("https://sibling-app.pages.dev", selfUrl)).toBeFalsy();
     });
 
-    it("allows Cloudflare Pages domains (*.pages.dev)", () => {
-      expect(isAllowedOrigin("https://sibling-app.pages.dev", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("https://preview-123.pages.dev", selfUrl)).toBeTruthy();
-      expect(isAllowedOrigin("http://insecure.pages.dev", selfUrl)).toBeFalsy(); // must be https
+    it("allows localhost and pages.dev when configured in ALLOWED_ORIGINS", () => {
+      const env = "http://localhost:*, http://127.0.0.1:3000, https://*.pages.dev";
+      expect(isAllowedOrigin("http://localhost:5173", selfUrl, env)).toBeTruthy();
+      expect(isAllowedOrigin("http://localhost:5174", selfUrl, env)).toBeTruthy();
+      expect(isAllowedOrigin("http://127.0.0.1:3000", selfUrl, env)).toBeTruthy();
+      expect(isAllowedOrigin("https://sibling-app.pages.dev", selfUrl, env)).toBeTruthy();
+      expect(isAllowedOrigin("http://insecure.pages.dev", selfUrl, env)).toBeFalsy();
     });
 
     it("rejects unauthorized external origins by default", () => {
@@ -109,6 +110,7 @@ describe("Cloudflare Pages Function: assets CORS", () => {
       const { context, next } = makeContext({
         method: "OPTIONS",
         origin: "http://localhost:5173",
+        allowedOrigins: "http://localhost:5173",
       });
       const res = await onRequest(context);
 
@@ -146,6 +148,7 @@ describe("Cloudflare Pages Function: assets CORS", () => {
       const { context, next } = makeContext({
         method: "GET",
         origin: "https://my-host-app.pages.dev",
+        allowedOrigins: "https://my-host-app.pages.dev",
       });
       const res = await onRequest(context);
 

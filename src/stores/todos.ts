@@ -8,6 +8,7 @@ import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
 import { useTrashStore } from "./trash";
 import { decryptField, encryptField } from "@/utils/crypto";
+import { syncRenamedEntityTitle } from "@/utils/workspaceSync";
 
 export const useTodosStore = defineStore("todos", () => {
   const todoLists = ref<TodoList[]>([]);
@@ -107,6 +108,7 @@ export const useTodosStore = defineStore("todos", () => {
       throw new Error(`A list named "${trimmed}" already exists here.`);
     }
     await db.todoLists.update(id, { name: trimmed, updatedAt: Date.now() });
+    await syncRenamedEntityTitle("todo", id, trimmed);
     await loadTodoLists();
   }
 
@@ -299,6 +301,19 @@ export const useTodosStore = defineStore("todos", () => {
     await loadTodoLists();
   }
 
+  async function togglePinTodoList(id: string) {
+    const list = todoLists.value.find((l) => l.id === id) ?? (await db.todoLists.get(id));
+    if (!list) {
+      return;
+    }
+    const pinnedAt = list.pinnedAt ? null : Date.now();
+    await db.todoLists.update(id, { pinnedAt });
+    const inMemory = todoLists.value.find((l) => l.id === id);
+    if (inMemory) {
+      inMemory.pinnedAt = pinnedAt;
+    }
+  }
+
   return {
     createTodo,
     createTodoList,
@@ -316,6 +331,7 @@ export const useTodosStore = defineStore("todos", () => {
     todos,
     sortedTodos,
     toggleDone,
+    togglePinTodoList,
     touchTodoList,
     updateTodo,
   };

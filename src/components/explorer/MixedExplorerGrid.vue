@@ -14,6 +14,8 @@ import {
   MoreVerticalIcon,
   PencilIcon,
   PenLineIcon,
+  PinIcon,
+  PinOffIcon,
   TrashIcon,
   UnlockIcon,
 } from "@lucide/vue";
@@ -42,6 +44,7 @@ export interface DisplayItem {
   isNew?: boolean;
   thumbnail?: string | null;
   isVaulted?: boolean;
+  pinnedAt?: number | null;
 }
 
 interface RenameOptions {
@@ -62,6 +65,7 @@ const emit = defineEmits<{
   deleteItem: [kind: ItemKind, id: string, name: string];
   requestMove: [item: DisplayItem];
   moveItem: [kind: ItemKind, id: string, targetFolderId: string | null];
+  togglePinItem: [kind: ItemKind, id: string];
 }>();
 
 const { confirm } = useConfirm();
@@ -307,6 +311,15 @@ function handleMenuRemoveFromVault() {
   emit("moveItem", item.kind, item.id, null);
 }
 
+function handleMenuTogglePin() {
+  const item = contextMenu.activeItem.value;
+  if (!item || item.kind === "folder") {
+    return;
+  }
+  contextMenu.close();
+  emit("togglePinItem", item.kind, item.id);
+}
+
 function handleDragEnd(event: DragEndEvent) {
   if (event.canceled) {
     return;
@@ -462,6 +475,7 @@ defineExpose({ startCreate });
             type="text"
             v-focus
             aria-label="New item name"
+            aria-disabled="false"
             :placeholder="typeLabel(item.kind) + ' name'"
             class="text-sm w-full text-center px-1 py-0.5 rounded border border-rose-primary bg-rose-surface text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary/50 relative z-10"
             @click.stop
@@ -569,6 +583,7 @@ defineExpose({ startCreate });
               type="text"
               v-focus
               aria-label="New item name"
+              aria-disabled="false"
               :placeholder="typeLabel(item.kind) + ' name'"
               class="flex-1 text-sm px-2 py-1 rounded border border-rose-primary bg-rose-surface text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary/50 relative z-10"
               @click.stop
@@ -655,6 +670,23 @@ defineExpose({ startCreate });
       :y="contextMenu.y.value"
       @close="contextMenu.close()"
     >
+      <button
+        v-if="
+          contextMenu.activeItem.value &&
+          contextMenu.activeItem.value.kind !== 'folder' &&
+          contextMenu.activeItem.value.id !== 'vault' &&
+          !contextMenu.activeItem.value.isVaulted
+        "
+        class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
+        @click="handleMenuTogglePin()"
+      >
+        <PinOffIcon
+          v-if="contextMenu.activeItem.value.pinnedAt"
+          class="w-4 h-4 text-rose-text-muted"
+        />
+        <PinIcon v-else class="w-4 h-4 text-rose-text-muted" />
+        {{ contextMenu.activeItem.value.pinnedAt ? "Unpin from Home" : "Pin to Home" }}
+      </button>
       <button
         v-if="contextMenu.activeItem.value?.id !== 'vault'"
         class="flex items-center gap-3 w-full text-left px-4 py-3 text-sm text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"

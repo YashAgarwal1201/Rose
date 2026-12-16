@@ -2,17 +2,17 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
 import {
-  LinkIcon,
-  FileTextIcon,
-  PaletteIcon,
   CheckSquareIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  LinkIcon,
+  PaletteIcon,
   Trash2Icon,
   XIcon,
-  ExternalLinkIcon,
 } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import db from "@/db";
-import type { Doc, Note, TodoList, Folder } from "@/db/types";
+import type { Doc, Folder, Note, TodoList } from "@/db/types";
 
 interface WorkspaceSuggestion {
   id: string;

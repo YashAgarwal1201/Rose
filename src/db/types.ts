@@ -44,6 +44,7 @@ export interface TodoList {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
   trashedAt?: number | null;
   trashedByFolderId?: string | null;
 }
@@ -71,9 +72,12 @@ export interface Doc {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
   trashedAt?: number | null;
   trashedByFolderId?: string | null;
 }
+
+export type LinkedDocOpenBehavior = "split" | "tab" | "new-browser-tab";
 
 export interface AppSettings {
   id: 1;
@@ -81,6 +85,7 @@ export interface AppSettings {
   onboardingCompleted: boolean;
   onboardingStep: number;
   showActivityChart?: boolean;
+  linkedDocOpenBehavior?: LinkedDocOpenBehavior;
   vaultPinSalt?: string | null;
   vaultPinHash?: string | null;
   vaultRecoveryHash?: string | null;
@@ -118,6 +123,7 @@ export interface Note {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
   trashedAt?: number | null;
   trashedByFolderId?: string | null;
 }

@@ -115,6 +115,19 @@
         </div>
       </div>
 
+      <!-- Pinned -->
+      <div v-if="summary.pinnedItems.value.length > 0" class="mt-8">
+        <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">Pinned</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-3">
+          <HomeFileCard
+            v-for="item in summary.pinnedItems.value"
+            :key="`pinned-${item.type}-${item.id}`"
+            :item="item"
+            @open="openItem(item)"
+          />
+        </div>
+      </div>
+
       <!-- Recent -->
       <div v-if="summary.recentItems.value.length > 0" class="mt-8">
         <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">

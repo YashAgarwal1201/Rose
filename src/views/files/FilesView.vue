@@ -254,6 +254,21 @@ async function handleRenameItem(kind: ItemKind, id: string, name: string) {
   }
 }
 
+async function handleTogglePinItem(kind: ItemKind, id: string) {
+  try {
+    if (kind === "todo") {
+      await todosStore.togglePinTodoList(id);
+    } else if (kind === "doc") {
+      await docsStore.togglePinDoc(id);
+    } else if (kind === "note") {
+      await notesStore.togglePinNote(id);
+    }
+  } catch (error: unknown) {
+    console.error("Failed to toggle pin:", error);
+    showToast(getErrorMessage(error), "error");
+  }
+}
+
 async function handleDeleteItem(kind: ItemKind, id: string) {
   try {
     if (kind === "folder") {
@@ -422,6 +437,7 @@ const displayItems = computed<DisplayItem[]>(() => {
         updatedAt: l.updatedAt,
         createdAt: l.createdAt,
         isVaulted: l.isVaulted,
+        pinnedAt: l.pinnedAt ?? null,
       });
     }
   }
@@ -435,6 +451,7 @@ const displayItems = computed<DisplayItem[]>(() => {
         updatedAt: d.updatedAt,
         createdAt: d.createdAt,
         isVaulted: d.isVaulted,
+        pinnedAt: d.pinnedAt ?? null,
       });
     }
   }
@@ -449,6 +466,7 @@ const displayItems = computed<DisplayItem[]>(() => {
         updatedAt: n.updatedAt,
         createdAt: n.createdAt,
         isVaulted: n.isVaulted,
+        pinnedAt: n.pinnedAt ?? null,
       });
     }
   }
@@ -583,6 +601,7 @@ useKeyboardShortcuts([
           @delete-item="handleDeleteItem"
           @request-move="handleRequestMove"
           @move-item="handleMoveItem"
+          @toggle-pin-item="handleTogglePinItem"
         />
       </template>
     </main>

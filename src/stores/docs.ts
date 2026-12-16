@@ -8,6 +8,7 @@ import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
 import { useTrashStore } from "./trash";
 import { decryptJSONField, encryptJSONField } from "@/utils/crypto";
+import { syncRenamedEntityTitle } from "@/utils/workspaceSync";
 
 export const useDocsStore = defineStore("docs", () => {
   const docs = ref<Doc[]>([]);
@@ -116,6 +117,9 @@ export const useDocsStore = defineStore("docs", () => {
       );
     }
     await db.docs.update(id, sanitized);
+    if (changes.title) {
+      await syncRenamedEntityTitle("doc", id, changes.title);
+    }
     if ("contentJSON" in changes) {
       await useActivityStore().record("doc_updated", id);
     }
@@ -194,6 +198,19 @@ export const useDocsStore = defineStore("docs", () => {
     await loadDocs();
   }
 
+  async function togglePinDoc(id: string) {
+    const doc = docs.value.find((d) => d.id === id) ?? (await db.docs.get(id));
+    if (!doc) {
+      return;
+    }
+    const pinnedAt = doc.pinnedAt ? null : Date.now();
+    await db.docs.update(id, { pinnedAt });
+    const inMemory = docs.value.find((d) => d.id === id);
+    if (inMemory) {
+      inMemory.pinnedAt = pinnedAt;
+    }
+  }
+
   return {
     createDoc,
     deleteDoc,
@@ -202,6 +219,7 @@ export const useDocsStore = defineStore("docs", () => {
     getDoc,
     loadDocs,
     moveDoc,
+    togglePinDoc,
     touchDoc,
     updateDoc,
   };

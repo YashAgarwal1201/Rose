@@ -1,5 +1,5 @@
 /* src/assets/styles/doc-page-view.css */
-/* A4 Page View desk, sheet scaler, print styles & Continuous view */
+/* A4 Page View desk, sheet scaler, page gaps & print styles */
 
 /* ── Page View (A4 Paper on Desk) ── */
 .page-view-desk {
@@ -44,13 +44,76 @@
     0 2px 8px -1px rgba(0, 0, 0, 0.08);
   border-radius: 2px;
   border: 1px solid rgba(43, 26, 30, 0.16);
-  padding: 76px 68px;
+  padding: 0;
   position: relative;
   box-sizing: border-box;
+  overflow-x: clip;
 }
 
 .dark .page-view-sheet {
   border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Styling for gaps and pages created by tiptap-pagination-plus (Page View only) */
+.page-view-sheet .rm-with-pagination {
+  background-color: #ffffff !important;
+  color: #2b1a1e !important;
+  box-sizing: border-box !important;
+  border: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Continuous View overrides: ensure dark/light theme, transparent background, and standard width */
+.continuous-doc-card .ProseMirror,
+.continuous-doc-card .rm-with-pagination,
+.ProseMirror[rm-pagination-disabled] {
+  background-color: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.continuous-doc-card .rm-pages-wrapper,
+.continuous-doc-card .rm-first-page-header,
+.continuous-doc-card [data-rm-pagination],
+.continuous-doc-card .rm-pagination-gap,
+[rm-pagination-disabled] .rm-pages-wrapper,
+[rm-pagination-disabled] .rm-first-page-header,
+[rm-pagination-disabled] [data-rm-pagination],
+[rm-pagination-disabled] .rm-pagination-gap {
+  display: none !important;
+}
+
+.rm-pagination-gap {
+  background-color: var(--desk-bg, #ded6d8) !important;
+  border-top: 1px solid rgba(43, 26, 30, 0.16) !important;
+  border-bottom: 1px solid rgba(43, 26, 30, 0.16) !important;
+  border-left: none !important;
+  border-right: none !important;
+  box-shadow:
+    inset 0 4px 8px -2px rgba(43, 26, 30, 0.1),
+    inset 0 -4px 8px -2px rgba(43, 26, 30, 0.1) !important;
+}
+
+.dark .rm-pagination-gap {
+  background-color: var(--desk-bg, #120b0d) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 6px 14px -4px rgba(0, 0, 0, 0.6),
+    inset 0 -6px 14px -4px rgba(0, 0, 0, 0.6) !important;
+}
+
+.rm-page-header,
+.rm-page-footer {
+  font-family: inherit;
+  font-size: 9pt;
+  color: rgba(43, 26, 30, 0.6);
+  user-select: none;
 }
 
 /* Inside paper sheet, typography mirrors print exactly */
@@ -70,6 +133,10 @@
 .page-view-sheet .rose-editor-content h2,
 .page-view-sheet .rose-editor-content h3 {
   color: #2b1a1e;
+}
+
+.page-view-sheet .rose-editor-content p {
+  margin: 0.5rem 0;
 }
 
 .page-view-sheet .rose-editor-content p,
@@ -160,5 +227,38 @@
   .page-view-sheet,
   .continuous-doc-card {
     border: 2px solid CanvasText !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm 18mm;
+  }
+
+  .page-view-desk {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .page-view-sheet-wrapper,
+  .page-view-sheet-scaler,
+  .page-view-sheet {
+    width: 100% !important;
+    min-height: auto !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .rm-pages-wrapper,
+  .rm-first-page-header,
+  [data-rm-pagination],
+  .rm-pagination-gap,
+  .rm-page-header,
+  .rm-page-footer {
+    display: none !important;
   }
 }

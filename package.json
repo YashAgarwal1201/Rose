@@ -22,7 +22,8 @@
     "lint:report": "run-s \"lint:report:*\"",
     "format": "oxfmt .",
     "format:check": "oxfmt . --check",
-    "verify": "run-s type-check lint:check format:check test:unit"
+    "verify": "run-s type-check lint:check format:check \"test:unit -- --run\"",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@dnd-kit/dom": "^0.5.0",

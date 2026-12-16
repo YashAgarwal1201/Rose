@@ -4,9 +4,8 @@
  * Protects compiled JavaScript bundles and exposed microfrontends from unauthorized
  * cross-origin resource abuse in production while permitting:
  * 1. Same-origin requests (Rose standalone app)
- * 2. Local development origins (http/https on localhost or 127.0.0.1 on any port)
- * 3. Cloudflare Pages preview domains (*.pages.dev)
- * 4. Specific authorized domains via the ALLOWED_ORIGINS environment variable
+ * 2. Specific authorized domains via the ALLOWED_ORIGINS environment variable
+ *    (supports exact origins, wildcards like http://localhost:* or https://*.pages.dev, or *)
  */
 
 export interface Env {
@@ -55,17 +54,7 @@ export function isAllowedOrigin(
     // Ignore URL parse errors
   }
 
-  // 2. Local development origins (localhost / 127.0.0.1 on any port, http or https)
-  if (/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(origin)) {
-    return true;
-  }
-
-  // 3. Cloudflare Pages domains (e.g. https://any-preview-branch.pages.dev)
-  if (/^https:\/\/[a-z0-9-]+\.pages\.dev$/i.test(origin)) {
-    return true;
-  }
-
-  // 4. Custom allowed origins from environment variable
+  // 2. Custom allowed origins from environment variable
   if (allowedOriginsEnv) {
     const list = allowedOriginsEnv
       .split(/[,;\s]+/)

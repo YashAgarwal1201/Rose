@@ -126,6 +126,24 @@ Rose exposes its core feature components as host-isolated microfrontends via [Vi
 
 ---
 
+### Environment Variables
+
+Create a `.env` file in the root of Rose to configure optional integrations:
+
+```env
+# Feedback form API endpoint (POST { name, email, message })
+VITE_FEEDBACK_API_URL=https://your-domain.com/api/feedback
+
+# Fallback mailto: address when the feedback API is unavailable or unconfigured
+VITE_FEEDBACK_EMAIL=support@rose-app.com
+
+# Cloudflare Pages Function: comma-separated origins allowed to load federated /assets/*
+# Supports exact origins and wildcards (e.g. http://localhost:*, https://*.example.com)
+ALLOWED_ORIGINS=http://localhost:3000,https://your-app.com
+```
+
+---
+
 ### Host Configuration
 
 #### 1. Setup Environment Variables in Host

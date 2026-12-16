@@ -31,6 +31,7 @@ describe("settingsStore", () => {
       expect(store.onboardingCompleted).toBe(false);
       expect(store.onboardingStep).toBe(0);
       expect(store.showActivityChart).toBe(true);
+      expect(store.linkedDocOpenBehavior).toBe("split");
     });
 
     it("persists default settings to DB on first run", async () => {
@@ -107,6 +108,21 @@ describe("settingsStore", () => {
       await store.setOnboardingStep(5);
       const row = await db.settings.get(1);
       expect(row?.onboardingStep).toBe(5);
+    });
+  });
+
+  describe("setLinkedDocOpenBehavior", () => {
+    it("updates and persists linkedDocOpenBehavior", async () => {
+      expect.hasAssertions();
+      const store = useSettingsStore();
+      await store.loadSettings();
+      expect(store.linkedDocOpenBehavior).toBe("split");
+
+      await store.setLinkedDocOpenBehavior("tab");
+      expect(store.linkedDocOpenBehavior).toBe("tab");
+
+      const row = await db.settings.get(1);
+      expect(row?.linkedDocOpenBehavior).toBe("tab");
     });
   });
 

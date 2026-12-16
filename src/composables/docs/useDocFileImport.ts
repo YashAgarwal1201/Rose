@@ -3,7 +3,7 @@ import { ref, type ShallowRef } from "vue";
 import type { Editor } from "@tiptap/core";
 import Papa from "papaparse";
 import { useToast } from "@/composables/ui/useToast";
-import { MAX_TABLE_ROWS, MAX_TABLE_COLS } from "@/composables/docs/useDocTableActions";
+import { MAX_TABLE_COLS, MAX_TABLE_ROWS } from "@/composables/docs/useDocTableActions";
 
 export async function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {

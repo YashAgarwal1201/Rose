@@ -19,9 +19,9 @@ const EXPORT_STYLES = `
   *, *::before, *::after { box-sizing: border-box; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 11pt;
-    line-height: 1.7;
+    line-height: 1.6;
     color: #2b1a1e;
     background: #ffffff;
     max-width: 794px;
@@ -30,14 +30,14 @@ const EXPORT_STYLES = `
   }
 
   h1, h2, h3, h4, h5, h6 {
+    font-family: "Petrona", Georgia, Cambria, "Times New Roman", Times, serif;
     font-weight: 700;
-    line-height: 1.25;
-    margin: 1.5rem 0 0.5rem;
+    margin: 0.75rem 0 0.5rem;
   }
-  h1 { font-size: 2em; }
-  h2 { font-size: 1.5em; }
-  h3 { font-size: 1.25em; }
-  h4 { font-size: 1.1em; }
+  h1 { font-size: 2em; line-height: 1.2; }
+  h2 { font-size: 1.5em; line-height: 1.3; }
+  h3 { font-size: 1.25em; font-weight: 600; line-height: 1.4; }
+  h4 { font-size: 1.1em; line-height: 1.4; }
 
   p { margin: 0.5rem 0; }
 
@@ -101,7 +101,7 @@ const PRINT_STYLES = `
   @media print {
     @page {
       size: A4;
-      margin: 20mm 18mm;
+      margin: 76px 68px;
     }
 
     body {
@@ -109,26 +109,9 @@ const PRINT_STYLES = `
       margin: 0;
       padding: 0;
       font-size: 11pt;
+      line-height: 1.6;
       color: #000000;
       background: #ffffff;
-    }
-
-    /* Avoid breaking headings from their following content */
-    h1, h2, h3, h4, h5, h6 {
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    /* Avoid breaking inside these elements */
-    pre, blockquote, table, figure, img {
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    /* Avoid orphaned list items */
-    li {
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
 
     /* Tables — keep borders visible in print */
@@ -155,18 +138,25 @@ const PRINT_STYLES = `
   }
 `;
 
-function buildHtmlDocument(title: string, bodyContent: string, extraStyles = ""): string {
+function buildHtmlDocument(
+  title: string,
+  bodyContent: string,
+  extraStyles = "",
+  includeTitleHeading = true,
+): string {
+  const heading = includeTitleHeading ? `<h1>${title}</h1>\n  ` : "";
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
+  <link rel="preconnect" href="https://fonts.bunny.net" />
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=manrope:400,500,600,700|petrona:500,600,700" />
   <style>${EXPORT_STYLES}${extraStyles}</style>
 </head>
 <body>
-  <h1>${title}</h1>
-  ${bodyContent}
+  ${heading}${bodyContent}
 </body>
 </html>`;
 }
@@ -215,6 +205,7 @@ export function useDocExport(
       editor.value.getHTML(),
       `${PRINT_STYLES}
       /* Auto-trigger print on load */`,
+      false,
     );
 
     // Inject the auto-print script into the body

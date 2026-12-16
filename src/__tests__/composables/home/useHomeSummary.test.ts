@@ -295,4 +295,116 @@ describe("useHomeSummary", () => {
     expect(summary.dueSoonTodos.value).toHaveLength(0);
     expect(summary.openTodoCount.value).toBe(0);
   });
+
+  it("searches inside TipTap doc content and todo item titles", async () => {
+    expect.hasAssertions();
+
+    vi.spyOn(db.folders, "toArray").mockResolvedValue([]);
+    vi.spyOn(db.todoLists, "toArray").mockResolvedValue([
+      {
+        id: "tl1",
+        name: "Groceries",
+        folderId: null,
+        createdAt: 1,
+        updatedAt: 100,
+        lastOpenedAt: null,
+        isVaulted: false,
+      } as any,
+    ]);
+    vi.spyOn(db.todos, "toArray").mockResolvedValue([
+      {
+        id: "t1",
+        listId: "tl1",
+        title: "Buy oatmilk and espresso",
+        done: false,
+        order: 0,
+        createdAt: 1,
+        updatedAt: 100,
+        isVaulted: false,
+      } as any,
+    ]);
+    vi.spyOn(db.docs, "toArray").mockResolvedValue([
+      {
+        id: "d1",
+        title: "Architecture",
+        folderId: null,
+        contentJSON: {
+          type: "doc",
+          content: [
+            {
+              type: "paragraph",
+              content: [{ type: "text", text: "IndexedDB persistence with Dexie" }],
+            },
+          ],
+        },
+        createdAt: 1,
+        updatedAt: 200,
+        lastOpenedAt: null,
+        isVaulted: false,
+      } as any,
+    ]);
+    vi.spyOn(db.notes, "toArray").mockResolvedValue([]);
+
+    const summary = useHomeSummary();
+    await summary.refresh();
+
+    const docMatches = summary.search("dexie");
+    expect(docMatches).toHaveLength(1);
+    expect(docMatches[0]!.id).toBe("d1");
+    expect(docMatches[0]!.matchSnippet).toContain("Dexie");
+
+    const todoMatches = summary.search("oatmilk");
+    expect(todoMatches).toHaveLength(1);
+    expect(todoMatches[0]!.id).toBe("tl1");
+    expect(todoMatches[0]!.matchSnippet).toContain("Task: Buy oatmilk and espresso");
+  });
+
+  it("sorts pinnedItems by pinnedAt desc and handles legacy undefined pinnedAt gracefully", async () => {
+    expect.hasAssertions();
+
+    vi.spyOn(db.folders, "toArray").mockResolvedValue([]);
+    vi.spyOn(db.todoLists, "toArray").mockResolvedValue([
+      {
+        id: "tl-legacy",
+        name: "Legacy List",
+        folderId: null,
+        createdAt: 1,
+        updatedAt: 100,
+        lastOpenedAt: null,
+        isVaulted: false,
+      } as any,
+      {
+        id: "tl-pinned",
+        name: "Pinned List",
+        folderId: null,
+        createdAt: 1,
+        updatedAt: 100,
+        lastOpenedAt: null,
+        pinnedAt: 500,
+        isVaulted: false,
+      } as any,
+    ]);
+    vi.spyOn(db.todos, "toArray").mockResolvedValue([]);
+    vi.spyOn(db.docs, "toArray").mockResolvedValue([
+      {
+        id: "d-pinned",
+        title: "Pinned Doc",
+        folderId: null,
+        contentJSON: null,
+        createdAt: 1,
+        updatedAt: 200,
+        lastOpenedAt: null,
+        pinnedAt: 1000,
+        isVaulted: false,
+      } as any,
+    ]);
+    vi.spyOn(db.notes, "toArray").mockResolvedValue([]);
+
+    const summary = useHomeSummary();
+    await summary.refresh();
+
+    expect(summary.pinnedItems.value).toHaveLength(2);
+    expect(summary.pinnedItems.value[0]!.id).toBe("d-pinned");
+    expect(summary.pinnedItems.value[1]!.id).toBe("tl-pinned");
+  });
 });

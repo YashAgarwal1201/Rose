@@ -2,15 +2,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
-  ExternalLinkIcon,
+  AppWindowIcon,
+  CheckIcon,
+  CheckSquareIcon,
+  Columns2Icon,
   CopyIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  GlobeIcon,
+  PaletteIcon,
   PencilIcon,
   Trash2Icon,
-  FileTextIcon,
-  PaletteIcon,
-  CheckSquareIcon,
-  GlobeIcon,
-  CheckIcon,
 } from "@lucide/vue";
 
 const props = defineProps<{
@@ -21,6 +23,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   open: [url: string];
+  openSplit: [url: string];
+  openTab: [url: string];
   edit: [];
   unlink: [];
   close: [];
@@ -104,6 +108,14 @@ function handleOpen() {
   emit("open", props.url);
 }
 
+function handleOpenSplit() {
+  emit("openSplit", props.url);
+}
+
+function handleOpenTab() {
+  emit("openTab", props.url);
+}
+
 function handleEdit() {
   emit("edit");
 }
@@ -175,6 +187,30 @@ onBeforeUnmount(() => {
 
       <!-- Quick Actions -->
       <div class="flex items-center gap-0.5 shrink-0">
+        <!-- Open in Split (Screens >= 896px) -->
+        <button
+          v-if="isInternal"
+          type="button"
+          class="p-1 rounded-md text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors hidden min-[896px]:inline-flex"
+          title="Open in split view"
+          aria-label="Open in split view"
+          @click="handleOpenSplit"
+        >
+          <Columns2Icon class="w-3.5 h-3.5" />
+        </button>
+
+        <!-- Open in Tab -->
+        <button
+          v-if="isInternal"
+          type="button"
+          class="p-1 rounded-md text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors"
+          title="Open as workspace tab"
+          aria-label="Open as workspace tab"
+          @click="handleOpenTab"
+        >
+          <AppWindowIcon class="w-3.5 h-3.5" />
+        </button>
+
         <!-- Open -->
         <button
           type="button"

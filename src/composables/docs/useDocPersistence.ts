@@ -1,5 +1,5 @@
 // src/composables/docs/useDocPersistence.ts
-import { ref, toRaw, nextTick, type ShallowRef } from "vue";
+import { nextTick, ref, type ShallowRef, toRaw } from "vue";
 import type { Router } from "vue-router";
 import type { Editor } from "@tiptap/core";
 import { useDocsStore } from "@/stores/docs";
@@ -25,7 +25,7 @@ export function useDocPersistence(params: {
   isMobile: ShallowRef<boolean> | { value: boolean };
   segments: { value: string[] };
 }) {
-  const { editor, router, isReadMode, isMobile, segments } = params;
+  const { editor, router, isPageView, isReadMode, isMobile, segments } = params;
   const docsStore = useDocsStore();
   const foldersStore = useFoldersStore();
   const { showToast } = useToast();
@@ -139,6 +139,9 @@ export function useDocPersistence(params: {
       docsStore.touchDoc(fullDoc.id);
       const rawContent = fullDoc.contentJSON ? structuredClone(toRaw(fullDoc).contentJSON) : "";
       editor.value?.commands.setContent(rawContent, { emitUpdate: false });
+      if (isPageView.value) {
+        editor.value?.commands?.enablePagination?.();
+      }
       if (!isReadMode.value && !isMobile.value) {
         nextTick().then(() => {
           editor.value?.commands.focus("end");
