@@ -37,6 +37,8 @@ Development is organized by feature flows.
 - [x] Folder/list duplicate-name validation with user-facing error toasts
 - [x] Explorer grid/list view toggle with sort by name/modified date (`ExplorerGrid.vue`, `useExplorerViewMode.ts`)
 - [x] Reusable confirm dialog + toast notification system (`useConfirm`, `useToast`, `ConfirmDialog.vue`, `ToastContainer.vue`)
+- [x] Reusable custom dropdown component (`RoseDropdown.vue`) following Rose design tokens
+- [x] Todo Kanban Board view (`TodoKanbanBoard.vue`, `?view=board` query param, customizable statuses in Settings)
 - [x] Breadcrumb navigation with mobile popover trail (`Breadcrumbs.vue`)
 - [x] Mobile folder tree drawer + speed-dial create actions (`FolderTreeDrawer.vue`, `ExplorerActions.vue`)
 - [x] Surface "Created" date and item type (folder/list) columns in Explorer list view

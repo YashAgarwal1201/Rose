@@ -125,7 +125,7 @@ export function useHomeSummary() {
     todos.value = todoRows.filter((t) => !t.isVaulted);
     const activeListIds = new Set(todoLists.value.map((l) => l.id));
     openTodoCount.value = todos.value.filter(
-      (todo) => !todo.done && activeListIds.has(todo.listId),
+      (todo) => todo.status !== "done" && activeListIds.has(todo.listId),
     ).length;
     isLoaded.value = true;
   }
@@ -319,7 +319,7 @@ export function useHomeSummary() {
 
     return todos.value
       .filter((t) => {
-        if (t.done || t.isVaulted || !t.dueDate) {
+        if (t.status === "done" || t.isVaulted || !t.dueDate) {
           return false;
         }
         if (!listMap.has(t.listId)) {
@@ -359,7 +359,7 @@ export function useHomeSummary() {
     const listMap = new Map(todoLists.value.map((list) => [list.id, list]));
 
     return todos.value.filter((t) => {
-      if (t.done || t.isVaulted || !t.dueDate) {
+      if (t.status === "done" || t.isVaulted || !t.dueDate) {
         return false;
       }
       if (!listMap.has(t.listId)) {

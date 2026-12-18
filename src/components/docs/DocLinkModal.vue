@@ -271,7 +271,7 @@ function onUrlInput() {
             v-if="suggestions.length > 0 && !urlValue.startsWith('http')"
             class="flex flex-col gap-1 -mt-1"
           >
-            <div class="text-[11px] font-medium uppercase tracking-wider text-rose-text-muted px-1">
+            <div class="text-xs font-medium uppercase tracking-wider text-rose-text-muted px-1">
               Workspace items
             </div>
             <div
@@ -297,7 +297,7 @@ function onUrlInput() {
                   <span class="text-rose-text font-medium truncate">{{ item.title }}</span>
                 </div>
                 <span
-                  class="text-[10px] uppercase font-semibold text-rose-text-muted shrink-0 group-hover:text-rose-primary"
+                  class="text-xs uppercase font-semibold text-rose-text-muted shrink-0 group-hover:text-rose-primary"
                 >
                   {{ item.type }}
                 </span>

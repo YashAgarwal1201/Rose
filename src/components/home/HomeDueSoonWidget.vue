@@ -80,7 +80,7 @@
         <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
           <span
             v-if="item.priority"
-            class="text-[11px] font-semibold px-2 py-0.5 rounded-full capitalize"
+            class="text-xs font-semibold px-2 py-0.5 rounded-full capitalize"
             :class="{
               'bg-red-500/15 text-red-500 dark:text-red-400': item.priority === 'high',
               'bg-amber-500/15 text-amber-600 dark:text-amber-400': item.priority === 'medium',

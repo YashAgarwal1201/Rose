@@ -2,7 +2,33 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
 import db from "@/db";
-import type { AppSettings, LinkedDocOpenBehavior } from "@/db/types";
+import type { AppSettings, LinkedDocOpenBehavior, TodoStatus, TodoStatusConfig } from "@/db/types";
+
+export const DEFAULT_TODO_STATUSES: TodoStatusConfig[] = [
+  { id: "todo", label: "To do" },
+  { id: "in_progress", label: "In progress" },
+  { id: "done", label: "Done" },
+];
+
+const VALID_STATUS_IDS = new Set<TodoStatus>(["todo", "in_progress", "done"]);
+
+function normalizeTodoStatuses(raw?: TodoStatusConfig[]): TodoStatusConfig[] {
+  if (!Array.isArray(raw) || raw.length !== 3) {
+    return DEFAULT_TODO_STATUSES.map((s) => ({ ...s }));
+  }
+  const seen = new Set<TodoStatus>();
+  const result: TodoStatusConfig[] = [];
+  for (const item of raw) {
+    if (!item || !VALID_STATUS_IDS.has(item.id) || seen.has(item.id)) {
+      return DEFAULT_TODO_STATUSES.map((s) => ({ ...s }));
+    }
+    seen.add(item.id);
+    const defaultLabel = DEFAULT_TODO_STATUSES.find((d) => d.id === item.id)!.label;
+    const trimmed = typeof item.label === "string" ? item.label.trim().slice(0, 32) : "";
+    result.push({ id: item.id, label: trimmed || defaultLabel });
+  }
+  return result;
+}
 
 const SETTINGS_ID = 1;
 
@@ -24,6 +50,7 @@ export const useSettingsStore = defineStore("settings", () => {
   const onboardingStep = ref(0);
   const showActivityChart = ref(true);
   const linkedDocOpenBehavior = ref<LinkedDocOpenBehavior>("split");
+  const todoStatuses = ref<TodoStatusConfig[]>(DEFAULT_TODO_STATUSES.map((s) => ({ ...s })));
   const isLoaded = ref(false);
 
   function applySettings(settings: AppSettings) {
@@ -32,6 +59,7 @@ export const useSettingsStore = defineStore("settings", () => {
     onboardingStep.value = settings.onboardingStep;
     showActivityChart.value = settings.showActivityChart ?? true;
     linkedDocOpenBehavior.value = settings.linkedDocOpenBehavior ?? "split";
+    todoStatuses.value = normalizeTodoStatuses(settings.todoStatuses);
   }
 
   // Loads the singleton settings row, creating it with defaults on first run.
@@ -75,6 +103,14 @@ export const useSettingsStore = defineStore("settings", () => {
     await persist({ linkedDocOpenBehavior: behavior });
   }
 
+  async function updateTodoStatuses(statuses: TodoStatusConfig[]) {
+    await persist({ todoStatuses: normalizeTodoStatuses(statuses) });
+  }
+
+  async function resetTodoStatuses() {
+    await persist({ todoStatuses: DEFAULT_TODO_STATUSES.map((s) => ({ ...s })) });
+  }
+
   // Used by the "Replay onboarding" button and by "Reset app completely".
   async function resetOnboarding() {
     await persist({ onboardingCompleted: false, onboardingStep: 0 });
@@ -88,10 +124,13 @@ export const useSettingsStore = defineStore("settings", () => {
     onboardingCompleted,
     onboardingStep,
     resetOnboarding,
+    resetTodoStatuses,
     setLinkedDocOpenBehavior,
     setOnboardingStep,
     showActivityChart,
+    todoStatuses,
     toggleActivityChart,
+    updateTodoStatuses,
     updateUsername,
     username,
   };

@@ -2,6 +2,13 @@
 
 export type FeatureType = "todo" | "note" | "doc";
 
+export type TodoStatus = "todo" | "in_progress" | "done";
+
+export interface TodoStatusConfig {
+  id: TodoStatus;
+  label: string;
+}
+
 export type BackgroundPattern = "solid" | "dots" | "grid" | "ruled";
 
 export type PenTool = "pencil" | "pen" | "marker";
@@ -53,7 +60,7 @@ export interface Todo {
   id: string;
   listId: string;
   title: string;
-  done: boolean;
+  status: TodoStatus;
   priority: "low" | "medium" | "high" | null;
   dueDate: number | null;
   isVaulted: boolean;
@@ -89,6 +96,7 @@ export interface AppSettings {
   vaultPinSalt?: string | null;
   vaultPinHash?: string | null;
   vaultRecoveryHash?: string | null;
+  todoStatuses?: TodoStatusConfig[];
   createdAt: number;
 }
 

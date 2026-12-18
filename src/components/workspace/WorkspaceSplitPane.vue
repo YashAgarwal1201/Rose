@@ -32,7 +32,7 @@
           {{ workspaceTabsStore.splitItem.title || "Preview" }}
         </span>
         <span
-          class="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-rose-primary/10 text-rose-primary shrink-0"
+          class="text-xs uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-rose-primary/10 text-rose-primary shrink-0"
         >
           {{ workspaceTabsStore.splitItem.type }}
         </span>

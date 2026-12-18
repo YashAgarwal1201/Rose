@@ -74,6 +74,53 @@
         </SettingsRow>
 
         <SettingsRow
+          label="Kanban statuses"
+          description="Rename or reorder the three columns used in Todo Board view."
+        >
+          <div class="flex flex-col gap-2 w-full sm:w-72">
+            <div
+              v-for="(col, idx) in settingsStore.todoStatuses"
+              :key="col.id"
+              class="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                :value="col.label"
+                :aria-label="`Label for ${col.id} status`"
+                maxlength="32"
+                class="flex-1 min-w-0 rounded-lg border border-rose-border bg-rose-bg px-2.5 py-1.5 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                @change="renameTodoStatus(idx, ($event.target as HTMLInputElement).value)"
+              />
+              <button
+                type="button"
+                :disabled="idx === 0"
+                :aria-label="`Move ${col.label} up`"
+                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="moveTodoStatus(idx, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                :disabled="idx === settingsStore.todoStatuses.length - 1"
+                :aria-label="`Move ${col.label} down`"
+                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="moveTodoStatus(idx, 1)"
+              >
+                ↓
+              </button>
+            </div>
+            <button
+              type="button"
+              class="self-start text-xs text-rose-text-muted hover:text-rose-primary underline underline-offset-2 mt-1"
+              @click="settingsStore.resetTodoStatuses()"
+            >
+              Reset to defaults
+            </button>
+          </div>
+        </SettingsRow>
+
+        <SettingsRow
           label="Replay onboarding"
           description="Go through the welcome setup again."
           v-slot="{ descriptionId }"
@@ -447,6 +494,24 @@ async function saveUsername() {
   }
   await settingsStore.updateUsername(usernameDraft.value);
   showToast(trimmed ? `Saved as "${trimmed}"` : "Username cleared", "info");
+}
+
+async function renameTodoStatus(index: number, label: string) {
+  const next = settingsStore.todoStatuses.map((s, i) => (i === index ? { ...s, label } : s));
+  await settingsStore.updateTodoStatuses(next);
+}
+
+async function moveTodoStatus(index: number, delta: -1 | 1) {
+  const target = index + delta;
+  if (target < 0 || target >= settingsStore.todoStatuses.length) {
+    return;
+  }
+  const next = [...settingsStore.todoStatuses];
+  const [moved] = next.splice(index, 1);
+  if (moved) {
+    next.splice(target, 0, moved);
+    await settingsStore.updateTodoStatuses(next);
+  }
 }
 
 async function handleReplayOnboarding() {

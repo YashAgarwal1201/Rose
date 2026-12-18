@@ -69,26 +69,26 @@
         >
           <input
             type="checkbox"
-            :checked="todo.done"
+            :checked="todo.status === 'done'"
             @change="handleToggle(todo.id)"
             class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary cursor-pointer shrink-0"
           />
           <span
             class="text-sm text-rose-text flex-1 select-text"
-            :class="{ 'line-through text-rose-text-muted': todo.done }"
+            :class="{ 'line-through text-rose-text-muted': todo.status === 'done' }"
           >
             {{ todo.title }}
           </span>
 
           <span
             v-if="todo.priority"
-            class="text-[11px] px-1.5 py-0.5 rounded uppercase font-bold shrink-0"
+            class="text-xs px-1.5 py-0.5 rounded uppercase font-bold shrink-0"
             :class="priorityBadgeClass(todo.priority)"
           >
             {{ todo.priority }}
           </span>
 
-          <span v-if="todo.dueDate" class="text-[11px] text-rose-text-muted shrink-0">
+          <span v-if="todo.dueDate" class="text-xs text-rose-text-muted shrink-0">
             {{ formatRelativeTime(todo.dueDate) }}
           </span>
         </div>
@@ -118,7 +118,7 @@ const listTitle = ref(props.title || "");
 
 const todos = computed(() => todosStore.todos);
 const sortedTodos = computed(() => todosStore.sortedTodos);
-const completedCount = computed(() => todos.value.filter((t) => t.done).length);
+const completedCount = computed(() => todos.value.filter((t) => t.status === "done").length);
 
 function priorityBadgeClass(priority: string) {
   switch (priority) {
