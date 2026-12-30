@@ -24,7 +24,9 @@ const emit = defineEmits<{
     class="inline-flex items-center gap-3 select-none group"
     :class="props.disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'"
   >
-    <span class="relative inline-flex items-center justify-center w-9 h-9 -m-2 rounded-full transition-colors group-hover:bg-rose-primary/10">
+    <span
+      class="relative inline-flex items-center justify-center w-9 h-9 -m-2 rounded-full transition-colors group-hover:bg-rose-primary/10"
+    >
       <input
         type="checkbox"
         :checked="props.modelValue"
@@ -48,4 +50,3 @@ const emit = defineEmits<{
     </span>
   </label>
 </template>
-

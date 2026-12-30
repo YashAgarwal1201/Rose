@@ -47,10 +47,14 @@
       <div class="grow overflow-y-auto px-5 pb-6 flex flex-col gap-6">
         <!-- PREFERENCES -->
         <section class="flex flex-col">
-          <h4 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
+          >
             Preferences
           </h4>
-          <div class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl">
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
+          >
             <!-- Appearance -->
             <PanelSection
               :icon="PaletteIcon"
@@ -59,8 +63,14 @@
               @toggle="togglePanel(0)"
             >
               <template #collapsed-preview>
-                <MonitorIcon v-if="selectedMode === 'system'" class="w-4 h-4 text-rose-text-muted" />
-                <SunIcon v-else-if="selectedMode === 'light'" class="w-4 h-4 text-rose-text-muted" />
+                <MonitorIcon
+                  v-if="selectedMode === 'system'"
+                  class="w-4 h-4 text-rose-text-muted"
+                />
+                <SunIcon
+                  v-else-if="selectedMode === 'light'"
+                  class="w-4 h-4 text-rose-text-muted"
+                />
                 <MoonIcon v-else class="w-4 h-4 text-rose-text-muted" />
               </template>
 
@@ -115,10 +125,14 @@
 
         <!-- WORKSPACE -->
         <section class="flex flex-col">
-          <h4 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
+          >
             Workspace
           </h4>
-          <div class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl">
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
+          >
             <button
               type="button"
               class="w-full flex items-center gap-3 px-4 py-3.5 rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
@@ -177,10 +191,14 @@
 
         <!-- APP -->
         <section class="flex flex-col">
-          <h4 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
+          >
             App
           </h4>
-          <div class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl">
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
+          >
             <!-- Share -->
             <PanelSection
               :icon="Share2Icon"
@@ -189,7 +207,9 @@
               @toggle="togglePanel(2)"
             >
               <div class="flex flex-col items-center gap-y-4 pt-2 pb-1">
-                <p class="text-sm text-rose-text-muted text-center w-full">Share Rose with others.</p>
+                <p class="text-sm text-rose-text-muted text-center w-full">
+                  Share Rose with others.
+                </p>
 
                 <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
                   <button

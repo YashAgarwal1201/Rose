@@ -33,10 +33,7 @@
       class="fixed top-0 right-0 h-full z-50 w-full max-w-md md:rounded-l-3xl bg-rose-bg shadow-2xl flex flex-col"
     >
       <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
-        <h3
-          id="feedback-sidebar-title"
-          class="text-xl font-semibold text-rose-text"
-        >
+        <h3 id="feedback-sidebar-title" class="text-xl font-semibold text-rose-text">
           Let's connect
         </h3>
         <button
@@ -62,7 +59,9 @@
                 type="text"
                 placeholder="e.g. Boba Fett"
                 class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors"
-                :class="nameError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'"
+                :class="
+                  nameError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'
+                "
               />
               <span v-if="nameError" class="text-xs text-rose-error">{{ nameError }}</span>
             </div>
@@ -78,7 +77,9 @@
                 type="email"
                 placeholder="e.g. boba.fett@bountyhunter.com"
                 class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors"
-                :class="emailError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'"
+                :class="
+                  emailError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'
+                "
               />
               <span v-if="emailError" class="text-xs text-rose-error">{{ emailError }}</span>
             </div>
@@ -94,7 +95,11 @@
                 placeholder="e.g. Jabba ruled with fear. I intend to rule with respect."
                 rows="5"
                 class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors resize-none"
-                :class="messageError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'"
+                :class="
+                  messageError
+                    ? 'border-rose-error'
+                    : 'border-transparent focus:border-rose-primary'
+                "
               ></textarea>
               <span v-if="messageError" class="text-xs text-rose-error">{{ messageError }}</span>
             </div>

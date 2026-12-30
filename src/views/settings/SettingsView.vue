@@ -65,9 +65,7 @@
               { value: 'tab', label: 'New workspace tab' },
               { value: 'new-browser-tab', label: 'New browser tab' },
             ]"
-            @update:model-value="
-              (val) => settingsStore.setLinkedDocOpenBehavior(val as any)
-            "
+            @update:model-value="(val) => settingsStore.setLinkedDocOpenBehavior(val as any)"
           />
         </SettingsRow>
 
@@ -269,9 +267,7 @@
           @click.self="settingsStore.closeModalOnBackdrop && cancelExport()"
           @keydown.escape="cancelExport"
         >
-          <div
-            class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6"
-          >
+          <div class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6">
             <div class="flex items-center justify-between gap-3 mb-2">
               <h2 id="export-dialog-title" class="text-lg font-semibold text-rose-text">
                 Export data
@@ -351,9 +347,7 @@
           @click.self="settingsStore.closeModalOnBackdrop && cancelReset()"
           @keydown.escape="cancelReset"
         >
-          <div
-            class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6"
-          >
+          <div class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6">
             <div class="flex items-center justify-between gap-3 mb-2">
               <h2 id="reset-dialog-title" class="text-lg font-semibold text-rose-text">
                 Reset app completely?

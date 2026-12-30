@@ -93,8 +93,7 @@
           <span
             class="text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5"
             :class="{
-              'bg-rose-error/15 text-rose-error':
-                getDueInfo(item.dueDate).urgency === 'overdue',
+              'bg-rose-error/15 text-rose-error': getDueInfo(item.dueDate).urgency === 'overdue',
               'bg-rose-warning/15 text-rose-warning':
                 getDueInfo(item.dueDate).urgency === 'today' ||
                 getDueInfo(item.dueDate).urgency === 'tomorrow',

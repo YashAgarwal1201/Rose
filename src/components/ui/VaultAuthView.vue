@@ -133,10 +133,7 @@
           Forgot PIN?
         </button>
 
-        <div
-          v-if="showRecoveryMode"
-          class="mt-4 p-4 bg-rose-surface-alt rounded-2xl"
-        >
+        <div v-if="showRecoveryMode" class="mt-4 p-4 bg-rose-surface-alt rounded-2xl">
           <p class="text-sm mb-2 text-left text-rose-text">
             Enter your Recovery Key to reset your PIN:
           </p>

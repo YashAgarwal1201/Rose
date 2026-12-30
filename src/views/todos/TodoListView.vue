@@ -723,10 +723,12 @@ watch(() => pathMatch, loadList);
                 :class="[
                   contextMenu.activeItem.value.priority === opt.value
                     ? {
-                        'bg-rose-secondary-container text-rose-on-secondary-container': opt.value === null,
+                        'bg-rose-secondary-container text-rose-on-secondary-container':
+                          opt.value === null,
                         'bg-rose-info/20 text-rose-info': opt.value === 'low',
                         'bg-rose-warning/20 text-rose-warning': opt.value === 'medium',
-                        'bg-rose-error-container text-rose-on-error-container': opt.value === 'high',
+                        'bg-rose-error-container text-rose-on-error-container':
+                          opt.value === 'high',
                       }
                     : 'bg-rose-surface-alt text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay',
                 ]"
@@ -795,9 +797,7 @@ watch(() => pathMatch, loadList);
             @click.self="settingsStore.closeModalOnBackdrop && (isInfoOpen = false)"
             @keydown.escape="isInfoOpen = false"
           >
-            <div
-              class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6"
-            >
+            <div class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6">
               <div class="flex items-center justify-between mb-4">
                 <h3 id="info-dialog-title" class="text-lg font-semibold text-rose-text">
                   List properties
@@ -1011,10 +1011,12 @@ watch(() => pathMatch, loadList);
                           :class="[
                             detailEditPriority === opt.value
                               ? {
-                                  'bg-rose-secondary-container text-rose-on-secondary-container': opt.value === null,
+                                  'bg-rose-secondary-container text-rose-on-secondary-container':
+                                    opt.value === null,
                                   'bg-rose-info/20 text-rose-info': opt.value === 'low',
                                   'bg-rose-warning/20 text-rose-warning': opt.value === 'medium',
-                                  'bg-rose-error-container text-rose-on-error-container': opt.value === 'high',
+                                  'bg-rose-error-container text-rose-on-error-container':
+                                    opt.value === 'high',
                                 }
                               : 'bg-rose-surface-alt text-rose-text-muted hover:bg-rose-surface-overlay hover:text-rose-text',
                           ]"
