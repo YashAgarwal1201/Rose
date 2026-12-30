@@ -10,7 +10,7 @@
     <div
       v-if="isOpen"
       class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-      @click="close"
+      @click="closeOnBackdrop && close()"
       aria-hidden="true"
     ></div>
   </Transition>
@@ -153,9 +153,18 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { LoaderIcon, MailIcon, PencilIcon, SendIcon, UserIcon, X, XIcon } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
+import { useSettingsStore } from "@/stores/settings";
+
+const closeOnBackdrop = computed(() => {
+  try {
+    return useSettingsStore().closeModalOnBackdrop;
+  } catch {
+    return true;
+  }
+});
 import { z } from "zod";
 import { useField, useForm } from "vee-validate";
 import { toTypedSchema } from "@vee-validate/zod";

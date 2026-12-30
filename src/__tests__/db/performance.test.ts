@@ -60,7 +60,7 @@ describe("IndexedDB Performance & Large-Dataset", () => {
       id: `todo-${idx}`,
       listId: `list-${idx % LIST_COUNT}`,
       title: `Todo Item ${idx}`,
-      done: idx % 2 === 0,
+      status: idx % 2 === 0 ? ("done" as const) : ("todo" as const),
       priority: (["low", "medium", "high"] as const)[idx % 3]!,
       dueDate: idx % 4 === 0 ? now + 86_400_000 : null,
       order: idx,

@@ -199,7 +199,7 @@ describe("todosStore", () => {
       const todoId = await store.createTodo("Buy milk", listId);
       const created = store.todos.find((todo) => todo.id === todoId);
       expect(created?.title).toBe("Buy milk");
-      expect(created?.done).toBeFalsy();
+      expect(created?.status).toBe("todo");
       expect(created?.priority).toBeNull();
       expect(created?.dueDate).toBeTypeOf("number");
     });
@@ -239,7 +239,7 @@ describe("todosStore", () => {
       const todoId = await store.createTodo("Flip me", listId);
       await store.toggleDone(todoId);
       const toggled = store.todos.find((todo) => todo.id === todoId);
-      expect(toggled?.done).toBeTruthy();
+      expect(toggled?.status).toBe("done");
     });
 
     it("flips done from true back to false", async () => {
@@ -253,7 +253,7 @@ describe("todosStore", () => {
       await store.toggleDone(todoId);
       await store.toggleDone(todoId);
       const toggled = store.todos.find((todo) => todo.id === todoId);
-      expect(toggled?.done).toBeFalsy();
+      expect(toggled?.status).toBe("todo");
     });
 
     it("updates updatedAt when toggled", async () => {

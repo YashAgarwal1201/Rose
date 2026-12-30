@@ -37,6 +37,9 @@ Development is organized by feature flows.
 - [x] Folder/list duplicate-name validation with user-facing error toasts
 - [x] Explorer grid/list view toggle with sort by name/modified date (`ExplorerGrid.vue`, `useExplorerViewMode.ts`)
 - [x] Reusable confirm dialog + toast notification system (`useConfirm`, `useToast`, `ConfirmDialog.vue`, `ToastContainer.vue`)
+- [x] Standardized modal primitive (`RoseModal.vue`) with consistent headers, intent-colored action buttons, and configurable outside-click close (`closeModalOnBackdrop` in Settings)
+- [x] Reusable custom dropdown component (`RoseDropdown.vue`) following Rose design tokens
+- [x] Todo Kanban Board view (`TodoKanbanBoard.vue`, `?view=board` query param, customizable statuses in Settings, tinted lane tokens, container-responsive `SharedTodoUI`)
 - [x] Breadcrumb navigation with mobile popover trail (`Breadcrumbs.vue`)
 - [x] Mobile folder tree drawer + speed-dial create actions (`FolderTreeDrawer.vue`, `ExplorerActions.vue`)
 - [x] Surface "Created" date and item type (folder/list) columns in Explorer list view
@@ -82,7 +85,8 @@ Development is organized by feature flows.
 - [x] Fixed doc content-loss bug (missing `saveContent.flush()` + `structuredClone(toRaw(...))` for Vue Proxy cloning)
 - [x] Unit/component tests for doc store logic and editor content round-trip
 - [x] TipTap editor canvas autofocus on document creation and load
-- [x] Mode toggle redesign (Approach B): dedicated Read Mode action in `DocToolbar.vue` during edit mode; distraction-free canvas with Edit Mode action in header during read mode
+- [x] Mode toggle redesign (Approach B): dedicated Read Mode action in `DocToolbar.vue` during edit mode; distraction-free canvas with Edit Mode action in header during read mode (plus Read/Edit mode in `SharedDocUI`)
+- [x] Document properties info modal (`DocHeader.vue` + `DocView.vue`) showing name, word/character counts, estimated size, and timestamps
 
 ## Global UI & App State
 

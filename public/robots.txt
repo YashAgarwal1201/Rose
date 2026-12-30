@@ -55,4 +55,4 @@ Disallow: /
 User-agent: *
 Disallow: /
 
-Sitemap: https://rosejournal.pages.dev/sitemap.xml
+Sitemap: https://rose.yashagarwal1201.com/sitemap.xml

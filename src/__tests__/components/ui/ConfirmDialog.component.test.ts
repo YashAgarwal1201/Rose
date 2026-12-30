@@ -49,10 +49,10 @@ describe("ConfirmDialog.vue", () => {
       },
     });
 
-    expect(wrapper.find("h3").text()).toBe("Test Title");
+    expect(wrapper.find("h2").text()).toBe("Test Title");
     expect(wrapper.find("p").text()).toBe("Test Message");
 
-    const buttons = wrapper.findAll("button");
+    const buttons = wrapper.findAll("footer button");
     expect(buttons[0]?.text()).toBe("No");
     expect(buttons[1]?.text()).toBe("Yes");
     expect(buttons[0]?.find("svg").exists()).toBe(true);
@@ -82,6 +82,6 @@ describe("ConfirmDialog.vue", () => {
       },
     });
 
-    expect(wrapper.find("h3").exists()).toBe(false);
+    expect(wrapper.find("h2").exists()).toBe(false);
   });
 });

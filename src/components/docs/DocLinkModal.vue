@@ -1,7 +1,8 @@
 <!-- src/components/docs/DocLinkModal.vue -->
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import {
+  CheckIcon,
   CheckSquareIcon,
   ExternalLinkIcon,
   FileTextIcon,
@@ -11,6 +12,7 @@ import {
   XIcon,
 } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
+import { useSettingsStore } from "@/stores/settings";
 import db from "@/db";
 import type { Doc, Folder, Note, TodoList } from "@/db/types";
 
@@ -27,6 +29,14 @@ const props = defineProps<{
   initialUrl?: string;
   isEditing?: boolean;
 }>();
+
+const closeOnBackdrop = computed(() => {
+  try {
+    return useSettingsStore().closeModalOnBackdrop;
+  } catch {
+    return true;
+  }
+});
 
 const emit = defineEmits<{
   apply: [payload: { text: string; url: string }];
@@ -202,7 +212,7 @@ function onUrlInput() {
         v-if="isOpen"
         ref="dialogRef"
         class="fixed inset-0 z-110 bg-black/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-        @click.self="handleClose"
+        @click.self="closeOnBackdrop && handleClose()"
         @keydown.escape="handleClose"
       >
         <div
@@ -271,7 +281,7 @@ function onUrlInput() {
             v-if="suggestions.length > 0 && !urlValue.startsWith('http')"
             class="flex flex-col gap-1 -mt-1"
           >
-            <div class="text-[11px] font-medium uppercase tracking-wider text-rose-text-muted px-1">
+            <div class="text-xs font-medium uppercase tracking-wider text-rose-text-muted px-1">
               Workspace items
             </div>
             <div
@@ -297,7 +307,7 @@ function onUrlInput() {
                   <span class="text-rose-text font-medium truncate">{{ item.title }}</span>
                 </div>
                 <span
-                  class="text-[10px] uppercase font-semibold text-rose-text-muted shrink-0 group-hover:text-rose-primary"
+                  class="text-xs uppercase font-semibold text-rose-text-muted shrink-0 group-hover:text-rose-primary"
                 >
                   {{ item.type }}
                 </span>
@@ -322,18 +332,20 @@ function onUrlInput() {
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                class="px-3.5 py-1.5 text-sm rounded-lg text-rose-text hover:bg-rose-surface-alt transition-colors"
+                class="flex items-center gap-1.5 px-3.5 py-1.5 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors"
                 @click="handleClose"
               >
-                Cancel
+                <XIcon class="w-4 h-4" />
+                <span>Cancel</span>
               </button>
               <button
                 type="button"
                 :disabled="!urlValue.trim()"
-                class="px-4 py-1.5 text-sm font-medium rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover disabled:opacity-40 transition-colors"
+                class="flex items-center gap-1.5 px-4 py-1.5 text-sm font-medium rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover disabled:opacity-40 transition-colors"
                 @click="handleApply"
               >
-                Apply
+                <CheckIcon class="w-4 h-4" />
+                <span>Apply</span>
               </button>
             </div>
           </div>

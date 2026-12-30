@@ -14,6 +14,7 @@ vi.mock(
   import("vue-router"),
   () =>
     ({
+      useRoute: () => ({ query: {} }),
       useRouter: () => ({
         push: pushMock,
         replace: replaceMock,
@@ -93,7 +94,7 @@ describe("TodoListView.vue", () => {
         id: "todo-1",
         listId: "list-1",
         title: "Test Task 1",
-        done: false,
+        status: "todo",
         priority: null,
         dueDate: null,
         createdAt: 1,
@@ -159,7 +160,7 @@ describe("TodoListView.vue", () => {
       expect(store.todos.some((t) => t.title === "Buy Milk")).toBe(true);
     });
 
-    it("toggles a todo checkbox", async () => {
+    it("updates todo status via status control", async () => {
       await db.todoLists.add({
         id: "list-4",
         name: "Toggle Tasks",
@@ -174,7 +175,7 @@ describe("TodoListView.vue", () => {
         id: "todo-2",
         listId: "list-4",
         title: "Incomplete Task",
-        done: false,
+        status: "todo",
         priority: null,
         dueDate: null,
         createdAt: 1,
@@ -184,12 +185,16 @@ describe("TodoListView.vue", () => {
       });
       const wrapper = await mountTodoListView(["Toggle Tasks"]);
 
-      const toggleBtn = wrapper.find("button[aria-label='Mark as completed']");
-      await toggleBtn.trigger("click");
+      const dropdownBtn = wrapper.find("button[aria-label='Status for Incomplete Task']");
+      await dropdownBtn.trigger("click");
+      const doneOption = wrapper
+        .findAll("button[role='option']")
+        .find((b) => b.text().includes("Done"));
+      await doneOption!.trigger("click");
 
       await new Promise((resolve) => setTimeout(resolve, 50));
       const updatedTodo = await db.todos.get("todo-2");
-      expect(updatedTodo?.done).toBe(true);
+      expect(updatedTodo?.status).toBe("done");
     });
 
     it("deletes a todo", async () => {
@@ -207,7 +212,7 @@ describe("TodoListView.vue", () => {
         id: "todo-3",
         listId: "list-5",
         title: "Task to delete",
-        done: false,
+        status: "todo",
         priority: null,
         dueDate: null,
         createdAt: 1,

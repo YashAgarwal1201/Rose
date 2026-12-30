@@ -74,6 +74,66 @@
         </SettingsRow>
 
         <SettingsRow
+          label="Close dialogs on outside click"
+          description="Allow clicking the backdrop outside a dialog to close it."
+          v-slot="{ labelId, descriptionId }"
+        >
+          <SettingsSwitch
+            :model-value="settingsStore.closeModalOnBackdrop"
+            :aria-labelledby="labelId"
+            :aria-describedby="descriptionId"
+            @update:model-value="settingsStore.setCloseModalOnBackdrop"
+          />
+        </SettingsRow>
+
+        <SettingsRow
+          label="Kanban statuses"
+          description="Rename or reorder the three columns used in Todo Board view."
+        >
+          <div class="flex flex-col gap-2 w-full sm:w-72">
+            <div
+              v-for="(col, idx) in settingsStore.todoStatuses"
+              :key="col.id"
+              class="flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                :value="col.label"
+                :aria-label="`Label for ${col.id} status`"
+                maxlength="32"
+                class="flex-1 min-w-0 rounded-lg border border-rose-border bg-rose-bg px-2.5 py-1.5 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                @change="renameTodoStatus(idx, ($event.target as HTMLInputElement).value)"
+              />
+              <button
+                type="button"
+                :disabled="idx === 0"
+                :aria-label="`Move ${col.label} up`"
+                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="moveTodoStatus(idx, -1)"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                :disabled="idx === settingsStore.todoStatuses.length - 1"
+                :aria-label="`Move ${col.label} down`"
+                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                @click="moveTodoStatus(idx, 1)"
+              >
+                ↓
+              </button>
+            </div>
+            <button
+              type="button"
+              class="self-start text-xs text-rose-text-muted hover:text-rose-primary underline underline-offset-2 mt-1"
+              @click="settingsStore.resetTodoStatuses()"
+            >
+              Reset to defaults
+            </button>
+          </div>
+        </SettingsRow>
+
+        <SettingsRow
           label="Replay onboarding"
           description="Go through the welcome setup again."
           v-slot="{ descriptionId }"
@@ -208,15 +268,25 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="export-dialog-title"
-          @click.self="cancelExport"
+          @click.self="settingsStore.closeModalOnBackdrop && cancelExport()"
           @keydown.escape="cancelExport"
         >
           <div
-            class="bg-rose-surface rounded-xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
+            class="bg-rose-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
           >
-            <h3 id="export-dialog-title" class="text-xl font-semibold text-rose-text mb-2">
-              Export data
-            </h3>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h2 id="export-dialog-title" class="text-lg font-semibold text-rose-text">
+                Export data
+              </h2>
+              <button
+                type="button"
+                aria-label="Close dialog"
+                class="p-1.5 rounded-lg text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors"
+                @click="cancelExport"
+              >
+                <XIcon class="w-4 h-4" />
+              </button>
+            </div>
             <p class="text-sm text-rose-text-muted mb-4">
               Select the data you want to include in your backup. Folders will be automatically
               included if you select Notes, Docs, or Todos.
@@ -265,15 +335,18 @@
               </label>
             </div>
 
-            <div class="flex justify-end gap-2">
+            <div class="flex justify-end gap-2.5">
               <button
-                class="px-4 py-2 text-sm rounded-md text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                type="button"
+                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="cancelExport"
               >
-                Cancel
+                <XIcon class="w-4 h-4" />
+                <span>Cancel</span>
               </button>
               <button
-                class="px-4 py-2 text-sm rounded-md bg-rose-primary text-white hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                type="button"
+                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 :disabled="
                   !exportOptions.settings &&
                   !exportOptions.notes &&
@@ -283,7 +356,8 @@
                 "
                 @click="confirmExport"
               >
-                Export
+                <DownloadIcon class="w-4 h-4" />
+                <span>Export</span>
               </button>
             </div>
           </div>
@@ -311,15 +385,25 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-dialog-title"
-          @click.self="cancelReset"
+          @click.self="settingsStore.closeModalOnBackdrop && cancelReset()"
           @keydown.escape="cancelReset"
         >
           <div
-            class="bg-rose-surface rounded-xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
+            class="bg-rose-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
           >
-            <h3 id="reset-dialog-title" class="text-xl font-semibold text-rose-text mb-2">
-              Reset app completely?
-            </h3>
+            <div class="flex items-center justify-between gap-3 mb-2">
+              <h2 id="reset-dialog-title" class="text-lg font-semibold text-rose-text">
+                Reset app completely?
+              </h2>
+              <button
+                type="button"
+                aria-label="Close dialog"
+                class="p-1.5 rounded-lg text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors"
+                @click="cancelReset"
+              >
+                <XIcon class="w-4 h-4" />
+              </button>
+            </div>
             <p class="text-sm text-rose-text-muted mb-4">
               This permanently deletes all folders, todos, docs, and your profile/preferences on
               this device. You'll go through onboarding again. This can't be undone.
@@ -335,19 +419,23 @@
               class="w-full rounded-lg border border-rose-border bg-rose-bg px-3 py-2 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 mb-5"
               @keyup.enter="confirmReset"
             />
-            <div class="flex justify-end gap-2">
+            <div class="flex justify-end gap-2.5">
               <button
-                class="px-4 py-2 text-sm rounded-md text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                type="button"
+                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="cancelReset"
               >
-                Cancel
+                <XIcon class="w-4 h-4" />
+                <span>Cancel</span>
               </button>
               <button
-                class="px-4 py-2 text-sm rounded-md bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                type="button"
+                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                 :disabled="resetConfirmText.trim().toUpperCase() !== 'RESET'"
                 @click="confirmReset"
               >
-                Reset app
+                <Trash2Icon class="w-4 h-4" />
+                <span>Reset app</span>
               </button>
             </div>
           </div>
@@ -360,7 +448,15 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { ArrowLeftIcon, DatabaseIcon, RotateCcwIcon, UserIcon } from "@lucide/vue";
+import {
+  ArrowLeftIcon,
+  DatabaseIcon,
+  DownloadIcon,
+  RotateCcwIcon,
+  Trash2Icon,
+  UserIcon,
+  XIcon,
+} from "@lucide/vue";
 import { useSettingsStore } from "@/stores/settings";
 import { useConfirm } from "@/composables/ui/useConfirm.ts";
 import { useToast } from "@/composables/ui/useToast.ts";
@@ -447,6 +543,24 @@ async function saveUsername() {
   }
   await settingsStore.updateUsername(usernameDraft.value);
   showToast(trimmed ? `Saved as "${trimmed}"` : "Username cleared", "info");
+}
+
+async function renameTodoStatus(index: number, label: string) {
+  const next = settingsStore.todoStatuses.map((s, i) => (i === index ? { ...s, label } : s));
+  await settingsStore.updateTodoStatuses(next);
+}
+
+async function moveTodoStatus(index: number, delta: -1 | 1) {
+  const target = index + delta;
+  if (target < 0 || target >= settingsStore.todoStatuses.length) {
+    return;
+  }
+  const next = [...settingsStore.todoStatuses];
+  const [moved] = next.splice(index, 1);
+  if (moved) {
+    next.splice(target, 0, moved);
+    await settingsStore.updateTodoStatuses(next);
+  }
 }
 
 async function handleReplayOnboarding() {

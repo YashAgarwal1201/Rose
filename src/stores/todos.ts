@@ -2,7 +2,7 @@
 import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import db from "@/db";
-import type { Todo, TodoList } from "@/db/types";
+import type { Todo, TodoList, TodoStatus } from "@/db/types";
 import { useActivityStore } from "./activity";
 import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
@@ -18,8 +18,10 @@ export const useTodosStore = defineStore("todos", () => {
   const sortedTodos = computed(() =>
     todos.value.toSorted((a, b) => {
       // 1. Status (Incomplete first)
-      if (a.done !== b.done) {
-        return a.done ? 1 : -1;
+      const aDone = a.status === "done";
+      const bDone = b.status === "done";
+      if (aDone !== bDone) {
+        return aDone ? 1 : -1;
       }
 
       // 2. Priority (High > Medium > Low > None)
@@ -165,11 +167,11 @@ export const useTodosStore = defineStore("todos", () => {
     const now = Date.now();
     const todo: Todo = {
       createdAt: now,
-      done: false,
       dueDate: now + 24 * 60 * 60 * 1000,
       id: crypto.randomUUID(),
       listId,
       priority: null,
+      status: "todo",
       title,
       updatedAt: now,
       isVaulted,
@@ -192,12 +194,25 @@ export const useTodosStore = defineStore("todos", () => {
     return todo.id;
   }
 
+  async function setTodoStatus(id: string, status: TodoStatus) {
+    const todo = todos.value.find((candidate) => candidate.id === id);
+    if (!todo || todo.status === status) {
+      return;
+    }
+    await db.todos.update(id, { status, updatedAt: Date.now() });
+    await useActivityStore().record("todo_toggled", id);
+    if (todo.listId === currentListId.value) {
+      await loadTodos(todo.listId);
+    }
+  }
+
   async function toggleDone(id: string) {
     const todo = todos.value.find((candidate) => candidate.id === id);
     if (!todo) {
       return;
     }
-    await db.todos.update(id, { done: !todo.done, updatedAt: Date.now() });
+    const nextStatus: TodoStatus = todo.status === "done" ? "todo" : "done";
+    await db.todos.update(id, { status: nextStatus, updatedAt: Date.now() });
     await useActivityStore().record("todo_toggled", id);
     if (todo.listId === currentListId.value) {
       await loadTodos(todo.listId);
@@ -327,6 +342,7 @@ export const useTodosStore = defineStore("todos", () => {
     loadTodos,
     moveTodoList,
     renameTodoList,
+    setTodoStatus,
     todoLists,
     todos,
     sortedTodos,

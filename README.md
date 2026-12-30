@@ -202,6 +202,7 @@ export default defineConfig(({ mode }) => {
 - **Props**:
   - `contentJSON` (`Record<string, unknown> | null`, optional) — TipTap JSON document structure.
   - `title` (`string`, default: `"Shared Document"`) — Document title displayed in the header.
+  - `readOnly` (`boolean`, default: `false`) — Starts the editor in distraction-free Read mode (users can also toggle Read/Edit mode in the header).
 - **Emits / Callbacks**:
   - `change` (`content: Record<string, unknown>`) — Emitted whenever the document content is updated.
   - `notify` (`message: string, type: ToastType`) — Emitted when toasts/alerts fire.
@@ -219,11 +220,9 @@ export default defineConfig(({ mode }) => {
 #### `SharedTodoUI`
 
 - **Props**:
-  - `initialTodos` (`Todo[]`, optional) — Array of todo items to seed the component.
-  - `title` (`string`, default: `"Shared Todos"`) — Heading for the list.
+  - `items` (`TodoItem[]`, optional) — Array of todo items (`{ id, title, done, status?, priority?, dueDate? }`); supports both List and Kanban Board views with container-query responsiveness.
 - **Emits / Callbacks**:
-  - `change` (`todos: Todo[]`) — Emitted when todos are added, edited, toggled, or deleted.
-  - `notify` (`message: string, type: ToastType`) — Emitted for notifications.
+  - `change` (`items: TodoItem[]`) — Emitted when todos are added, edited, moved across statuses, or deleted (keeps `done` and `status` synchronized).
 
 ---
 

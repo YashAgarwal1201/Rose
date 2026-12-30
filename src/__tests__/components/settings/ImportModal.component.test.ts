@@ -34,7 +34,7 @@ describe("ImportModal.vue", () => {
       },
     });
 
-    expect(wrapper.find("h3").text()).toBe("Import data");
+    expect(wrapper.find("h2").text()).toBe("Import data");
     expect(wrapper.text()).toContain("Drop your backup file here");
   });
 

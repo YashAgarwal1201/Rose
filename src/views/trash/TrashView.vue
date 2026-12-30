@@ -167,7 +167,7 @@
               />
             </div>
             <span
-              class="px-2 py-0.5 rounded-full text-[11px] font-medium border"
+              class="px-2 py-0.5 rounded-full text-xs font-medium border"
               :class="countdownBadgeClass(item.daysRemaining)"
             >
               {{ item.daysRemaining }} {{ item.daysRemaining === 1 ? "day" : "days" }} left
@@ -184,7 +184,7 @@
 
           <div v-if="item.kind === 'folder' && item.childCount > 0" class="mb-2">
             <span
-              class="inline-block px-1.5 py-0.5 rounded text-[11px] font-medium bg-rose-surface-alt text-rose-text-muted border border-rose-border"
+              class="inline-block px-1.5 py-0.5 rounded text-xs font-medium bg-rose-surface-alt text-rose-text-muted border border-rose-border"
             >
               Folder &bull; {{ item.childCount }} {{ item.childCount === 1 ? "item" : "items" }}
             </span>

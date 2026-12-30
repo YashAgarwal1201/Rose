@@ -161,4 +161,26 @@ db.version(10)
     await tx.table("todoLists").toCollection().modify(addTrashFields);
   });
 
+db.version(11)
+  .stores({
+    activity: "id, timestamp, entityId",
+    docs: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+    folders: "id, parentId, type, isVaulted, trashedAt, trashedByFolderId",
+    notes: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+    settings: "id",
+    todoLists: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+    todos: "id, listId, status, isVaulted",
+  })
+  .upgrade(async (tx) => {
+    await tx
+      .table("todos")
+      .toCollection()
+      .modify((todo: { done?: boolean; status?: string }) => {
+        if (!todo.status) {
+          todo.status = todo.done ? "done" : "todo";
+        }
+        delete todo.done;
+      });
+  });
+
 export default db;

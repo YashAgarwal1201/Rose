@@ -11,7 +11,7 @@
     <div
       v-if="isOpen"
       class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-      @click="close"
+      @click="closeOnBackdrop && close()"
       aria-hidden="true"
     ></div>
   </Transition>
@@ -253,8 +253,17 @@ import SignalIcon from "@/components/icons/SignalIcon.vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import { useThemeStore } from "@/stores/theme";
 import { useTrashStore } from "@/stores/trash";
+import { useSettingsStore } from "@/stores/settings";
 import PanelSection from "@/components/ui/PanelSection.vue";
 import { useRouter } from "vue-router";
+
+const closeOnBackdrop = computed(() => {
+  try {
+    return useSettingsStore().closeModalOnBackdrop;
+  } catch {
+    return true;
+  }
+});
 
 const { isOpen, initialPanel } = defineProps<{ isOpen: boolean; initialPanel?: number }>();
 const emit = defineEmits<{ close: []; "open-feedback": [] }>();

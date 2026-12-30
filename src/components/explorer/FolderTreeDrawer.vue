@@ -11,7 +11,7 @@
     <div
       v-if="isOpen"
       class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-      @click="close"
+      @click="closeOnBackdrop && close()"
       aria-hidden="true"
     ></div>
   </Transition>
@@ -50,7 +50,17 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import { XIcon } from "@lucide/vue";
+import { useSettingsStore } from "@/stores/settings";
+
+const closeOnBackdrop = computed(() => {
+  try {
+    return useSettingsStore().closeModalOnBackdrop;
+  } catch {
+    return true;
+  }
+});
 
 defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ close: [] }>();

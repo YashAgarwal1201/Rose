@@ -260,3 +260,26 @@ Rose employs **Zero-Knowledge Client-Side Encryption** to keep sensitive data sa
 4.  **Limits & Safety Measures**:
     - Tables in documents are strictly capped at 20 rows and 10 columns to prevent browser lag.
     - CSV files exceeding these limits will truncate with a warning toast explaining the limits.
+
+---
+
+## Recent Additions & Schema Updates
+
+### Todo Kanban & Canonical Status (`db.version(11)`)
+
+- **Canonical `status` field**: Replaced `done: boolean` on `Todo` with `status: "todo" | "in_progress" | "done"`. `db.version(11)` migrates existing records (`done: true` → `"done"`, `done: false` → `"todo"`).
+- **View switching**: `TodoListView.vue` switches between `List` (default) and `Board` (`TodoKanbanBoard.vue`) via the `?view=board` query parameter.
+- **Status cues & lane tokens**: Both views use `RoseDropdown.vue` / column headers with subtle status indicators (`todo` neutral, `in_progress` Rose pink, `done` soft green) and semantic lane surface tokens (`--rose-lane-todo`, `--rose-lane-progress`, `--rose-lane-done`) in light and dark themes.
+- **Customizable statuses**: `AppSettings.todoStatuses` stores the 3 status labels and column order (configurable in `SettingsView.vue` with validation and reset to defaults).
+
+### Standardized Modals & UI Primitives
+
+- **`RoseModal.vue`**: Shared dialog wrapper with `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, `useFocusTrap`, `Escape` handling, consistent `text-lg font-semibold` headers, `XIcon` close button, and intent-matched action buttons.
+- **Outside-click setting**: `AppSettings.closeModalOnBackdrop` (default `true`, configurable in `SettingsView.vue`) controls whether clicking the backdrop closes dialogs and drawers.
+- **`RoseDropdown.vue`**: Reusable, keyboard-accessible dropdown (`role="listbox"` / `role="option"`) following Rose design tokens.
+- **Document properties**: `DocHeader.vue` + `DocView.vue` include an `InfoIcon` button opening a `Document properties` modal (name, word/character counts, estimated size, created/modified timestamps).
+
+### Module Federation Remotes
+
+- **`SharedTodoUI.vue`**: Supports both List and Kanban Board views with `@container` (`@sm:`, `@md:`) + `ResizeObserver` container-size responsiveness, keeping `done` and `status` synchronized on `change` emits.
+- **`SharedDocUI.vue`**: Supports distraction-free Read mode and Edit mode (`readOnly` prop + header toggle), without document linking or A4 Page View.
