@@ -28,7 +28,10 @@ import DocLinkBubble from "@/components/docs/DocLinkBubble.vue";
 import WorkspaceSplitPane from "@/components/workspace/WorkspaceSplitPane.vue";
 import WorkspaceTabBar from "@/components/workspace/WorkspaceTabBar.vue";
 import ErrorBoundary from "@/components/ui/ErrorBoundary.vue";
+import RoseModal from "@/components/ui/RoseModal.vue";
 import VaultAuthView from "@/components/ui/VaultAuthView.vue";
+import { formatBytes } from "@/utils/formatBytes";
+import { formatRelativeTime } from "@/utils/formatRelativeTime";
 
 import { useToast } from "@/composables/ui/useToast";
 import { useDocumentTitle } from "@/composables/app/useDocumentTitle";
@@ -172,6 +175,17 @@ const {
 });
 
 useDocumentTitle(() => currentDoc.value?.title || "Doc");
+
+const isInfoOpen = ref(false);
+const docWordCount = computed(() => {
+  const text = editor.value?.getText().trim() ?? "";
+  return text ? text.split(/\s+/).length : 0;
+});
+const docCharCount = computed(() => editor.value?.getText().length ?? 0);
+const docEstimatedSize = computed(() => {
+  const bytes = new Blob([JSON.stringify(currentDoc.value?.contentJSON ?? {})]).size;
+  return formatBytes(bytes);
+});
 
 // Export composable
 const isExportMenuOpen = ref(false);
@@ -870,6 +884,7 @@ onBeforeUnmount(() => {
           @zoom-out="handleZoomOut"
           @cycle-zoom="handleCycleZoom"
           @set-position="setPosition"
+          @open-info="isInfoOpen = true"
         />
 
         <!-- Desktop Workspace Tab Bar (>= 896px: above editor toolbar) -->
@@ -1024,6 +1039,47 @@ onBeforeUnmount(() => {
 
         <!-- Mobile Workspace Tab Bar (< 896px docked right above navigation controls) -->
         <WorkspaceTabBar v-if="!isWideScreen" position="bottom" />
+
+        <!-- Document properties / info modal -->
+        <RoseModal
+          :is-open="isInfoOpen"
+          title="Document properties"
+          max-width-class="max-w-sm"
+          @close="isInfoOpen = false"
+        >
+          <dl class="space-y-3 text-sm">
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Name</dt>
+              <dd class="text-rose-text font-medium truncate max-w-48">
+                {{ currentDoc?.title }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Words</dt>
+              <dd class="text-rose-text font-medium">{{ docWordCount }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Characters</dt>
+              <dd class="text-rose-text font-medium">{{ docCharCount }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Estimated size</dt>
+              <dd class="text-rose-text font-medium">{{ docEstimatedSize }}</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Created</dt>
+              <dd class="text-rose-text font-medium">
+                {{ currentDoc?.createdAt ? formatRelativeTime(currentDoc.createdAt) : "—" }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-4">
+              <dt class="text-rose-text-muted">Last modified</dt>
+              <dd class="text-rose-text font-medium">
+                {{ currentDoc?.updatedAt ? formatRelativeTime(currentDoc.updatedAt) : "—" }}
+              </dd>
+            </div>
+          </dl>
+        </RoseModal>
       </div>
     </template>
   </div>

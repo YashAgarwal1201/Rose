@@ -6,6 +6,7 @@ import {
   BookOpenIcon,
   ChevronDownIcon,
   FileTextIcon,
+  InfoIcon,
   MaximizeIcon,
   MinimizeIcon,
   MinusIcon,
@@ -47,6 +48,7 @@ const emit = defineEmits<{
   (e: "zoomOut"): void;
   (e: "cycleZoom"): void;
   (e: "setPosition", pos: ToolbarPosition): void;
+  (e: "openInfo"): void;
 }>();
 
 const isViewMenuOpen = ref(false);
@@ -295,5 +297,16 @@ const vFocus = {
         <PanelRightIcon v-else-if="pos === 'right'" class="w-4 h-4" />
       </button>
     </div>
+
+    <!-- Document info button -->
+    <button
+      type="button"
+      class="text-rose-text-muted hover:text-rose-primary transition-colors shrink-0 p-1 rounded"
+      title="Document info"
+      aria-label="Document info"
+      @click="emit('openInfo')"
+    >
+      <InfoIcon class="w-4.5 h-4.5" />
+    </button>
   </div>
 </template>

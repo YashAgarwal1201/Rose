@@ -16,15 +16,25 @@
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-dialog-title"
-        @click.self="cancel"
+        @click.self="closeOnBackdrop && cancel()"
         @keydown.escape="cancel"
       >
         <div
-          class="bg-rose-surface rounded-xl shadow-2xl w-full max-w-sm p-6 border border-rose-border max-h-[90vh] overflow-y-auto"
+          class="bg-rose-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-border max-h-[90vh] overflow-y-auto"
         >
-          <h3 id="import-dialog-title" class="text-xl font-semibold text-rose-text mb-1">
-            Import data
-          </h3>
+          <div class="flex items-center justify-between gap-3 mb-1">
+            <h2 id="import-dialog-title" class="text-lg font-semibold text-rose-text">
+              Import data
+            </h2>
+            <button
+              type="button"
+              aria-label="Close dialog"
+              class="p-1.5 rounded-lg text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors"
+              @click="cancel"
+            >
+              <XIcon class="w-4 h-4" />
+            </button>
+          </div>
           <p class="text-sm text-rose-text-muted mb-5">
             Restore notes, documents, todos, and more from a
             <span class="font-mono text-xs">rosejournal_backup_*.json</span> file.
@@ -188,7 +198,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from "vue";
-import { AlertCircleIcon, AlertTriangleIcon, FileIcon } from "@lucide/vue";
+import { AlertCircleIcon, AlertTriangleIcon, FileIcon, XIcon } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import {
   importData,
@@ -209,6 +219,7 @@ const emit = defineEmits<{
 
 const settingsStore = useSettingsStore();
 const { showToast } = useToast();
+const closeOnBackdrop = computed(() => settingsStore.closeModalOnBackdrop);
 
 // ── Focus trap ────────────────────────────────────────────────────────────────
 const dialogRef = ref<HTMLElement | null>(null);

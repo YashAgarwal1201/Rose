@@ -65,6 +65,12 @@ const STATUS_DOT_CLASSES: Record<TodoStatus, string> = {
   done: "bg-rose-green",
 };
 
+const STATUS_ROW_CLASSES: Record<TodoStatus, string> = {
+  todo: "bg-rose-surface border-rose-border",
+  in_progress: "bg-rose-lane-progress border-rose-lane-progress-border",
+  done: "bg-rose-surface/60 border-rose-border/70 opacity-70",
+};
+
 const statusOptions = computed(() =>
   settingsStore.todoStatuses.map((s) => ({
     value: s.id,
@@ -540,9 +546,9 @@ watch(() => pathMatch, loadList);
           <div
             v-for="todo in todosStore.sortedTodos"
             :key="todo.id"
-            class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5 sm:py-4 bg-rose-surface border border-rose-border shadow-sm hover:border-rose-primary/30 hover:shadow-md transition-all duration-200"
+            class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5 sm:py-4 border shadow-sm hover:border-rose-primary/30 hover:shadow-md transition-all duration-200"
             :class="[
-              todo.status === 'done' ? 'opacity-75' : '',
+              STATUS_ROW_CLASSES[todo.status],
               todo.id === todosStore.sortedTodos[0]?.id ? 'rounded-t-2xl' : 'rounded-t-lg',
               todo.id === todosStore.sortedTodos[todosStore.sortedTodos.length - 1]?.id
                 ? 'rounded-b-2xl'
@@ -550,7 +556,7 @@ watch(() => pathMatch, loadList);
             ]"
             v-long-press="(e: PointerEvent | MouseEvent) => handleContextMenu(todo, e)"
           >
-            <!-- Title (Row 1 on mobile, flex-1 on desktop) -->
+            <!-- Title & Metadata (Title scanned first, due date beneath as quieter metadata) -->
             <div
               class="flex-1 min-w-[calc(100%-3rem)] sm:min-w-0 flex flex-col gap-1 cursor-pointer group/item outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded"
               role="button"
@@ -560,6 +566,16 @@ watch(() => pathMatch, loadList);
               @keydown.enter.prevent="openDetail(todo)"
               @keydown.space.prevent="openDetail(todo)"
             >
+              <span
+                class="text-base line-clamp-3 transition-colors"
+                :class="
+                  todo.status === 'done'
+                    ? 'text-rose-text-muted line-through'
+                    : 'text-rose-text group-hover/item:text-rose-primary'
+                "
+              >
+                {{ todo.title }}
+              </span>
               <div v-if="todo.priority || todo.dueDate" class="hidden sm:flex items-center gap-2">
                 <span
                   v-if="todo.priority"
@@ -583,16 +599,6 @@ watch(() => pathMatch, loadList);
                   <CalendarIcon class="w-3 h-3" /> {{ formatRelativeTime(todo.dueDate) }}
                 </span>
               </div>
-              <span
-                class="text-base line-clamp-3 transition-colors"
-                :class="
-                  todo.status === 'done'
-                    ? 'text-rose-text-muted line-through'
-                    : 'text-rose-text group-hover/item:text-rose-primary'
-                "
-              >
-                {{ todo.title }}
-              </span>
             </div>
 
             <!-- Overflow menu (Row 1 right on mobile, far right on desktop) -->
@@ -791,7 +797,7 @@ watch(() => pathMatch, loadList);
             aria-labelledby="info-dialog-title"
             ref="infoRef"
             class="fixed inset-0 z-210 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4"
-            @click.self="isInfoOpen = false"
+            @click.self="settingsStore.closeModalOnBackdrop && (isInfoOpen = false)"
             @keydown.escape="isInfoOpen = false"
           >
             <div
@@ -863,7 +869,7 @@ watch(() => pathMatch, loadList);
             aria-labelledby="detail-dialog-title"
             ref="detailRef"
             class="fixed inset-0 z-210 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4"
-            @click.self="closeDetail"
+            @click.self="settingsStore.closeModalOnBackdrop && closeDetail()"
             @keydown.escape="closeDetail"
           >
             <div

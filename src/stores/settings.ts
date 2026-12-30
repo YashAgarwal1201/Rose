@@ -40,6 +40,7 @@ function createDefaultSettings(): AppSettings {
     onboardingCompleted: false,
     onboardingStep: 0,
     showActivityChart: true,
+    closeModalOnBackdrop: true,
     username: null,
   };
 }
@@ -51,6 +52,7 @@ export const useSettingsStore = defineStore("settings", () => {
   const showActivityChart = ref(true);
   const linkedDocOpenBehavior = ref<LinkedDocOpenBehavior>("split");
   const todoStatuses = ref<TodoStatusConfig[]>(DEFAULT_TODO_STATUSES.map((s) => ({ ...s })));
+  const closeModalOnBackdrop = ref(true);
   const isLoaded = ref(false);
 
   function applySettings(settings: AppSettings) {
@@ -60,6 +62,7 @@ export const useSettingsStore = defineStore("settings", () => {
     showActivityChart.value = settings.showActivityChart ?? true;
     linkedDocOpenBehavior.value = settings.linkedDocOpenBehavior ?? "split";
     todoStatuses.value = normalizeTodoStatuses(settings.todoStatuses);
+    closeModalOnBackdrop.value = settings.closeModalOnBackdrop ?? true;
   }
 
   // Loads the singleton settings row, creating it with defaults on first run.
@@ -107,6 +110,10 @@ export const useSettingsStore = defineStore("settings", () => {
     await persist({ todoStatuses: normalizeTodoStatuses(statuses) });
   }
 
+  async function setCloseModalOnBackdrop(enabled: boolean) {
+    await persist({ closeModalOnBackdrop: enabled });
+  }
+
   async function resetTodoStatuses() {
     await persist({ todoStatuses: DEFAULT_TODO_STATUSES.map((s) => ({ ...s })) });
   }
@@ -117,6 +124,7 @@ export const useSettingsStore = defineStore("settings", () => {
   }
 
   return {
+    closeModalOnBackdrop,
     completeOnboarding,
     isLoaded,
     linkedDocOpenBehavior,
@@ -125,6 +133,7 @@ export const useSettingsStore = defineStore("settings", () => {
     onboardingStep,
     resetOnboarding,
     resetTodoStatuses,
+    setCloseModalOnBackdrop,
     setLinkedDocOpenBehavior,
     setOnboardingStep,
     showActivityChart,

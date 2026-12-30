@@ -50,7 +50,7 @@ describe("InputDialog.vue", () => {
       },
     });
 
-    expect(wrapper.find("h3").text()).toBe("Test Title");
+    expect(wrapper.find("h2").text()).toBe("Test Title");
 
     const input = wrapper.find("input");
     expect(input.exists()).toBe(true);
@@ -60,7 +60,7 @@ describe("InputDialog.vue", () => {
     await input.setValue("new value");
     expect(inputValue.value).toBe("new value");
 
-    const buttons = wrapper.findAll("button");
+    const buttons = wrapper.findAll("footer button");
     await buttons[0]?.trigger("click");
     expect(handleCancel).toHaveBeenCalled();
 

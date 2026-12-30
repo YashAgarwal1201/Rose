@@ -7,6 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { BookOpenIcon, PencilIcon } from "@lucide/vue";
 import { EditorContent, useEditor } from "@tiptap/vue-3";
 import type { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
@@ -39,10 +40,23 @@ import ToastContainer from "@/components/ui/ToastContainer.vue";
 const MAX_TABLE_ROWS = 20;
 const MAX_TABLE_COLS = 10;
 
-const { contentJSON = null, title = "Shared Document" } = defineProps<{
+const {
+  contentJSON = null,
+  title = "Shared Document",
+  readOnly = false,
+} = defineProps<{
   contentJSON?: Record<string, unknown> | string | null;
   title?: string;
+  readOnly?: boolean;
 }>();
+
+const isReadMode = ref(readOnly);
+watch(
+  () => readOnly,
+  (val) => {
+    isReadMode.value = val;
+  },
+);
 
 const emit = defineEmits<{
   (e: "change", content: Record<string, unknown>): void;
@@ -541,11 +555,38 @@ useKeyboardShortcuts([
 onBeforeUnmount(() => {
   editor.value?.destroy();
 });
+
+watch(
+  [isReadMode, () => editor.value],
+  ([readOnlyMode, instance]) => {
+    instance?.setEditable?.(!readOnlyMode);
+  },
+  { immediate: true },
+);
 </script>
 
 <template>
-  <div ref="rootContainerRef" class="rose-mf-root flex h-full flex-col bg-rose-bg">
+  <div ref="rootContainerRef" class="rose-mf-root @container flex h-full flex-col bg-rose-bg">
     <div class="flex flex-col h-full overflow-hidden">
+      <!-- Compact header with Read/Edit mode toggle -->
+      <div
+        class="flex items-center justify-between gap-3 px-4 @md:px-6 py-2.5 border-b border-rose-border bg-rose-bg shrink-0"
+      >
+        <span class="text-sm font-semibold text-rose-text truncate">{{ title }}</span>
+        <button
+          type="button"
+          data-testid="shared-doc-mode-toggle"
+          :aria-label="isReadMode ? 'Switch to edit mode' : 'Switch to read mode'"
+          :aria-pressed="isReadMode"
+          class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-surface-alt border border-rose-border text-rose-text hover:bg-rose-surface transition-colors shrink-0"
+          @click="isReadMode = !isReadMode"
+        >
+          <PencilIcon v-if="isReadMode" class="w-3.5 h-3.5 text-rose-primary" />
+          <BookOpenIcon v-else class="w-3.5 h-3.5 text-rose-text-muted" />
+          <span class="hidden @sm:inline">{{ isReadMode ? "Edit mode" : "Read mode" }}</span>
+        </button>
+      </div>
+
       <!-- Body: toolbar + editor, direction depends on position -->
       <ErrorBoundary>
         <div class="flex flex-col flex-1 min-h-0">
@@ -553,7 +594,11 @@ onBeforeUnmount(() => {
             <!-- Toolbar: left or top -->
             <DocToolbar
               ref="toolbarRef"
-              v-if="editor && (effectivePosition === 'top' || effectivePosition === 'left')"
+              v-if="
+                !isReadMode &&
+                editor &&
+                (effectivePosition === 'top' || effectivePosition === 'left')
+              "
               :editor="editor"
               :max-table-rows="MAX_TABLE_ROWS"
               :max-table-cols="MAX_TABLE_COLS"
@@ -570,12 +615,12 @@ onBeforeUnmount(() => {
 
             <!-- Editor + table context bar -->
             <div
-              class="flex flex-col flex-1 min-w-0 min-h-0 overflow-y-auto px-4 md:px-6 pt-4"
-              :class="effectivePosition === 'bottom' ? 'pb-12 md:pb-8' : 'pb-8'"
+              class="flex flex-col flex-1 min-w-0 min-h-0 overflow-y-auto px-4 @md:px-6 pt-4"
+              :class="!isReadMode && effectivePosition === 'bottom' ? 'pb-12 @md:pb-8' : 'pb-8'"
             >
               <!-- Table context toolbar -->
               <div
-                v-if="editor?.isActive('table')"
+                v-if="!isReadMode && editor?.isActive('table')"
                 ref="cellBgRootRef"
                 class="relative mb-3 mt-2 rounded-lg bg-rose-surface border border-rose-border shrink-0"
                 :style="{
@@ -708,13 +753,14 @@ onBeforeUnmount(() => {
               <EditorContent
                 :editor="editor"
                 class="prose prose-invert max-w-none rose-editor-content flex-1"
+                :class="{ 'read-mode': isReadMode }"
               />
             </div>
 
             <!-- Toolbar: right position -->
             <DocToolbar
               ref="toolbarRef"
-              v-if="editor && effectivePosition === 'right'"
+              v-if="!isReadMode && editor && effectivePosition === 'right'"
               :editor="editor"
               :max-table-rows="MAX_TABLE_ROWS"
               :max-table-cols="MAX_TABLE_COLS"
@@ -732,7 +778,7 @@ onBeforeUnmount(() => {
             <!-- Toolbar: bottom position (fixed, rendered outside flow but still here for v-if) -->
             <DocToolbar
               ref="toolbarRef"
-              v-if="editor && effectivePosition === 'bottom'"
+              v-if="!isReadMode && editor && effectivePosition === 'bottom'"
               :editor="editor"
               :max-table-rows="MAX_TABLE_ROWS"
               :max-table-cols="MAX_TABLE_COLS"
@@ -756,6 +802,11 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
+.rose-editor-content.read-mode .ProseMirror {
+  cursor: default;
+  user-select: text;
+}
+
 .rose-editor-content .ProseMirror {
   outline: none;
   max-width: clamp(320px, 72ch, 860px);

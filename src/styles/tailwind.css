@@ -17,6 +17,14 @@
   --rose-cream: #f5efe6;
   --rose-green: #527a59;
   --rose-green-muted: #9bb89e;
+
+  /* Kanban status lane surfaces */
+  --rose-lane-todo: #f6ecee;
+  --rose-lane-todo-border: #e6d3d7;
+  --rose-lane-progress: #faeaee;
+  --rose-lane-progress-border: #e8b4bc;
+  --rose-lane-done: #eff5f0;
+  --rose-lane-done-border: #c5dac8;
 }
 
 .dark,
@@ -36,6 +44,14 @@
   --rose-cream: #eae6df;
   --rose-green: #8eba93;
   --rose-green-muted: #4b634e;
+
+  /* Kanban status lane surfaces */
+  --rose-lane-todo: #2a2023;
+  --rose-lane-todo-border: #3d2b2f;
+  --rose-lane-progress: #311f25;
+  --rose-lane-progress-border: #5c3540;
+  --rose-lane-done: #1e2820;
+  --rose-lane-done-border: #4b634e;
 }
 
 @theme {
@@ -52,6 +68,13 @@
   --color-rose-cream: var(--rose-cream);
   --color-rose-green: var(--rose-green);
   --color-rose-green-muted: var(--rose-green-muted);
+
+  --color-rose-lane-todo: var(--rose-lane-todo);
+  --color-rose-lane-todo-border: var(--rose-lane-todo-border);
+  --color-rose-lane-progress: var(--rose-lane-progress);
+  --color-rose-lane-progress-border: var(--rose-lane-progress-border);
+  --color-rose-lane-done: var(--rose-lane-done);
+  --color-rose-lane-done-border: var(--rose-lane-done-border);
 
   --font-content:
     "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;

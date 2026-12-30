@@ -97,6 +97,7 @@ export interface AppSettings {
   vaultPinHash?: string | null;
   vaultRecoveryHash?: string | null;
   todoStatuses?: TodoStatusConfig[];
+  closeModalOnBackdrop?: boolean;
   createdAt: number;
 }
 

@@ -10,7 +10,6 @@ import {
   PanelRightIcon,
   PanelTopIcon,
   PencilIcon,
-  XIcon,
 } from "@lucide/vue";
 import { useNotesStore } from "@/stores/notes";
 import { useFoldersStore } from "@/stores/folders";
@@ -18,6 +17,7 @@ import { useToast } from "@/composables/ui/useToast.ts";
 import { formatRelativeTime } from "@/utils/formatRelativeTime";
 import type { Note } from "@/db/types";
 import NoteCanvas from "@/components/notes/NoteCanvas.vue";
+import RoseModal from "@/components/ui/RoseModal.vue";
 import ErrorBoundary from "@/components/ui/ErrorBoundary.vue";
 import VaultAuthView from "@/components/ui/VaultAuthView.vue";
 import { type ToolbarPosition, useToolbarPosition } from "@/composables/ui/useToolbarPosition.ts";
@@ -239,71 +239,39 @@ watch(() => pathMatch, loadNote);
   <div class="flex h-full flex-col bg-rose-bg relative">
     <VaultAuthView v-if="isVaultLocked" @unlocked="loadNote" />
     <template v-else-if="currentNote">
-      <Teleport to="body">
-        <Transition
-          enter-active-class="transition-opacity duration-200"
-          enter-from-class="opacity-0"
-          enter-to-class="opacity-100"
-          leave-active-class="transition-opacity duration-200"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-        >
-          <div
-            v-if="isInfoOpen"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="info-dialog-title"
-            class="fixed inset-0 z-210 bg-black/40 backdrop-blur-sm flex items-center justify-center px-4"
-            @click.self="isInfoOpen = false"
-            @keydown.escape="isInfoOpen = false"
-          >
-            <div
-              class="bg-rose-surface rounded-xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
-            >
-              <div class="flex items-center justify-between mb-4">
-                <h3 id="info-dialog-title" class="text-lg font-semibold text-rose-text">
-                  Note properties
-                </h3>
-                <button
-                  type="button"
-                  aria-label="Close properties"
-                  class="text-rose-text-muted hover:text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded p-0.5"
-                  @click="isInfoOpen = false"
-                >
-                  <XIcon class="w-5 h-5" />
-                </button>
-              </div>
-
-              <dl class="space-y-3 text-sm">
-                <div class="flex justify-between">
-                  <dt class="text-rose-text-muted">Created</dt>
-                  <dd class="text-rose-text font-medium">
-                    {{ new Date(currentNote?.createdAt ?? 0).toLocaleString() }}
-                  </dd>
-                </div>
-                <div class="flex justify-between">
-                  <dt class="text-rose-text-muted">Last modified</dt>
-                  <dd class="text-rose-text font-medium">
-                    {{ new Date(currentNote?.updatedAt ?? 0).toLocaleString() }}
-                  </dd>
-                </div>
-                <div class="flex justify-between">
-                  <dt class="text-rose-text-muted">Estimated size</dt>
-                  <dd class="text-rose-text font-medium">{{ noteSize }}</dd>
-                </div>
-              </dl>
-
-              <div class="mt-6 pt-4 border-t border-rose-border">
-                <h4 class="text-sm font-medium text-rose-text mb-2">Touch controls</h4>
-                <p class="text-sm text-rose-text-muted">
-                  Use 2 fingers to pan and scroll the canvas on touch devices. Single finger is
-                  reserved for drawing.
-                </p>
-              </div>
-            </div>
+      <RoseModal
+        :is-open="isInfoOpen"
+        title="Note properties"
+        max-width-class="max-w-sm"
+        @close="isInfoOpen = false"
+      >
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between">
+            <dt class="text-rose-text-muted">Created</dt>
+            <dd class="text-rose-text font-medium">
+              {{ new Date(currentNote?.createdAt ?? 0).toLocaleString() }}
+            </dd>
           </div>
-        </Transition>
-      </Teleport>
+          <div class="flex justify-between">
+            <dt class="text-rose-text-muted">Last modified</dt>
+            <dd class="text-rose-text font-medium">
+              {{ new Date(currentNote?.updatedAt ?? 0).toLocaleString() }}
+            </dd>
+          </div>
+          <div class="flex justify-between">
+            <dt class="text-rose-text-muted">Estimated size</dt>
+            <dd class="text-rose-text font-medium">{{ noteSize }}</dd>
+          </div>
+        </dl>
+
+        <div class="mt-6 pt-4 border-t border-rose-border">
+          <h3 class="text-sm font-medium text-rose-text mb-2">Touch controls</h3>
+          <p class="text-sm text-rose-text-muted">
+            Use 2 fingers to pan and scroll the canvas on touch devices. Single finger is reserved
+            for drawing.
+          </p>
+        </div>
+      </RoseModal>
 
       <div class="flex items-center gap-2 px-4 pt-4 pb-2 md:px-6 shrink-0 relative z-20">
         <button

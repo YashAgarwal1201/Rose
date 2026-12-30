@@ -59,20 +59,24 @@ describe("SharedTodoUI.vue", () => {
     expect(newItems[0]?.done).toBe(false);
   });
 
-  it("emits 'change' when toggling done status", async () => {
+  it("emits 'change' when updating status via dropdown", async () => {
     const items: TodoItem[] = [{ id: "1", title: "Task", done: false }];
     const wrapper = mount(SharedTodoUI, {
       props: { items },
     });
 
-    // Find the toggle button
-    const toggleButton = wrapper.find('button[aria-label="Mark as completed"]');
-    await toggleButton.trigger("click");
+    const dropdownBtn = wrapper.find('button[aria-label="Status for Task"]');
+    await dropdownBtn.trigger("click");
+    const doneOption = wrapper
+      .findAll('button[role="option"]')
+      .find((b) => b.text().includes("Done"));
+    await doneOption!.trigger("click");
 
     const emitted = wrapper.emitted("change");
     expect(emitted).toBeTruthy();
     const newItems = emitted![0]![0] as TodoItem[];
     expect(newItems[0]?.done).toBe(true);
+    expect(newItems[0]?.status).toBe("done");
   });
 
   it("emits 'change' when marking all as done", async () => {

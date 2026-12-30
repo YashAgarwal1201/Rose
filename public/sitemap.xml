@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://rosejournal.pages.dev/</loc>
+    <loc>https://rose.yashagarwal1201.com/</loc>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://rosejournal.pages.dev/todos/folder</loc>
+    <loc>https://rose.yashagarwal1201.com/todos/folder</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://rosejournal.pages.dev/notes/folder</loc>
+    <loc>https://rose.yashagarwal1201.com/notes/folder</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://rosejournal.pages.dev/docs/folder</loc>
+    <loc>https://rose.yashagarwal1201.com/docs/folder</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://rosejournal.pages.dev/files</loc>
+    <loc>https://rose.yashagarwal1201.com/files</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://rosejournal.pages.dev/settings</loc>
+    <loc>https://rose.yashagarwal1201.com/settings</loc>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>

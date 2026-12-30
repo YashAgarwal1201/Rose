@@ -26,10 +26,10 @@ const STATUS_DOT_CLASSES: Record<TodoStatus, string> = {
   done: "bg-rose-green",
 };
 
-const COLUMN_TOP_BORDER_CLASSES: Record<TodoStatus, string> = {
-  todo: "border-t-rose-border",
-  in_progress: "border-t-rose-primary/70",
-  done: "border-t-rose-green/70",
+const LANE_SURFACE_CLASSES: Record<TodoStatus, string> = {
+  todo: "bg-rose-lane-todo border-rose-lane-todo-border",
+  in_progress: "bg-rose-lane-progress border-rose-lane-progress-border",
+  done: "bg-rose-lane-done border-rose-lane-done-border",
 };
 
 const isMobile = useMediaQuery("(hover: none) and (pointer: coarse), (max-width: 767px)");
@@ -75,11 +75,11 @@ function handleDragEnd(event: DragEndEvent) {
         type="button"
         role="tab"
         :aria-selected="activeMobileTab === col.id"
-        class="flex-1 min-w-fit px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
+        class="flex-1 min-w-fit px-2.5 py-1.5 rounded-lg text-xs transition-colors whitespace-nowrap flex items-center justify-center gap-1.5"
         :class="
           activeMobileTab === col.id
-            ? 'bg-rose-primary text-white shadow-sm'
-            : 'text-rose-text-muted hover:text-rose-text'
+            ? 'bg-rose-primary text-white font-semibold shadow-sm ring-1 ring-rose-primary'
+            : 'text-rose-text-muted font-medium hover:text-rose-text'
         "
         @click="activeMobileTab = col.id"
       >
@@ -98,9 +98,9 @@ function handleDragEnd(event: DragEndEvent) {
         v-for="col in statuses"
         :key="col.id"
         :status="col.id"
-        class="rounded-xl bg-rose-surface-alt/60 border border-rose-border border-t-2 p-2.5 min-h-[220px] flex-col gap-2"
+        class="rounded-xl border p-2.5 min-h-[220px] flex-col gap-2"
         :class="[
-          COLUMN_TOP_BORDER_CLASSES[col.id],
+          LANE_SURFACE_CLASSES[col.id],
           activeMobileTab === col.id ? 'flex' : 'hidden md:flex',
         ]"
       >

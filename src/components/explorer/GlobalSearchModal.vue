@@ -16,7 +16,7 @@
         role="dialog"
         aria-modal="true"
         aria-label="Global search"
-        @click.self="uiStore.closeSearch()"
+        @click.self="closeOnBackdrop && uiStore.closeSearch()"
         @keydown.escape="handleEscape"
       >
         <div
@@ -154,12 +154,20 @@ import { FileTextIcon, ListTodoIcon, PenLineIcon, SearchIcon, XIcon } from "@luc
 import { useUiStore } from "@/stores/ui";
 import { useHomeSummary } from "@/composables/home/useHomeSummary.ts";
 import { useBackButtonClose } from "@/composables/ui/useBackButtonClose.ts";
+import { useSettingsStore } from "@/stores/settings";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import NoFileFoundIllustration from "@/assets/illustrations/no-file-found.svg";
 
 const uiStore = useUiStore();
 const router = useRouter();
 const summary = useHomeSummary();
+const closeOnBackdrop = computed(() => {
+  try {
+    return useSettingsStore().closeModalOnBackdrop;
+  } catch {
+    return true;
+  }
+});
 
 const dialogRef = ref<HTMLElement | null>(null);
 const { activate, deactivate } = useFocusTrap(dialogRef, { escapeDeactivates: false });
