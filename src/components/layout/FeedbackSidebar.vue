@@ -16,10 +16,10 @@
   </Transition>
 
   <Transition
-    enter-active-class="transition-transform duration-300 ease-in-out"
+    enter-active-class="transition-transform duration-300 ease-[var(--ease-m3-emphasized-decel)] motion-reduce:transition-none"
     enter-from-class="translate-x-full"
     enter-to-class="translate-x-0"
-    leave-active-class="transition-transform duration-300 ease-in-out"
+    leave-active-class="transition-transform duration-200 ease-[var(--ease-m3-emphasized-accel)] motion-reduce:transition-none"
     leave-from-class="translate-x-0"
     leave-to-class="translate-x-full"
   >
@@ -30,17 +30,14 @@
       aria-modal="true"
       aria-labelledby="feedback-sidebar-title"
       @keydown.escape="close"
-      class="fixed top-0 right-0 h-full z-50 w-full max-w-3xl rounded-none md:rounded-l-xl! bg-rose-bg shadow-2xl flex flex-col border-l border-rose-border"
+      class="fixed top-0 right-0 h-full z-50 w-full max-w-md md:rounded-l-3xl bg-rose-bg shadow-2xl flex flex-col"
     >
-      <div class="flex items-center justify-between p-5 shrink-0">
-        <h3
-          id="feedback-sidebar-title"
-          class="text-lg sm:text-xl md:text-2xl font-semibold text-rose-text"
-        >
+      <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
+        <h3 id="feedback-sidebar-title" class="text-xl font-semibold text-rose-text">
           Let's connect
         </h3>
         <button
-          class="p-2 hover:bg-rose-surface-alt rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-rose-primary"
+          class="p-2 hover:bg-rose-surface-overlay active:bg-rose-surface-overlay rounded-full transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
           @click="close"
           aria-label="Close sidebar"
         >
@@ -48,12 +45,12 @@
         </button>
       </div>
 
-      <div class="grow overflow-y-auto px-5 pb-5">
-        <div class="p-4 rounded-xl bg-rose-surface-alt border border-rose-border overflow-hidden">
-          <form @submit.prevent="submit" class="flex flex-col gap-6">
+      <div class="grow overflow-y-auto px-5 pb-6">
+        <form @submit.prevent="submit" class="flex flex-col gap-5">
+          <div class="rounded-2xl bg-rose-surface p-5 flex flex-col gap-5">
             <!-- Name Field -->
-            <div class="flex flex-col gap-2">
-              <label class="text-lg font-semibold text-rose-text flex items-center gap-2">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-rose-text flex items-center gap-2">
                 <UserIcon class="w-4 h-4 text-rose-text-muted" />
                 Name <span class="text-rose-primary">*</span>
               </label>
@@ -61,15 +58,17 @@
                 v-model="name"
                 type="text"
                 placeholder="e.g. Boba Fett"
-                class="w-full bg-rose-surface border rounded-xl px-4 py-3 text-rose-text placeholder-rose-text-muted/50 focus:outline-none focus:ring-2 focus:ring-rose-primary focus:border-rose-primary transition-all"
-                :class="nameError ? 'border-red-500' : 'border-rose-border'"
+                class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors"
+                :class="
+                  nameError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'
+                "
               />
-              <span v-if="nameError" class="text-xs text-red-500">{{ nameError }}</span>
+              <span v-if="nameError" class="text-xs text-rose-error">{{ nameError }}</span>
             </div>
-            <div class="divider" />
+
             <!-- Email Field -->
-            <div class="flex flex-col gap-2">
-              <label class="text-lg font-semibold text-rose-text flex items-center gap-2">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-rose-text flex items-center gap-2">
                 <MailIcon class="w-4 h-4 text-rose-text-muted" />
                 Email Address <span class="text-rose-primary">*</span>
               </label>
@@ -77,15 +76,17 @@
                 v-model="email"
                 type="email"
                 placeholder="e.g. boba.fett@bountyhunter.com"
-                class="w-full bg-rose-surface border rounded-xl px-4 py-3 text-rose-text placeholder-rose-text-muted/50 focus:outline-none focus:ring-2 focus:ring-rose-primary focus:border-rose-primary transition-all"
-                :class="emailError ? 'border-red-500' : 'border-rose-border'"
+                class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors"
+                :class="
+                  emailError ? 'border-rose-error' : 'border-transparent focus:border-rose-primary'
+                "
               />
-              <span v-if="emailError" class="text-xs text-red-500">{{ emailError }}</span>
+              <span v-if="emailError" class="text-xs text-rose-error">{{ emailError }}</span>
             </div>
-            <div class="divider" />
+
             <!-- Message Field -->
-            <div class="flex flex-col gap-2">
-              <label class="text-lg font-semibold text-rose-text flex items-center gap-2">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-medium text-rose-text flex items-center gap-2">
                 <PencilIcon class="w-4 h-4 text-rose-text-muted" />
                 Message <span class="text-rose-primary">*</span>
               </label>
@@ -93,60 +94,62 @@
                 v-model="message"
                 placeholder="e.g. Jabba ruled with fear. I intend to rule with respect."
                 rows="5"
-                class="w-full bg-rose-surface border rounded-xl px-4 py-3 text-rose-text placeholder-rose-text-muted/50 focus:outline-none focus:ring-2 focus:ring-rose-primary focus:border-rose-primary transition-all resize-none"
-                :class="messageError ? 'border-red-500' : 'border-rose-border'"
+                class="w-full bg-rose-surface-alt border rounded-xl px-4 py-3 text-sm text-rose-text placeholder-rose-text-muted/60 focus:outline-none focus:bg-rose-surface focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors resize-none"
+                :class="
+                  messageError
+                    ? 'border-rose-error'
+                    : 'border-transparent focus:border-rose-primary'
+                "
               ></textarea>
-              <span v-if="messageError" class="text-xs text-red-500">{{ messageError }}</span>
+              <span v-if="messageError" class="text-xs text-rose-error">{{ messageError }}</span>
             </div>
+          </div>
 
-            <div class="divider" />
+          <!-- Decoy fields positioned off-screen (avoid display:none which bots detect) -->
+          <div
+            class="absolute left-[-9999px] top-[-9999px] h-0 w-0 opacity-0 overflow-hidden pointer-events-none"
+            aria-hidden="true"
+          >
+            <label for="referral-source">How did you hear about us?</label>
+            <input
+              id="referral-source"
+              name="referral_source"
+              v-model="referralSource"
+              type="text"
+              tabindex="-1"
+              autocomplete="new-password"
+            />
+            <label for="subscribe-updates">Receive product updates</label>
+            <input
+              id="subscribe-updates"
+              name="subscribe_updates"
+              v-model="subscribeUpdates"
+              type="checkbox"
+              tabindex="-1"
+            />
+          </div>
 
-            <!-- Decoy fields positioned off-screen (avoid display:none which bots detect) -->
-            <div
-              class="absolute left-[-9999px] top-[-9999px] h-0 w-0 opacity-0 overflow-hidden pointer-events-none"
-              aria-hidden="true"
+          <!-- Actions -->
+          <div class="gap-2.5 grid grid-cols-2">
+            <button
+              type="button"
+              @click="close"
+              class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm font-medium hover:opacity-90 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             >
-              <label for="referral-source">How did you hear about us?</label>
-              <input
-                id="referral-source"
-                name="referral_source"
-                v-model="referralSource"
-                type="text"
-                tabindex="-1"
-                autocomplete="new-password"
-              />
-              <label for="subscribe-updates">Receive product updates</label>
-              <input
-                id="subscribe-updates"
-                name="subscribe_updates"
-                v-model="subscribeUpdates"
-                type="checkbox"
-                tabindex="-1"
-              />
-            </div>
-
-            <!-- Actions -->
-            <div class="gap-3 grid grid-cols-2">
-              <button
-                type="button"
-                @click="close"
-                class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-rose-border bg-transparent text-rose-text font-medium hover:bg-rose-surface-alt transition-colors focus:outline-none focus:ring-2 focus:ring-rose-primary"
-              >
-                <X class="w-4 h-4" />
-                Cancel
-              </button>
-              <button
-                type="submit"
-                :disabled="isSubmitting"
-                class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-rose-primary text-white font-medium hover:bg-rose-primary-hover transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-primary disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                <LoaderIcon v-if="isSubmitting" class="w-4 h-4 animate-spin" />
-                <SendIcon v-else class="w-4 h-4" />
-                Send Message
-              </button>
-            </div>
-          </form>
-        </div>
+              <X class="w-4 h-4" />
+              Cancel
+            </button>
+            <button
+              type="submit"
+              :disabled="isSubmitting"
+              class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-rose-primary text-rose-on-primary text-sm font-medium hover:bg-rose-primary-hover active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-primary disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <LoaderIcon v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+              <SendIcon v-else class="w-4 h-4" />
+              Send Message
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </Transition>
@@ -177,7 +180,10 @@ const sidebarRef = ref<HTMLElement | null>(null);
 const referralSource = ref("");
 const subscribeUpdates = ref(false);
 const openedAt = ref<number>(0);
-const { activate, deactivate } = useFocusTrap(sidebarRef, { escapeDeactivates: false });
+const { activate, deactivate } = useFocusTrap(sidebarRef, {
+  escapeDeactivates: false,
+  allowOutsideClick: true,
+});
 
 const RATE_LIMIT_KEY = "rose_feedback_submissions";
 const RATE_LIMIT_MAX = 3;

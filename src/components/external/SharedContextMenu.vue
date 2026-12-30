@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { onClickOutside } from "@vueuse/core";
 
 const { isOpen, x, y } = defineProps<{
@@ -20,6 +20,15 @@ onClickOutside(menuRef, () => {
     emit("close");
   }
 });
+
+function handleKeydown(e: KeyboardEvent) {
+  if (e.key === "Escape" && isOpen) {
+    emit("close");
+  }
+}
+
+onMounted(() => window.addEventListener("keydown", handleKeydown));
+onBeforeUnmount(() => window.removeEventListener("keydown", handleKeydown));
 
 watch(
   () => isOpen,
@@ -57,17 +66,18 @@ watch(
 
 <template>
   <Transition
-    enter-active-class="transition duration-100 ease-out"
+    enter-active-class="transition duration-150 ease-[var(--ease-m3-emphasized-decel)] motion-reduce:transition-none"
     enter-from-class="transform scale-95 opacity-0"
     enter-to-class="transform scale-100 opacity-100"
-    leave-active-class="transition duration-75 ease-in"
+    leave-active-class="transition duration-100 ease-[var(--ease-m3-emphasized-accel)] motion-reduce:transition-none"
     leave-from-class="transform scale-100 opacity-100"
     leave-to-class="transform scale-95 opacity-0"
   >
     <div
       v-if="isOpen"
       ref="menuRef"
-      class="fixed z-300 min-w-40 bg-rose-surface border border-rose-border rounded-lg shadow-xl py-1 flex flex-col"
+      role="menu"
+      class="fixed z-300 min-w-44 bg-rose-surface-elevated rounded-2xl shadow-2xl p-1.5 flex flex-col gap-0.5"
       :style="style"
     >
       <slot></slot>

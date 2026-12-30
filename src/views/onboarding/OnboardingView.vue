@@ -40,7 +40,7 @@
       <div class="flex gap-2">
         <button
           type="button"
-          class="px-4 py-2 rounded-lg text-sm font-medium text-rose-text-muted hover:bg-rose-surface-alt transition-colors"
+          class="px-5 py-2 rounded-full text-sm font-medium text-rose-text-muted hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none"
           @click="goBack"
         >
           Back
@@ -51,7 +51,7 @@
           v-if="currentStep === 'import'"
           type="button"
           :disabled="!pendingImport || isImporting"
-          class="px-4 py-2 rounded-lg bg-rose-primary text-white text-sm font-medium hover:bg-rose-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          class="px-5 py-2 rounded-full bg-rose-primary text-rose-on-primary text-sm font-medium hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed"
           @click="confirmImport"
         >
           {{ isImporting ? "Importing…" : "Import & continue" }}
@@ -61,7 +61,7 @@
         <button
           v-else
           type="button"
-          class="px-4 py-2 rounded-lg bg-rose-primary text-white text-sm font-medium hover:bg-rose-primary-hover transition-colors"
+          class="px-5 py-2 rounded-full bg-rose-primary text-rose-on-primary text-sm font-medium hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none"
           @click="goNext"
         >
           {{ isLastStep ? "Enter Rose" : "Continue" }}

@@ -138,7 +138,7 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Root folder"
-      class="flex items-center gap-1 px-2 py-1 rounded-md text-rose-text-muted hover:bg-rose-surface-alt hover:text-rose-text transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+      class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-rose-text-muted hover:bg-rose-surface-alt active:bg-rose-surface-overlay hover:text-rose-text transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
       :class="dragOverCrumbId === null ? 'ring-2 ring-rose-primary bg-rose-primary/10!' : ''"
       @dragover="handleDragOver(null, $event)"
       @dragleave="handleDragLeave(null)"
@@ -190,11 +190,11 @@ onUnmounted(() => {
         <button
           type="button"
           :aria-current="index === crumbs.length - 1 ? 'page' : undefined"
-          class="px-2 py-1 rounded-md truncate max-w-32 md:max-w-40 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+          class="px-3 py-1.5 rounded-full truncate max-w-36 md:max-w-48 shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
           :class="[
             index === crumbs.length - 1
-              ? 'bg-rose-surface-alt text-rose-text font-medium'
-              : 'text-rose-text-muted hover:bg-rose-surface hover:text-rose-text',
+              ? 'bg-rose-secondary-container text-rose-on-secondary-container font-medium'
+              : 'text-rose-text-muted hover:bg-rose-surface-alt active:bg-rose-surface-overlay hover:text-rose-text',
             dragOverCrumbId === crumb.id ? 'ring-2 ring-rose-primary bg-rose-primary/10!' : '',
           ]"
           @dragover="handleDragOver(crumb.id, $event)"
@@ -221,13 +221,15 @@ onUnmounted(() => {
       <div
         v-if="isPopoverOpen"
         ref="popoverRef"
-        class="fixed min-w-40 max-w-56 bg-rose-surface border border-rose-border rounded-lg shadow-xl py-1 z-200"
+        role="menu"
+        class="fixed min-w-44 max-w-60 bg-rose-surface-elevated rounded-2xl shadow-2xl p-1.5 z-200 flex flex-col gap-0.5"
         :style="popoverStyle"
       >
         <button
           v-for="crumb in crumbs.slice(0, -1)"
           :key="crumb.id ?? 'root'"
-          class="flex items-center w-full text-left px-3 py-2 text-sm text-rose-text truncate hover:bg-rose-surface-alt transition-colors"
+          role="menuitem"
+          class="flex items-center w-full text-left px-3 py-2.5 rounded-xl text-sm text-rose-text truncate hover:bg-rose-surface-overlay active:bg-rose-surface-overlay transition-colors"
           @click="selectCrumb(crumb.id)"
         >
           {{ crumb.name }}

@@ -10,18 +10,18 @@
           :key="toast.id"
           :role="toast.type === 'error' ? 'alert' : 'status'"
           :aria-live="toast.type === 'error' ? 'assertive' : 'polite'"
-          class="flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg bg-rose-surface border border-rose-border pointer-events-auto"
+          class="flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl bg-rose-surface-elevated pointer-events-auto"
         >
           <component
             :is="iconFor(toast.type)"
             class="w-5 h-5 shrink-0"
             :class="colorFor(toast.type)"
           />
-          <p class="text-base text-rose-text flex-1">{{ toast.message }}</p>
+          <p class="text-sm font-medium text-rose-text flex-1">{{ toast.message }}</p>
           <button
             type="button"
             @click="dismissToast(toast.id)"
-            class="text-rose-text-muted hover:text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded p-0.5"
+            class="p-1 rounded-full text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             aria-label="Dismiss toast"
           >
             <XIcon class="w-4 h-4" />
@@ -58,16 +58,16 @@ function iconFor(type: ToastType) {
 function colorFor(type: ToastType) {
   switch (type) {
     case "success": {
-      return "text-green-500";
+      return "text-rose-success";
     }
     case "error": {
-      return "text-red-500";
+      return "text-rose-error";
     }
     case "warning": {
-      return "text-amber-500";
+      return "text-rose-warning";
     }
     default: {
-      return "text-rose-primary";
+      return "text-rose-info";
     }
   }
 }

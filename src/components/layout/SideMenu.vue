@@ -17,10 +17,10 @@
   </Transition>
 
   <Transition
-    enter-active-class="transition-transform duration-300 ease-in-out"
+    enter-active-class="transition-transform duration-300 ease-[var(--ease-m3-emphasized-decel)] motion-reduce:transition-none"
     enter-from-class="translate-x-full"
     enter-to-class="translate-x-0"
-    leave-active-class="transition-transform duration-300 ease-in-out"
+    leave-active-class="transition-transform duration-200 ease-[var(--ease-m3-emphasized-accel)] motion-reduce:transition-none"
     leave-from-class="translate-x-0"
     leave-to-class="translate-x-full"
   >
@@ -31,199 +31,260 @@
       aria-modal="true"
       aria-label="More options"
       @keydown.escape="close"
-      class="fixed top-0 right-0 h-full z-50 w-full max-w-3xl rounded-none md:rounded-l-xl! bg-rose-bg shadow-2xl flex flex-col"
+      class="fixed top-0 right-0 h-full z-50 w-full max-w-md md:rounded-l-3xl bg-rose-bg shadow-2xl flex flex-col"
     >
-      <div class="flex items-center justify-between p-5 shrink-0">
-        <h3 class="text-lg sm:text-xl md:text-2xl font-semibold text-rose-text">More Options</h3>
+      <div class="flex items-center justify-between px-6 pt-6 pb-4 shrink-0">
+        <h3 class="text-xl font-semibold text-rose-text">More Options</h3>
         <button
-          class="p-2 hover:bg-rose-surface-alt rounded-full transition-colors"
+          class="p-2 hover:bg-rose-surface-overlay rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
           @click="close"
           aria-label="Close menu"
         >
           <XIcon class="w-5 h-5 text-rose-text" />
         </button>
       </div>
-      <div class="grow overflow-y-auto px-5 pb-5">
-        <div class="p-4 rounded-xl bg-rose-surface-alt border border-rose-border overflow-hidden">
-          <!-- Appearance -->
-          <PanelSection
-            :icon="PaletteIcon"
-            label="Appearance"
-            :is-open="openPanel === 0"
-            @toggle="togglePanel(0)"
+
+      <div class="grow overflow-y-auto px-5 pb-6 flex flex-col gap-6">
+        <!-- PREFERENCES -->
+        <section class="flex flex-col">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
           >
-            <template #collapsed-preview>
-              <MonitorIcon v-if="selectedMode === 'system'" class="w-4 h-4 text-rose-text-muted" />
-              <SunIcon v-else-if="selectedMode === 'light'" class="w-4 h-4 text-rose-text-muted" />
-              <MoonIcon v-else class="w-4 h-4 text-rose-text-muted" />
-            </template>
-
-            <div class="flex items-center justify-between gap-3 px-1 py-2">
-              <label for="theme-select" class="text-sm text-rose-text">Theme</label>
-              <select
-                id="theme-select"
-                name="theme"
-                v-model="selectedMode"
-                class="text-sm bg-rose-surface border border-rose-border rounded-md px-2 py-1.5 text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary cursor-pointer"
-              >
-                <option value="system">System</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </select>
-            </div>
-          </PanelSection>
-
-          <div class="divider" />
-
-          <!-- Keyboard Shortcuts -->
-          <PanelSection
-            :icon="KeyboardIcon"
-            label="Keyboard Shortcuts"
-            :is-open="openPanel === 1"
-            @toggle="togglePanel(1)"
+            Preferences
+          </h4>
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
           >
-            <div class="flex flex-col gap-y-4 px-1 py-2 text-sm">
-              <div v-for="cat in shortcutCategories" :key="cat.label">
-                <h4
-                  class="text-xs font-semibold text-rose-text-muted uppercase tracking-wider mb-2"
-                >
-                  {{ cat.label }}
-                </h4>
-                <ul class="flex flex-col gap-y-1.5">
-                  <li
-                    v-for="s in cat.items"
-                    :key="s.action"
-                    class="flex items-center justify-between py-0.5"
-                  >
-                    <span class="text-rose-text-muted">{{ s.action }}</span>
-                    <kbd
-                      class="px-2 py-0.5 rounded bg-rose-surface border border-rose-border text-rose-text text-xs font-mono"
-                    >
-                      {{ s.keys }}
-                    </kbd>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </PanelSection>
-
-          <div class="divider" />
-
-          <button
-            type="button"
-            class="w-full flex items-center gap-3 px-2 py-4 rounded-xl bg-rose-surface-alt hover:bg-rose-surface/40 transition-colors"
-            @click="goToSettings"
-          >
-            <SettingsIcon class="w-4 h-4 text-rose-primary" />
-            <span class="font-medium text-rose-text">Settings</span>
-          </button>
-
-          <div class="divider" />
-
-          <!-- Export & Sharing -->
-          <PanelSection
-            :icon="Share2Icon"
-            label="Share"
-            :is-open="openPanel === 2"
-            @toggle="togglePanel(2)"
-          >
-            <div class="flex flex-col items-center gap-y-4 px-1 py-4">
-              <p class="text-sm text-rose-text-muted text-center w-full">Share Rose with others.</p>
-
-              <div class="flex flex-wrap items-center justify-center gap-3 w-full">
-                <button
-                  v-for="option in shareOptions"
-                  :key="option.name"
-                  class="flex items-center justify-center w-10 h-10 rounded-full text-white shadow-md hover:scale-110 transition-transform focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-rose-primary"
-                  :class="option.colorClass"
-                  :title="`Share on ${option.name}`"
-                  @click="option.action"
-                >
-                  <component :is="option.icon" class="w-5 h-5" />
-                </button>
-              </div>
-
-              <div class="flex items-center gap-2 w-full mt-2">
-                <button
-                  class="flex-1 px-3 py-2 rounded-lg bg-rose-surface border border-rose-border text-rose-text text-sm font-medium hover:bg-rose-surface-alt transition-colors"
-                  @click="handleShare"
-                >
-                  {{ copied ? "Copied!" : "Copy link" }}
-                </button>
-              </div>
-            </div>
-          </PanelSection>
-
-          <div class="divider" />
-
-          <button
-            type="button"
-            class="w-full flex items-center gap-3 px-2 py-4 rounded-xl bg-rose-surface-alt hover:bg-rose-surface/40 transition-colors"
-            @click="emit('open-feedback')"
-          >
-            <MessageSquareIcon class="w-4 h-4 text-rose-primary" />
-            <span class="font-medium text-rose-text">Give Feedback</span>
-          </button>
-
-          <div class="divider" />
-
-          <a
-            href="/trash"
-            class="w-full flex items-center justify-between px-2 py-4 rounded-xl bg-rose-surface-alt hover:bg-rose-surface/40 transition-colors cursor-pointer"
-            @click.prevent="goToTrash"
-          >
-            <div class="flex items-center gap-3">
-              <Trash2Icon class="w-4 h-4 text-rose-primary" />
-              <span class="font-medium text-rose-text">Trash</span>
-            </div>
-            <span
-              v-if="trashStore.trashedCount > 0"
-              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-primary/15 text-rose-primary"
+            <!-- Appearance -->
+            <PanelSection
+              :icon="PaletteIcon"
+              label="Appearance"
+              :is-open="openPanel === 0"
+              @toggle="togglePanel(0)"
             >
-              {{ trashStore.trashedCount }}
-            </span>
-          </a>
+              <template #collapsed-preview>
+                <MonitorIcon
+                  v-if="selectedMode === 'system'"
+                  class="w-4 h-4 text-rose-text-muted"
+                />
+                <SunIcon
+                  v-else-if="selectedMode === 'light'"
+                  class="w-4 h-4 text-rose-text-muted"
+                />
+                <MoonIcon v-else class="w-4 h-4 text-rose-text-muted" />
+              </template>
 
-          <div class="divider" />
-
-          <!-- About This App -->
-          <PanelSection
-            :icon="InfoIcon"
-            label="About This App"
-            :is-open="openPanel === 3"
-            @toggle="togglePanel(3)"
-          >
-            <div class="flex flex-col gap-y-4 px-1 py-2">
-              <div class="flex items-center justify-between">
-                <span class="text-sm text-rose-text-muted">Version</span>
-                <span
-                  class="px-3 py-1 rounded-full bg-rose-surface text-rose-cream text-xs font-mono"
-                >
-                  {{ appVersion }}
-                </span>
+              <div class="flex items-center justify-between gap-3 pt-1 pb-1">
+                <span class="text-sm text-rose-text">Theme</span>
+                <RoseDropdown
+                  v-model="selectedMode"
+                  aria-label="Theme"
+                  size="sm"
+                  :options="[
+                    { value: 'system', label: 'System' },
+                    { value: 'light', label: 'Light' },
+                    { value: 'dark', label: 'Dark' },
+                  ]"
+                />
               </div>
+            </PanelSection>
 
-              <div class="divider" />
-
-              <div class="flex flex-col gap-y-2">
-                <span class="text-sm text-rose-text-muted">Built with</span>
-                <div class="flex flex-wrap gap-2">
-                  <span
-                    v-for="tech in techStack"
-                    :key="tech.label"
-                    class="flex items-center gap-x-1.5 px-2.5 py-1 rounded-full bg-rose-surface text-rose-text text-xs border border-rose-border"
+            <!-- Keyboard Shortcuts -->
+            <PanelSection
+              :icon="KeyboardIcon"
+              label="Keyboard Shortcuts"
+              :is-open="openPanel === 1"
+              @toggle="togglePanel(1)"
+            >
+              <div class="flex flex-col gap-y-4 pt-1 text-sm">
+                <div v-for="cat in shortcutCategories" :key="cat.label">
+                  <h4
+                    class="font-sans! text-xs font-semibold text-rose-text-muted uppercase tracking-wider mb-2"
                   >
-                    <span
-                      class="w-1.5 h-1.5 rounded-full shrink-0"
-                      :style="{ backgroundColor: tech.color }"
-                    ></span>
-                    {{ tech.label }}
-                  </span>
+                    {{ cat.label }}
+                  </h4>
+                  <ul class="flex flex-col gap-y-1.5">
+                    <li
+                      v-for="s in cat.items"
+                      :key="s.action"
+                      class="flex items-center justify-between py-0.5"
+                    >
+                      <span class="text-rose-text-muted">{{ s.action }}</span>
+                      <kbd
+                        class="px-2 py-0.5 rounded-lg bg-rose-surface-alt text-rose-text text-xs font-mono"
+                      >
+                        {{ s.keys }}
+                      </kbd>
+                    </li>
+                  </ul>
                 </div>
               </div>
-            </div>
-          </PanelSection>
-        </div>
+            </PanelSection>
+          </div>
+        </section>
+
+        <!-- WORKSPACE -->
+        <section class="flex flex-col">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
+          >
+            Workspace
+          </h4>
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
+          >
+            <button
+              type="button"
+              class="w-full flex items-center gap-3 px-4 py-3.5 rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
+              :class="
+                router.currentRoute.value.name === 'settings'
+                  ? 'bg-rose-primary-container/60 text-rose-on-primary-container'
+                  : 'bg-rose-surface hover:bg-rose-surface-alt/70 text-rose-text'
+              "
+              @click="goToSettings"
+            >
+              <span
+                class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                :class="
+                  router.currentRoute.value.name === 'settings'
+                    ? 'bg-rose-primary text-rose-on-primary'
+                    : 'bg-rose-secondary-container text-rose-on-secondary-container'
+                "
+              >
+                <SettingsIcon class="w-4 h-4" />
+              </span>
+              <span class="text-sm font-medium">Settings</span>
+            </button>
+
+            <a
+              href="/trash"
+              class="w-full flex items-center justify-between px-4 py-3.5 rounded-md transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
+              :class="
+                router.currentRoute.value.name === 'trash'
+                  ? 'bg-rose-primary-container/60 text-rose-on-primary-container'
+                  : 'bg-rose-surface hover:bg-rose-surface-alt/70 text-rose-text'
+              "
+              @click.prevent="goToTrash"
+            >
+              <div class="flex items-center gap-3">
+                <span
+                  class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+                  :class="
+                    router.currentRoute.value.name === 'trash'
+                      ? 'bg-rose-primary text-rose-on-primary'
+                      : 'bg-rose-secondary-container text-rose-on-secondary-container'
+                  "
+                >
+                  <Trash2Icon class="w-4 h-4" />
+                </span>
+                <span class="text-sm font-medium">Trash</span>
+              </div>
+              <span
+                v-if="trashStore.trashedCount > 0"
+                class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-primary-container text-rose-on-primary-container"
+              >
+                {{ trashStore.trashedCount }}
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <!-- APP -->
+        <section class="flex flex-col">
+          <h4
+            class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary px-2 mb-2"
+          >
+            App
+          </h4>
+          <div
+            class="rounded-2xl flex flex-col gap-0.5 [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
+          >
+            <!-- Share -->
+            <PanelSection
+              :icon="Share2Icon"
+              label="Share"
+              :is-open="openPanel === 2"
+              @toggle="togglePanel(2)"
+            >
+              <div class="flex flex-col items-center gap-y-4 pt-2 pb-1">
+                <p class="text-sm text-rose-text-muted text-center w-full">
+                  Share Rose with others.
+                </p>
+
+                <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+                  <button
+                    v-for="option in shareOptions"
+                    :key="option.name"
+                    class="flex items-center justify-center w-10 h-10 rounded-full text-white shadow-sm hover:scale-105 transition-transform motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-primary"
+                    :class="option.colorClass"
+                    :title="`Share on ${option.name}`"
+                    @click="option.action"
+                  >
+                    <component :is="option.icon" class="w-5 h-5" />
+                  </button>
+                </div>
+
+                <div class="flex items-center gap-2 w-full mt-1">
+                  <button
+                    class="flex-1 px-4 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none"
+                    @click="handleShare"
+                  >
+                    {{ copied ? "Copied!" : "Copy link" }}
+                  </button>
+                </div>
+              </div>
+            </PanelSection>
+
+            <button
+              type="button"
+              class="w-full flex items-center gap-3 px-4 py-3.5 rounded-md bg-rose-surface hover:bg-rose-surface-alt/70 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
+              @click="emit('open-feedback')"
+            >
+              <span
+                class="w-8 h-8 rounded-full bg-rose-secondary-container flex items-center justify-center shrink-0"
+              >
+                <MessageSquareIcon class="w-4 h-4 text-rose-on-secondary-container" />
+              </span>
+              <span class="text-sm font-medium text-rose-text">Give Feedback</span>
+            </button>
+
+            <!-- About This App -->
+            <PanelSection
+              :icon="InfoIcon"
+              label="About This App"
+              :is-open="openPanel === 3"
+              @toggle="togglePanel(3)"
+            >
+              <div class="flex flex-col gap-y-4 pt-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm text-rose-text-muted">Version</span>
+                  <span
+                    class="px-3 py-1 rounded-full bg-rose-surface-alt text-rose-text text-xs font-mono"
+                  >
+                    {{ appVersion }}
+                  </span>
+                </div>
+
+                <div class="flex flex-col gap-y-2">
+                  <span class="text-sm text-rose-text-muted">Built with</span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span
+                      v-for="tech in techStack"
+                      :key="tech.label"
+                      class="flex items-center gap-x-1.5 px-3 py-1 rounded-full bg-rose-surface-alt text-rose-text text-xs"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full shrink-0"
+                        :style="{ backgroundColor: tech.color }"
+                      ></span>
+                      {{ tech.label }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </PanelSection>
+          </div>
+        </section>
       </div>
     </div>
   </Transition>
@@ -255,6 +316,7 @@ import { useThemeStore } from "@/stores/theme";
 import { useTrashStore } from "@/stores/trash";
 import { useSettingsStore } from "@/stores/settings";
 import PanelSection from "@/components/ui/PanelSection.vue";
+import RoseDropdown from "@/components/ui/RoseDropdown.vue";
 import { useRouter } from "vue-router";
 
 const closeOnBackdrop = computed(() => {
@@ -273,7 +335,10 @@ const trashStore = useTrashStore();
 const router = useRouter();
 
 const menuRef = ref<HTMLElement | null>(null);
-const { activate, deactivate } = useFocusTrap(menuRef, { escapeDeactivates: false });
+const { activate, deactivate } = useFocusTrap(menuRef, {
+  escapeDeactivates: false,
+  allowOutsideClick: true,
+});
 watch(
   () => isOpen,
   (val) => {

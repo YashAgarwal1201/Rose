@@ -83,21 +83,21 @@ describe("Navbar.vue", () => {
       const wrapper = await mountNavbar("/");
       const homeLink = wrapper.findAll("a").find((a) => a.text().includes("Home"))!;
       // The active link should have the primary color class
-      expect(homeLink.html()).toContain("bg-rose-primary");
+      expect(homeLink.html()).toContain("bg-rose-secondary-container");
     });
 
     it("applies active styling to Files when on a /files/ route", async () => {
       expect.hasAssertions();
       const wrapper = await mountNavbar("/files/folder");
       const filesLink = wrapper.findAll("a").find((a) => a.text().includes("Files"))!;
-      expect(filesLink.html()).toContain("bg-rose-primary");
+      expect(filesLink.html()).toContain("bg-rose-secondary-container");
     });
 
     it("does not apply active styling to Home when on /files/", async () => {
       expect.hasAssertions();
       const wrapper = await mountNavbar("/files/folder");
       const homeLink = wrapper.findAll("a").find((a) => a.text().includes("Home"))!;
-      expect(homeLink.html()).not.toContain("bg-rose-primary");
+      expect(homeLink.html()).not.toContain("bg-rose-secondary-container");
     });
   });
 });

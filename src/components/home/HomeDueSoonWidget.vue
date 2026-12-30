@@ -2,22 +2,22 @@
 <template>
   <section
     v-if="items.length > 0"
-    class="mt-8 rounded-2xl border border-rose-border bg-rose-surface/40 p-4 sm:p-5 shadow-xs"
+    class="mt-8 rounded-2xl bg-rose-surface-alt/70 p-4 sm:p-5"
     data-testid="home-due-soon-widget"
   >
     <!-- Header -->
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div
-          class="w-8 h-8 rounded-lg bg-rose-primary/10 text-rose-primary flex items-center justify-center shrink-0"
+          class="w-8 h-8 rounded-full bg-rose-primary-container text-rose-on-primary-container flex items-center justify-center shrink-0"
         >
-          <ClockIcon :size="18" />
+          <ClockIcon :size="16" />
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-bold text-rose-text">Due Soon</h2>
+            <h2 class="font-sans! text-sm font-semibold text-rose-text">Due Soon</h2>
             <span
-              class="px-2 py-0.5 text-xs font-semibold rounded-full bg-rose-primary/10 text-rose-primary"
+              class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-primary-container text-rose-on-primary-container"
             >
               {{ totalCount ?? items.length }}
             </span>
@@ -38,14 +38,14 @@
     </div>
 
     <!-- Items list -->
-    <div class="mt-4 space-y-2">
+    <div class="mt-4 flex flex-col gap-0.5 rounded-2xl overflow-hidden">
       <div
         v-for="item in items"
         :key="item.id"
         role="button"
         tabindex="0"
         data-testid="due-soon-item"
-        class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 p-3 rounded-xl bg-rose-surface border border-rose-border hover:border-rose-primary/50 hover:bg-rose-surface-alt transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="group flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 px-4 py-3.5 bg-rose-surface rounded-md hover:bg-rose-surface-elevated transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
         @click="emit('open', item)"
         @keyup.enter="emit('open', item)"
         @keyup.space.prevent="emit('open', item)"
@@ -80,25 +80,24 @@
         <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
           <span
             v-if="item.priority"
-            class="text-xs font-semibold px-2 py-0.5 rounded-full capitalize"
+            class="text-xs font-medium px-2.5 py-0.5 rounded-full capitalize"
             :class="{
-              'bg-red-500/15 text-red-500 dark:text-red-400': item.priority === 'high',
-              'bg-amber-500/15 text-amber-600 dark:text-amber-400': item.priority === 'medium',
-              'bg-sky-500/15 text-sky-600 dark:text-sky-400': item.priority === 'low',
+              'bg-rose-error/15 text-rose-error': item.priority === 'high',
+              'bg-rose-warning/15 text-rose-warning': item.priority === 'medium',
+              'bg-rose-info/15 text-rose-info': item.priority === 'low',
             }"
           >
             {{ item.priority }}
           </span>
 
           <span
-            class="text-xs font-semibold px-2.5 py-1 rounded-lg flex items-center gap-1.5"
+            class="text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5"
             :class="{
-              'bg-red-500/15 text-red-500 dark:text-red-400 border border-red-500/25':
-                getDueInfo(item.dueDate).urgency === 'overdue',
-              'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25':
+              'bg-rose-error/15 text-rose-error': getDueInfo(item.dueDate).urgency === 'overdue',
+              'bg-rose-warning/15 text-rose-warning':
                 getDueInfo(item.dueDate).urgency === 'today' ||
                 getDueInfo(item.dueDate).urgency === 'tomorrow',
-              'bg-rose-surface-alt text-rose-text-muted border border-rose-border':
+              'bg-rose-surface-alt text-rose-text-muted':
                 getDueInfo(item.dueDate).urgency === 'soon',
             }"
           >

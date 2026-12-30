@@ -46,7 +46,7 @@ useBackButtonClose(isOpen, "confirm", handleCancel);
     <template #footer>
       <button
         type="button"
-        class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
         @click="handleCancel"
       >
         <component :is="cancelIconComponent" class="w-4 h-4" />
@@ -55,11 +55,11 @@ useBackButtonClose(isOpen, "confirm", handleCancel);
 
       <button
         type="button"
-        class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="flex items-center gap-1.5 px-5 py-2 text-sm font-medium rounded-full transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
         :class="
           isDestructive
-            ? 'bg-red-500 hover:bg-red-600'
-            : 'bg-rose-primary hover:bg-rose-primary-hover'
+            ? 'bg-rose-error text-rose-on-error hover:opacity-90'
+            : 'bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover'
         "
         @click="handleConfirm"
       >

@@ -20,7 +20,7 @@
         @keydown.escape="handleEscape"
       >
         <div
-          class="w-full max-w-2xl bg-rose-surface border border-rose-border rounded-xl shadow-2xl overflow-hidden flex flex-col"
+          class="w-full max-w-2xl bg-rose-surface-elevated rounded-3xl shadow-2xl overflow-hidden flex flex-col"
         >
           <div class="relative shrink-0">
             <SearchIcon
@@ -53,24 +53,24 @@
             </button>
           </div>
 
-          <div v-if="!query.trim()" class="border-t border-rose-border px-4 py-3 flex gap-2">
+          <div v-if="!query.trim()" class="border-t border-rose-border/50 px-4 py-3 flex gap-2">
             <button
-              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-surface-alt hover:bg-rose-border/50 transition-colors text-sm font-medium text-rose-text"
+              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
               @click="openView('todos-all')"
             >
-              <ListTodoIcon :size="16" class="text-rose-primary" /> Todos
+              <ListTodoIcon :size="16" /> Todos
             </button>
             <button
-              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-surface-alt hover:bg-rose-border/50 transition-colors text-sm font-medium text-rose-text"
+              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
               @click="openView('notes-all')"
             >
-              <PenLineIcon :size="16" class="text-rose-primary" /> Notes
+              <PenLineIcon :size="16" /> Notes
             </button>
             <button
-              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rose-surface-alt hover:bg-rose-border/50 transition-colors text-sm font-medium text-rose-text"
+              class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
               @click="openView('docs-all')"
             >
-              <FileTextIcon :size="16" class="text-rose-primary" /> Docs
+              <FileTextIcon :size="16" /> Docs
             </button>
           </div>
 

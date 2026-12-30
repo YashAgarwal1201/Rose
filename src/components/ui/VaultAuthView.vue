@@ -34,7 +34,7 @@
               autocomplete="new-password"
               type="password"
               required
-              class="w-full rounded-md border border-rose-border bg-rose-surface text-rose-text px-3 py-1.5 md:px-4 md:py-2 focus:border-rose-primary focus:ring-1 focus:ring-rose-primary placeholder:text-rose-text-muted"
+              class="w-full rounded-xl border border-transparent bg-rose-surface text-rose-text px-4 py-2.5 focus:border-rose-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 placeholder:text-rose-text-muted transition-colors"
               placeholder="Enter a secure PIN"
             />
           </div>
@@ -49,16 +49,16 @@
               autocomplete="new-password"
               type="password"
               required
-              class="w-full rounded-md border border-rose-border bg-rose-surface text-rose-text px-3 py-1.5 md:px-4 md:py-2 focus:border-rose-primary focus:ring-1 focus:ring-rose-primary placeholder:text-rose-text-muted"
+              class="w-full rounded-xl border border-transparent bg-rose-surface text-rose-text px-4 py-2.5 focus:border-rose-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 placeholder:text-rose-text-muted transition-colors"
               placeholder="Re-enter your PIN"
             />
           </div>
 
-          <div v-if="errorMsg" class="text-sm text-red-500 font-medium">{{ errorMsg }}</div>
+          <div v-if="errorMsg" class="text-sm text-rose-error font-medium">{{ errorMsg }}</div>
 
           <button
             type="submit"
-            class="w-full flex items-center justify-center gap-x-2 rounded-md bg-rose-primary px-4 py-2 font-medium text-white hover:bg-rose-primary-hover transition-colors"
+            class="w-full flex items-center justify-center gap-x-2 rounded-full bg-rose-primary px-5 py-2.5 text-sm font-medium text-rose-on-primary hover:bg-rose-primary-hover transition-colors"
           >
             <Key :size="16" /> Generate Recovery Key
           </button>
@@ -83,7 +83,7 @@
         </div>
         <button
           @click="finishSetup"
-          class="w-full rounded-md bg-rose-primary px-4 py-2 font-medium text-white hover:bg-rose-primary-hover transition-colors"
+          class="w-full rounded-full bg-rose-primary px-5 py-2.5 text-sm font-medium text-rose-on-primary hover:bg-rose-primary-hover transition-colors"
         >
           I have saved my Recovery Key
         </button>
@@ -112,15 +112,15 @@
             type="password"
             required
             autofocus
-            class="w-full rounded-md border border-rose-border bg-rose-surface text-rose-text px-4 py-2 md:py-3 text-center text-xl tracking-[0.5em] focus:border-rose-primary focus:ring-1 focus:ring-rose-primary placeholder:text-rose-text-muted"
+            class="w-full rounded-xl border border-transparent bg-rose-surface text-rose-text px-4 py-3 text-center text-xl tracking-[0.5em] focus:border-rose-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 placeholder:text-rose-text-muted transition-colors"
             placeholder="••••"
           />
 
-          <div v-if="errorMsg" class="text-sm text-red-500 font-medium">{{ errorMsg }}</div>
+          <div v-if="errorMsg" class="text-sm text-rose-error font-medium">{{ errorMsg }}</div>
 
           <button
             type="submit"
-            class="w-full rounded-md bg-rose-primary px-4 py-1.5 md:py-2 text-sm md:text-base font-medium text-white hover:bg-rose-primary-hover transition-colors"
+            class="w-full rounded-full bg-rose-primary px-5 py-2.5 text-sm font-medium text-rose-on-primary hover:bg-rose-primary-hover transition-colors"
           >
             Unlock
           </button>
@@ -133,28 +133,25 @@
           Forgot PIN?
         </button>
 
-        <div
-          v-if="showRecoveryMode"
-          class="mt-4 p-4 border border-rose-border bg-rose-surface-alt rounded-md"
-        >
+        <div v-if="showRecoveryMode" class="mt-4 p-4 bg-rose-surface-alt rounded-2xl">
           <p class="text-sm mb-2 text-left text-rose-text">
             Enter your Recovery Key to reset your PIN:
           </p>
           <input
             v-model="recoveryInput"
             type="text"
-            class="w-full rounded-md border border-rose-border bg-rose-surface text-rose-text px-3 py-2 text-sm mb-3 font-mono uppercase focus:border-rose-primary focus:ring-1 focus:ring-rose-primary placeholder:text-rose-text-muted"
+            class="w-full rounded-xl border border-transparent bg-rose-surface text-rose-text px-3.5 py-2.5 text-sm mb-3 font-mono uppercase focus:border-rose-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 placeholder:text-rose-text-muted"
             placeholder="XXXX-XXXX-XXXX-XXXX"
           />
           <input
             v-model="newPinInput"
             type="password"
-            class="w-full rounded-md border border-rose-border bg-rose-surface text-rose-text px-3 py-2 text-sm mb-3 focus:border-rose-primary focus:ring-1 focus:ring-rose-primary placeholder:text-rose-text-muted"
+            class="w-full rounded-xl border border-transparent bg-rose-surface text-rose-text px-3.5 py-2.5 text-sm mb-3 focus:border-rose-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 placeholder:text-rose-text-muted"
             placeholder="Enter new PIN"
           />
           <button
             @click="handleRecover"
-            class="w-full rounded-md bg-rose-primary text-white px-4 py-1.5 text-sm font-medium hover:bg-rose-primary-hover transition-colors"
+            class="w-full rounded-full bg-rose-primary text-rose-on-primary px-5 py-2.5 text-sm font-medium hover:bg-rose-primary-hover transition-colors"
           >
             Recover Vault
           </button>

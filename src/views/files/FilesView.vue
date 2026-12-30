@@ -530,12 +530,12 @@ useKeyboardShortcuts([
 
           <div class="flex items-center gap-2">
             <!-- Filter pills for large screens -->
-            <div class="hidden md:flex items-center gap-1 bg-rose-surface-alt p-1 rounded-lg">
+            <div class="hidden md:flex items-center gap-0.5 bg-rose-surface-alt p-1 rounded-full">
               <button
-                class="px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
                 :class="
                   filterMode === 'all'
-                    ? 'bg-rose-surface shadow text-rose-text'
+                    ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                     : 'text-rose-text-muted hover:text-rose-text'
                 "
                 @click="filterMode = 'all'"
@@ -543,10 +543,10 @@ useKeyboardShortcuts([
                 All
               </button>
               <button
-                class="px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
                 :class="
                   filterMode === 'doc'
-                    ? 'bg-rose-surface shadow text-rose-text'
+                    ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                     : 'text-rose-text-muted hover:text-rose-text'
                 "
                 @click="filterMode = 'doc'"
@@ -554,10 +554,10 @@ useKeyboardShortcuts([
                 Docs
               </button>
               <button
-                class="px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
                 :class="
                   filterMode === 'note'
-                    ? 'bg-rose-surface shadow text-rose-text'
+                    ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                     : 'text-rose-text-muted hover:text-rose-text'
                 "
                 @click="filterMode = 'note'"
@@ -565,10 +565,10 @@ useKeyboardShortcuts([
                 Notes
               </button>
               <button
-                class="px-3 py-1 rounded-md text-sm font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
                 :class="
                   filterMode === 'todo'
-                    ? 'bg-rose-surface shadow text-rose-text'
+                    ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                     : 'text-rose-text-muted hover:text-rose-text'
                 "
                 @click="filterMode = 'todo'"

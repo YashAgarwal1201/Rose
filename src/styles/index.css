@@ -3,6 +3,14 @@
 @import "./utilities.css";
 
 @layer base {
+  /* Standard M3 16px root so rem-based typography never shrinks below readable sizes */
+  html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   /* Standalone Rose application shell */
   body.rose-standalone {
     height: 100%;
@@ -11,6 +19,7 @@
     padding: 0;
     overflow: hidden;
     font-family: var(--font-content);
+    line-height: 1.5;
   }
 
   body.rose-standalone h1,

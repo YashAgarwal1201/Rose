@@ -37,7 +37,7 @@ watch(isOpen, async (open) => {
       type="text"
       :aria-label="options.title || options.placeholder || 'Input text'"
       :placeholder="options.placeholder || ''"
-      class="w-full px-3 py-2 bg-rose-bg border border-rose-border rounded-lg text-sm text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary"
+      class="w-full px-3.5 py-2.5 bg-rose-surface-alt rounded-xl text-sm text-rose-text border border-transparent focus:border-rose-primary focus:bg-rose-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors motion-reduce:transition-none"
       @keyup.enter="handleConfirm"
       @keyup.escape="handleCancel"
     />
@@ -45,7 +45,7 @@ watch(isOpen, async (open) => {
     <template #footer>
       <button
         type="button"
-        class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
         @click="handleCancel"
       >
         <XIcon class="w-4 h-4" />
@@ -54,7 +54,7 @@ watch(isOpen, async (open) => {
 
       <button
         type="button"
-        class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="flex items-center gap-1.5 px-5 py-2 text-sm font-medium rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
         @click="handleConfirm"
       >
         <CheckIcon class="w-4 h-4" />

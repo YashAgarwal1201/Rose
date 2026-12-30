@@ -66,47 +66,47 @@ function handleTodoClick() {
   <!-- Desktop: inline pill buttons -->
   <div class="hidden md:flex items-center gap-2 relative">
     <button
-      class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-surface-alt text-rose-text hover:bg-rose-border transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+      class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
       @click="handleFolderClick"
     >
-      <FolderPlusIcon class="w-4 h-4 text-rose-green" /> New folder
+      <FolderPlusIcon class="w-4 h-4" /> New folder
     </button>
     <div ref="desktopPopoverRef" class="relative">
       <button
-        class="flex items-center gap-1 px-3 py-1.5 rounded-md bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary-hover"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
         @click="desktopPopoverOpen = !desktopPopoverOpen"
       >
-        <PlusIcon class="w-4 h-4 text-rose-cream" /> New file
+        <PlusIcon class="w-4 h-4" /> New file
       </button>
       <Transition
-        enter-active-class="transition duration-100 ease-out"
-        enter-from-class="opacity-0 scale-95 translate-y-1"
+        enter-active-class="transition duration-150 ease-[var(--ease-m3-emphasized-decel)] motion-reduce:transition-none"
+        enter-from-class="opacity-0 scale-95 -translate-y-1"
         enter-to-class="opacity-100 scale-100 translate-y-0"
-        leave-active-class="transition duration-75 ease-in"
+        leave-active-class="transition duration-100 ease-[var(--ease-m3-emphasized-accel)] motion-reduce:transition-none"
         leave-from-class="opacity-100 scale-100 translate-y-0"
-        leave-to-class="opacity-0 scale-95 translate-y-1"
+        leave-to-class="opacity-0 scale-95 -translate-y-1"
       >
         <div
           v-if="desktopPopoverOpen"
-          class="absolute right-0 mt-2 w-36 bg-rose-surface border border-rose-border rounded-lg shadow-xl py-1 z-30 flex flex-col"
+          class="absolute right-0 mt-2 w-40 bg-rose-surface-elevated rounded-2xl shadow-2xl p-1.5 z-30 flex flex-col gap-0.5"
         >
           <button
-            class="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-text hover:bg-rose-surface-alt focus:outline-none focus:bg-rose-surface-alt"
+            class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleDocClick"
           >
-            <FileTextIcon class="w-4 h-4 text-rose-cream" /> New doc
+            <FileTextIcon class="w-4 h-4 text-rose-info" /> New doc
           </button>
           <button
-            class="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-text hover:bg-rose-surface-alt focus:outline-none focus:bg-rose-surface-alt"
+            class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleNoteClick"
           >
-            <PenLineIcon class="w-4 h-4 text-rose-purple" /> New note
+            <PenLineIcon class="w-4 h-4 text-rose-primary" /> New note
           </button>
           <button
-            class="flex items-center gap-2 w-full px-3 py-2 text-sm text-rose-text hover:bg-rose-surface-alt focus:outline-none focus:bg-rose-surface-alt"
+            class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleTodoClick"
           >
-            <ListTodoIcon class="w-4 h-4 text-rose-blue" /> New list
+            <ListTodoIcon class="w-4 h-4 text-rose-success" /> New list
           </button>
         </div>
       </Transition>

@@ -65,7 +65,6 @@ const VIEWBOX_SIZE = 260;
 const CENTER = VIEWBOX_SIZE / 2;
 const MAX_RADIUS = 78;
 const PERCENT_LABEL_RADIUS = 100;
-const NAME_LABEL_RADIUS = 116;
 
 const center = CENTER;
 
@@ -94,13 +93,13 @@ const axisPoints = computed(() => {
     const axis = pointOnAxis(index, count, MAX_RADIUS);
     const value = pointOnAxis(index, count, (segment.percentage / 100) * MAX_RADIUS);
     const percentLabel = pointOnAxis(index, count, PERCENT_LABEL_RADIUS);
-    const nameLabel = pointOnAxis(index, count, NAME_LABEL_RADIUS);
+    const isTop = percentLabel.y < CENTER - 20;
     return {
       anchor: anchorFor(percentLabel.x),
       axisX: axis.x,
       axisY: axis.y,
-      nameX: nameLabel.x,
-      nameY: nameLabel.y,
+      nameX: percentLabel.x,
+      nameY: isTop ? percentLabel.y - 14 : percentLabel.y + 15,
       percentX: percentLabel.x,
       percentY: percentLabel.y,
       segment,

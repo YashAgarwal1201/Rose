@@ -337,7 +337,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
 
         <div
           v-if="creatingParentId === node.id"
-          class="flex items-center gap-1 py-1"
+          class="flex items-center gap-1.5 py-1.5"
           :style="{ paddingLeft: `${0.5 + (node.depth + 1) * 1.25}rem` }"
         >
           <input
@@ -346,7 +346,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
             autofocus
             aria-label="New folder name"
             placeholder="Folder name"
-            class="text-base px-2 py-1 rounded border border-rose-border bg-rose-surface text-rose-text focus:outline-none focus:ring-1 focus:ring-rose-primary w-36 relative z-10"
+            class="text-sm px-3 py-1.5 rounded-xl border border-transparent bg-rose-surface-alt focus:border-rose-primary focus:bg-rose-surface text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 w-36 relative z-10 transition-colors"
             @click.stop
             @keyup.enter="confirmCreate"
             @keyup.escape="cancelCreate"
@@ -354,7 +354,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
           <button
             type="button"
             aria-label="Confirm creation"
-            class="text-sm text-rose-primary hover:text-rose-primary-hover relative z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded px-1"
+            class="w-7 h-7 rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover active:scale-95 flex items-center justify-center shrink-0 relative z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all"
             @click.stop="confirmCreate"
           >
             ✓
@@ -362,7 +362,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
           <button
             type="button"
             aria-label="Cancel creation"
-            class="text-sm text-rose-text-muted hover:text-rose-text relative z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded px-1"
+            class="w-7 h-7 rounded-full bg-rose-surface-alt text-rose-text-muted hover:bg-rose-surface-overlay hover:text-rose-text active:scale-95 flex items-center justify-center shrink-0 relative z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all"
             @click.stop="cancelCreate"
           >
             ✕
@@ -371,21 +371,21 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
       </li>
     </ul>
 
-    <div v-if="creatingParentId === null" class="flex items-center gap-1 mt-1 px-2">
+    <div v-if="creatingParentId === null" class="flex items-center gap-1.5 mt-2 px-2">
       <input
         v-model="newFolderName"
         type="text"
         autofocus
         aria-label="New folder name"
         placeholder="Folder name"
-        class="text-base px-2 py-1 rounded border border-rose-border bg-rose-surface text-rose-text focus:outline-none focus:ring-1 focus:ring-rose-primary w-36"
+        class="text-sm px-3 py-1.5 rounded-xl border border-transparent bg-rose-surface-alt focus:border-rose-primary focus:bg-rose-surface text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 w-36 transition-colors"
         @keyup.enter="confirmCreate"
         @keyup.escape="cancelCreate"
       />
       <button
         type="button"
         aria-label="Confirm creation"
-        class="text-sm text-rose-primary hover:text-rose-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded px-1"
+        class="w-7 h-7 rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover active:scale-95 flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all"
         @click="confirmCreate"
       >
         ✓
@@ -393,7 +393,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
       <button
         type="button"
         aria-label="Cancel creation"
-        class="text-sm text-rose-text-muted hover:text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded px-1"
+        class="w-7 h-7 rounded-full bg-rose-surface-alt text-rose-text-muted hover:bg-rose-surface-overlay hover:text-rose-text active:scale-95 flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all"
         @click="cancelCreate"
       >
         ✕
@@ -401,7 +401,7 @@ function handleDrop(targetFolderId: string, event: DragEvent) {
     </div>
     <button
       v-else
-      class="text-sm text-rose-primary hover:text-rose-primary-hover mt-1 px-2"
+      class="text-sm font-medium text-rose-primary hover:bg-rose-primary/10 active:bg-rose-primary/15 rounded-full mt-2 px-3 py-1.5 transition-colors"
       @click="startCreating(null)"
     >
       + New folder

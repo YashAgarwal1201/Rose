@@ -13,7 +13,7 @@
       </div>
 
       <div class="flex flex-row gap-2">
-        <div class="flex flex-col gap-1 pr-3 shrink-0 sticky left-0 bg-rose-bg">
+        <div class="flex flex-col gap-1 pr-3 shrink-0 sticky left-0 bg-rose-surface">
           <span
             v-for="(label, index) in dayLabels"
             :key="index"
@@ -49,7 +49,7 @@ const CELL_SIZE = 13;
 const cellStyle = { height: `${CELL_SIZE}px`, width: `${CELL_SIZE}px` };
 
 const levelClasses = [
-  "bg-rose-surface border border-rose-border",
+  "bg-rose-surface-alt",
   "bg-rose-primary/25",
   "bg-rose-primary/45",
   "bg-rose-primary/70",
@@ -61,11 +61,13 @@ const dayLabels = ["", "Mon", "", "Wed", "", "Fri", ""];
 const monthLabels = computed(() => {
   const labels: string[] = [];
   let lastMonth = -1;
-  for (const week of weeks) {
+  let lastLabelIndex = -4;
+  for (const [index, week] of weeks.entries()) {
     const [firstDay] = week;
-    if (firstDay && firstDay.date.getMonth() !== lastMonth) {
+    if (firstDay && firstDay.date.getMonth() !== lastMonth && index - lastLabelIndex >= 3) {
       labels.push(firstDay.date.toLocaleDateString(undefined, { month: "short" }));
       lastMonth = firstDay.date.getMonth();
+      lastLabelIndex = index;
     } else {
       labels.push("");
     }

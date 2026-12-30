@@ -3,7 +3,7 @@
   <div class="p-4 md:p-8 lg:p-10 flex flex-col min-h-full">
     <!-- Greeting -->
     <div class="shrink-0">
-      <h1 class="text-2xl sm:text-3xl font-bold text-rose-text">{{ greeting }}</h1>
+      <h1 class="text-3xl sm:text-4xl font-bold text-rose-text tracking-tight">{{ greeting }}</h1>
       <p class="text-sm sm:text-base text-rose-text-muted mt-1">{{ formattedDate }}</p>
     </div>
 
@@ -17,7 +17,7 @@
         v-model="query"
         type="text"
         placeholder="Search your todos, notes and docs..."
-        class="w-full pl-10 pr-10 py-3 rounded-xl bg-rose-surface border border-rose-border text-rose-text placeholder:text-rose-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+        class="w-full pl-11 pr-11 py-3 rounded-full bg-rose-surface-alt border border-transparent focus:border-rose-primary/40 focus:bg-rose-surface text-rose-text placeholder:text-rose-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-colors motion-reduce:transition-none"
         @keyup.escape="query = ''"
       />
       <button
@@ -32,7 +32,7 @@
 
       <div
         v-if="query.trim() && searchResults.length > 0"
-        class="absolute z-10 mt-2 w-full rounded-xl bg-rose-surface border border-rose-border shadow-xl overflow-hidden"
+        class="absolute z-10 mt-2 w-full rounded-2xl bg-rose-surface-elevated shadow-2xl p-1.5 overflow-hidden"
       >
         <button
           v-for="result in searchResults"
@@ -58,7 +58,7 @@
 
       <div
         v-else-if="query.trim() && summary.isLoaded.value"
-        class="absolute z-10 mt-2 w-full rounded-xl bg-rose-surface border border-rose-border shadow-xl px-4 py-8 flex flex-col items-center justify-center text-center"
+        class="absolute z-10 mt-2 w-full rounded-2xl bg-rose-surface-elevated shadow-2xl px-4 py-8 flex flex-col items-center justify-center text-center"
       >
         <img
           :src="NoFileFoundIllustration"
@@ -86,7 +86,7 @@
       <div class="mt-6">
         <button
           @click="router.push({ name: 'files-folder', params: { pathMatch: '' } })"
-          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-rose-primary text-white text-sm font-medium rounded-lg hover:bg-rose-primary/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-primary"
+          class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-rose-primary text-rose-on-primary text-sm font-medium rounded-full hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-primary"
         >
           Go to Files
           <ArrowRight :size="16" />
@@ -98,8 +98,10 @@
     <template v-else>
       <!-- Folders -->
       <div v-if="summary.topFolders.value.length > 0" class="mt-8">
-        <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">Folders</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-3">
+        <h2 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-text-muted">
+          Folders
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
           <HomeFolderTile
             v-for="folder in summary.topFolders.value"
             :key="folder.id"
@@ -108,7 +110,7 @@
           />
           <div
             v-if="summary.overflowFolderCount.value > 0"
-            class="flex items-center justify-center rounded-lg bg-rose-surface text-rose-text-muted text-sm px-3.5 py-3"
+            class="flex items-center justify-center rounded-2xl bg-rose-surface-alt text-rose-text-muted text-sm px-4 py-3.5"
           >
             +{{ summary.overflowFolderCount.value }} more
           </div>
@@ -117,8 +119,10 @@
 
       <!-- Pinned -->
       <div v-if="summary.pinnedItems.value.length > 0" class="mt-8">
-        <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">Pinned</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-3">
+        <h2 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-text-muted">
+          Pinned
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
           <HomeFileCard
             v-for="item in summary.pinnedItems.value"
             :key="`pinned-${item.type}-${item.id}`"
@@ -130,10 +134,10 @@
 
       <!-- Recent -->
       <div v-if="summary.recentItems.value.length > 0" class="mt-8">
-        <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">
-          Recently Opened
+        <h2 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-text-muted">
+          Recently opened
         </h2>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mt-3">
           <HomeFileCard
             v-for="item in summary.recentItems.value"
             :key="`${item.type}-${item.id}`"

@@ -101,7 +101,7 @@ const vFocus = {
         <h1 class="text-base sm:text-xl font-bold text-rose-text truncate">{{ title }}</h1>
         <button
           v-if="!isReadMode"
-          class="opacity-0 group-hover:opacity-100 text-rose-text-muted hover:text-rose-primary transition-opacity shrink-0"
+          class="text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay active:bg-rose-surface-overlay p-1.5 rounded-full transition-colors shrink-0"
           aria-label="Rename document"
           @click="emit('startRename')"
         >
@@ -122,7 +122,7 @@ const vFocus = {
 
       <button
         type="button"
-        class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg bg-rose-surface-alt border border-rose-border text-rose-text hover:bg-rose-surface transition-colors"
+        class="h-9 flex items-center gap-2 px-3.5 text-sm font-medium rounded-full bg-rose-surface-alt text-rose-text hover:bg-rose-surface-overlay active:bg-rose-surface-overlay transition-colors"
         :title="isPageView ? 'Page View settings' : 'View settings'"
         :aria-expanded="isViewMenuOpen"
         aria-haspopup="dialog"
@@ -140,20 +140,20 @@ const vFocus = {
       <!-- Popover Menu Panel (always mounted in DOM with v-show for instant accessibility & test stability) -->
       <div
         v-show="isViewMenuOpen"
-        class="absolute right-0 top-full mt-2 z-40 w-72 p-3.5 rounded-xl bg-rose-surface border border-rose-border shadow-xl flex flex-col gap-3.5"
+        class="absolute right-0 top-full mt-2 z-40 w-72 p-4 rounded-2xl bg-rose-surface-elevated shadow-2xl flex flex-col gap-4"
       >
         <!-- Page Layout section -->
         <div>
           <div class="text-xs font-semibold text-rose-text-muted uppercase tracking-wider mb-2">
             Document View
           </div>
-          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-rose-bg border border-rose-border">
+          <div class="grid grid-cols-2 gap-1 p-1 rounded-full bg-rose-surface-alt">
             <button
               type="button"
-              class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-sm font-medium transition-colors"
+              class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-medium transition-colors"
               :class="
                 !isPageView
-                  ? 'bg-rose-surface text-rose-primary shadow-xs'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                   : 'text-rose-text-muted hover:text-rose-text'
               "
               @click="selectContinuous"
@@ -165,15 +165,15 @@ const vFocus = {
               type="button"
               data-testid="page-view-toggle-btn"
               :aria-pressed="isPageView"
-              class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-md text-sm font-medium transition-colors"
+              class="flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-medium transition-colors"
               :class="
                 isPageView
-                  ? 'bg-rose-primary text-white shadow-xs'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                   : 'text-rose-text-muted hover:text-rose-text'
               "
               @click="emit('togglePageView')"
             >
-              <FileTextIcon class="w-4 h-4" />
+              <FileTextIcon class="w-3.5 h-3.5" />
               <span>A4 Page</span>
             </button>
           </div>
@@ -264,11 +264,11 @@ const vFocus = {
       data-testid="mode-toggle-btn"
       :title="isReadMode ? 'Switch to edit mode' : 'Switch to read mode'"
       :aria-label="isReadMode ? 'Switch to edit mode' : 'Switch to read mode'"
-      class="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-surface-alt border border-rose-border text-rose-text hover:bg-rose-surface transition-colors shrink-0"
+      class="h-9 flex items-center gap-1.5 px-3.5 text-sm font-medium rounded-full bg-rose-surface-alt text-rose-text hover:bg-rose-surface-overlay active:bg-rose-surface-overlay transition-colors shrink-0"
       @click="emit('setReadMode', !isReadMode)"
     >
-      <PencilIcon v-if="isReadMode" class="w-3.5 h-3.5 text-rose-primary" />
-      <BookOpenIcon v-else class="w-3.5 h-3.5 text-rose-text-muted" />
+      <PencilIcon v-if="isReadMode" class="w-4 h-4 text-rose-primary" />
+      <BookOpenIcon v-else class="w-4 h-4 text-rose-text-muted" />
       <span class="hidden sm:inline">{{ isReadMode ? "Edit mode" : "Read mode" }}</span>
     </button>
 
@@ -277,7 +277,7 @@ const vFocus = {
       v-if="isDesktop && !isReadMode"
       role="toolbar"
       aria-label="Document layout and view controls"
-      class="flex items-center gap-0.5 shrink-0"
+      class="h-9 flex items-center gap-0.5 px-1 rounded-full bg-rose-surface-alt shrink-0"
     >
       <button
         v-for="pos in ['top', 'left', 'right', 'bottom'] as ToolbarPosition[]"
@@ -285,9 +285,11 @@ const vFocus = {
         :title="`Toolbar ${pos}`"
         :aria-label="`Place toolbar at ${pos}`"
         :aria-pressed="savedPosition === pos"
-        class="p-1 rounded transition-colors"
+        class="w-7 h-7 flex items-center justify-center rounded-full transition-colors"
         :class="
-          savedPosition === pos ? 'text-rose-primary' : 'text-rose-text-muted hover:text-rose-text'
+          savedPosition === pos
+            ? 'bg-rose-secondary-container text-rose-on-secondary-container'
+            : 'text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay'
         "
         @click="emit('setPosition', pos)"
       >
@@ -301,12 +303,12 @@ const vFocus = {
     <!-- Document info button -->
     <button
       type="button"
-      class="text-rose-text-muted hover:text-rose-primary transition-colors shrink-0 p-1 rounded"
+      class="w-9 h-9 flex items-center justify-center text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay active:bg-rose-surface-overlay transition-colors shrink-0 rounded-full"
       title="Document info"
       aria-label="Document info"
       @click="emit('openInfo')"
     >
-      <InfoIcon class="w-4.5 h-4.5" />
+      <InfoIcon class="w-4 h-4" />
     </button>
   </div>
 </template>

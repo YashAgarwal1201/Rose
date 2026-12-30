@@ -35,10 +35,13 @@ describe("SideMenu.vue", () => {
 
     const themeStore = useThemeStore();
     vi.spyOn(themeStore, "setMode");
-    const select = wrapper.find("select");
-    expect(select.exists()).toBe(true);
+    const themeTrigger = wrapper.find('button[aria-label="Theme"]');
+    expect(themeTrigger.exists()).toBe(true);
 
-    await select.setValue("dark");
+    await themeTrigger.trigger("click");
+    const darkOption = wrapper.findAll('button[role="option"]').find((b) => b.text() === "Dark");
+    expect(darkOption?.exists()).toBe(true);
+    await darkOption!.trigger("click");
     expect(themeStore.setMode).toHaveBeenCalledWith("dark");
   });
 

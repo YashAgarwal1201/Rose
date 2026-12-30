@@ -10,8 +10,21 @@ export function useContextMenu<TItem>(options?: ContextMenuOptions<TItem>) {
   const activeItem = ref<TItem | null>(null) as Ref<TItem | null>;
   const x = ref(0);
   const y = ref(0);
+  let lastClosedAt = 0;
+  let lastClosedItem: TItem | null = null;
 
   function open(item: TItem, event: MouseEvent | PointerEvent | HTMLElement) {
+    // Prevent immediate reopen when clicking the same trigger button that just triggered onClickOutside
+    if (!isOpen.value && lastClosedItem === item && Date.now() - lastClosedAt < 150) {
+      lastClosedItem = null;
+      return;
+    }
+
+    if (isOpen.value && activeItem.value === item) {
+      close();
+      return;
+    }
+
     activeItem.value = item;
     isOpen.value = true;
 
@@ -30,6 +43,11 @@ export function useContextMenu<TItem>(options?: ContextMenuOptions<TItem>) {
   }
 
   function close() {
+    if (!isOpen.value) {
+      return;
+    }
+    lastClosedItem = activeItem.value;
+    lastClosedAt = Date.now();
     isOpen.value = false;
     activeItem.value = null;
     options?.onClose?.();

@@ -4,7 +4,7 @@
     <!-- Header -->
     <header class="text-center max-w-2xl mb-8 md:mb-10 flex flex-col items-center">
       <div
-        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-surface border border-rose-border text-rose-text text-xs sm:text-sm font-semibold tracking-wide mb-5 select-none"
+        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-xs sm:text-sm font-medium tracking-wide mb-5 select-none"
       >
         <span class="w-2 h-2 rounded-full bg-rose-primary"></span>
         Rose · Local-First Workspace
@@ -25,7 +25,7 @@
 
       <button
         type="button"
-        class="inline-flex items-center gap-2 bg-rose-primary text-white font-semibold text-sm sm:text-base px-6 py-2.5 rounded-lg hover:bg-rose-primary-hover transition-colors shadow-sm cursor-pointer"
+        class="inline-flex items-center gap-2 bg-rose-primary text-rose-on-primary font-medium text-sm sm:text-base px-7 py-3 rounded-full hover:bg-rose-primary-hover active:scale-95 transition-all shadow-sm cursor-pointer"
         @click="emit('enter')"
       >
         Enter Rose
@@ -35,7 +35,7 @@
 
     <!-- Desktop Window Preview -->
     <div
-      class="w-full rounded-xl bg-rose-surface border border-rose-border shadow-sm overflow-hidden flex flex-col min-h-[460px] md:min-h-[500px]"
+      class="w-full rounded-3xl bg-rose-surface shadow-xl overflow-hidden flex flex-col min-h-[460px] md:min-h-[500px]"
     >
       <!-- Window Title Bar -->
       <div

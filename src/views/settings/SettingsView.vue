@@ -30,7 +30,7 @@
             maxlength="40"
             :aria-labelledby="labelId"
             :aria-describedby="descriptionId"
-            class="w-full sm:w-56 rounded-lg border border-rose-border bg-rose-bg px-3 py-2 text-sm sm:text-base text-rose-text placeholder:text-rose-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="w-full sm:w-56 rounded-xl bg-rose-surface-alt px-3.5 py-2 text-sm sm:text-base text-rose-text border border-transparent focus:border-rose-primary focus:bg-rose-surface placeholder:text-rose-text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors motion-reduce:transition-none"
             @keyup.enter="saveUsername"
             @blur="saveUsername"
           />
@@ -55,22 +55,18 @@
         <SettingsRow
           label="Connected documents"
           description="How linked workspace documents and notes should open."
-          v-slot="{ labelId, descriptionId }"
         >
-          <select
-            :value="settingsStore.linkedDocOpenBehavior"
-            :aria-labelledby="labelId"
-            :aria-describedby="descriptionId"
-            class="w-full sm:w-56 rounded-lg border border-rose-border bg-rose-bg px-3 py-2 text-sm sm:text-base text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
-            @change="
-              (e) =>
-                settingsStore.setLinkedDocOpenBehavior((e.target as HTMLSelectElement).value as any)
-            "
-          >
-            <option value="split">Split screen view</option>
-            <option value="tab">New workspace tab</option>
-            <option value="new-browser-tab">New browser tab</option>
-          </select>
+          <RoseDropdown
+            :model-value="settingsStore.linkedDocOpenBehavior"
+            aria-label="Connected documents"
+            size="sm"
+            :options="[
+              { value: 'split', label: 'Split screen view' },
+              { value: 'tab', label: 'New workspace tab' },
+              { value: 'new-browser-tab', label: 'New browser tab' },
+            ]"
+            @update:model-value="(val) => settingsStore.setLinkedDocOpenBehavior(val as any)"
+          />
         </SettingsRow>
 
         <SettingsRow
@@ -101,14 +97,14 @@
                 :value="col.label"
                 :aria-label="`Label for ${col.id} status`"
                 maxlength="32"
-                class="flex-1 min-w-0 rounded-lg border border-rose-border bg-rose-bg px-2.5 py-1.5 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex-1 min-w-0 rounded-xl bg-rose-surface-alt border border-transparent focus:border-rose-primary focus:bg-rose-surface px-3.5 py-2 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors motion-reduce:transition-none"
                 @change="renameTodoStatus(idx, ($event.target as HTMLInputElement).value)"
               />
               <button
                 type="button"
                 :disabled="idx === 0"
                 :aria-label="`Move ${col.label} up`"
-                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                class="w-8 h-8 rounded-full bg-rose-surface-alt flex items-center justify-center text-xs text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="moveTodoStatus(idx, -1)"
               >
                 ↑
@@ -117,7 +113,7 @@
                 type="button"
                 :disabled="idx === settingsStore.todoStatuses.length - 1"
                 :aria-label="`Move ${col.label} down`"
-                class="px-2 py-1.5 rounded-lg border border-rose-border text-xs text-rose-text hover:bg-rose-surface-alt disabled:opacity-40 disabled:cursor-not-allowed"
+                class="w-8 h-8 rounded-full bg-rose-surface-alt flex items-center justify-center text-xs text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none disabled:opacity-35 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="moveTodoStatus(idx, 1)"
               >
                 ↓
@@ -125,7 +121,7 @@
             </div>
             <button
               type="button"
-              class="self-start text-xs text-rose-text-muted hover:text-rose-primary underline underline-offset-2 mt-1"
+              class="self-start px-3 py-1 -ml-3 rounded-full text-xs font-medium text-rose-primary hover:bg-rose-primary/10 transition-colors motion-reduce:transition-none mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
               @click="settingsStore.resetTodoStatuses()"
             >
               Reset to defaults
@@ -141,7 +137,7 @@
           <button
             type="button"
             :aria-describedby="descriptionId"
-            class="px-3 py-1.5 rounded-lg border border-rose-border text-sm sm:text-base text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="px-4 py-1.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm sm:text-base font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             @click="handleReplayOnboarding"
           >
             Replay
@@ -197,7 +193,7 @@
           <button
             type="button"
             :aria-describedby="descriptionId"
-            class="px-3 py-1.5 rounded-lg border border-rose-border text-sm sm:text-base text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="px-4 py-1.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm sm:text-base font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             @click="openExportDialog"
           >
             Export...
@@ -212,7 +208,7 @@
           <button
             type="button"
             :aria-describedby="descriptionId"
-            class="px-3 py-1.5 rounded-lg border border-rose-border text-sm sm:text-base text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="px-4 py-1.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm sm:text-base font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             @click="isImportModalOpen = true"
           >
             Import...
@@ -271,9 +267,7 @@
           @click.self="settingsStore.closeModalOnBackdrop && cancelExport()"
           @keydown.escape="cancelExport"
         >
-          <div
-            class="bg-rose-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
-          >
+          <div class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6">
             <div class="flex items-center justify-between gap-3 mb-2">
               <h2 id="export-dialog-title" class="text-lg font-semibold text-rose-text">
                 Export data
@@ -292,53 +286,18 @@
               included if you select Notes, Docs, or Todos.
             </p>
 
-            <div class="flex flex-col gap-3 mb-6">
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  v-model="exportOptions.settings"
-                  class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary bg-rose-bg"
-                />
-                <span class="text-sm text-rose-text">Settings & Profile</span>
-              </label>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  v-model="exportOptions.notes"
-                  class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary bg-rose-bg"
-                />
-                <span class="text-sm text-rose-text">Notes</span>
-              </label>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  v-model="exportOptions.docs"
-                  class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary bg-rose-bg"
-                />
-                <span class="text-sm text-rose-text">Documents</span>
-              </label>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  v-model="exportOptions.todos"
-                  class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary bg-rose-bg"
-                />
-                <span class="text-sm text-rose-text">Todos</span>
-              </label>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  v-model="exportOptions.activity"
-                  class="w-4 h-4 rounded border-rose-border text-rose-primary focus:ring-rose-primary bg-rose-bg"
-                />
-                <span class="text-sm text-rose-text">Recent Activity</span>
-              </label>
+            <div class="flex flex-col gap-3.5 mb-6">
+              <M3Checkbox v-model="exportOptions.settings" label="Settings & Profile" />
+              <M3Checkbox v-model="exportOptions.notes" label="Notes" />
+              <M3Checkbox v-model="exportOptions.docs" label="Documents" />
+              <M3Checkbox v-model="exportOptions.todos" label="Todos" />
+              <M3Checkbox v-model="exportOptions.activity" label="Recent Activity" />
             </div>
 
             <div class="flex justify-end gap-2.5">
               <button
                 type="button"
-                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="cancelExport"
               >
                 <XIcon class="w-4 h-4" />
@@ -346,7 +305,7 @@
               </button>
               <button
                 type="button"
-                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex items-center gap-1.5 px-5 py-2 text-sm font-medium rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 :disabled="
                   !exportOptions.settings &&
                   !exportOptions.notes &&
@@ -388,9 +347,7 @@
           @click.self="settingsStore.closeModalOnBackdrop && cancelReset()"
           @keydown.escape="cancelReset"
         >
-          <div
-            class="bg-rose-surface rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
-          >
+          <div class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6">
             <div class="flex items-center justify-between gap-3 mb-2">
               <h2 id="reset-dialog-title" class="text-lg font-semibold text-rose-text">
                 Reset app completely?
@@ -398,7 +355,7 @@
               <button
                 type="button"
                 aria-label="Close dialog"
-                class="p-1.5 rounded-lg text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors"
+                class="p-2 rounded-full text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none"
                 @click="cancelReset"
               >
                 <XIcon class="w-4 h-4" />
@@ -415,14 +372,15 @@
               id="reset-confirm-input"
               v-model="resetConfirmText"
               type="text"
+              placeholder="Type RESET"
               autofocus
-              class="w-full rounded-lg border border-rose-border bg-rose-bg px-3 py-2 text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400 mb-5"
+              class="w-full rounded-xl border border-transparent bg-rose-surface-alt focus:border-rose-error focus:bg-rose-surface px-3.5 py-2.5 text-sm text-rose-text placeholder:text-rose-text-muted/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-error/30 mb-5 transition-colors motion-reduce:transition-none"
               @keyup.enter="confirmReset"
             />
-            <div class="flex justify-end gap-2.5">
+            <div class="flex justify-end gap-2">
               <button
                 type="button"
-                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg border border-rose-border text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 @click="cancelReset"
               >
                 <XIcon class="w-4 h-4" />
@@ -430,7 +388,7 @@
               </button>
               <button
                 type="button"
-                class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+                class="flex items-center gap-1.5 px-5 py-2 text-sm font-medium rounded-full bg-rose-error text-rose-on-error hover:opacity-90 transition-all motion-reduce:transition-none disabled:bg-rose-surface-overlay disabled:text-rose-text-muted disabled:opacity-100 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-error"
                 :disabled="resetConfirmText.trim().toUpperCase() !== 'RESET'"
                 @click="confirmReset"
               >
@@ -467,6 +425,8 @@ import { exportData, type ExportOptions } from "@/utils/exportData";
 import SettingsSection from "@/components/settings/SettingsSection.vue";
 import SettingsRow from "@/components/settings/SettingsRow.vue";
 import SettingsSwitch from "@/components/settings/SettingsSwitch.vue";
+import RoseDropdown from "@/components/ui/RoseDropdown.vue";
+import M3Checkbox from "@/components/ui/M3Checkbox.vue";
 import SummaryComp from "@/components/ui/SummaryComp.vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import ImportModal from "@/components/settings/ImportModal.vue";

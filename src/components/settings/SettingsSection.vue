@@ -1,20 +1,16 @@
 <!-- src/components/settings/SettingsSection.vue -->
 <template>
-  <section class="rounded-xl border border-rose-border bg-rose-surface overflow-hidden h-fit">
-    <div class="flex items-start gap-3 px-4 sm:px-5 py-4 border-b border-rose-border">
-      <span
-        class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-rose-green-muted/30 flex items-center justify-center shrink-0"
-      >
-        <component :is="icon" :size="18" class="text-rose-green" />
-      </span>
-      <div>
-        <h2 class="text-base sm:text-lg font-semibold text-rose-text">{{ title }}</h2>
-        <p v-if="description" class="text-xs sm:text-sm text-rose-text-muted mt-0.5">
-          {{ description }}
-        </p>
-      </div>
+  <section class="flex flex-col h-fit">
+    <div class="flex items-center gap-2 px-2 mb-2.5">
+      <component :is="icon" :size="15" class="text-rose-primary shrink-0" />
+      <h2 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-primary">
+        {{ title }}
+      </h2>
     </div>
-    <div class="divide-y divide-rose-border">
+    <p v-if="description" class="px-2 -mt-1.5 mb-2.5 text-xs text-rose-text-muted">
+      {{ description }}
+    </p>
+    <div class="rounded-2xl overflow-hidden flex flex-col gap-0.5">
       <slot />
     </div>
   </section>
