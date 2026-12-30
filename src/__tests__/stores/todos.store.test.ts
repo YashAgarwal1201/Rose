@@ -56,6 +56,14 @@ describe("todosStore", () => {
       expect(store.todoLists[0]?.folderId).toBe("folder-abc");
     });
 
+    it("rejects list names containing /", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useTodosStore();
+      await expect(store.createTodoList("A/B", null)).rejects.toThrow('cannot contain "/"');
+    });
+
     it("throws on duplicate name within the same folder", async () => {
       expect.hasAssertions();
       await freshDb();
@@ -117,10 +125,21 @@ describe("todosStore", () => {
       const otherId = await store.createTodoList("Other", null);
       await expect(store.renameTodoList(otherId, "Taken")).rejects.toThrow("already exists");
     });
+
+    it("rejects renaming to a name containing /", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useTodosStore();
+      const listId = await store.createTodoList("ValidList", null);
+      await expect(store.renameTodoList(listId, "Invalid/List")).rejects.toThrow(
+        'cannot contain "/"',
+      );
+    });
   });
 
   describe("deleteTodoList", () => {
-    it("deletes the list from state and DB", async () => {
+    it("soft-deletes the list from state and DB", async () => {
       expect.hasAssertions();
       await freshDb();
       setActivePinia(createPinia());
@@ -129,10 +148,10 @@ describe("todosStore", () => {
       await store.deleteTodoList(listId);
       expect(store.todoLists).toHaveLength(0);
       const row = await db.todoLists.get(listId);
-      expect(row).toBeUndefined();
+      expect(row?.trashedAt).not.toBeNull();
     });
 
-    it("cascade-deletes all todos belonging to the deleted list", async () => {
+    it("hides the list from active state and retains todos in DB for recovery", async () => {
       expect.hasAssertions();
       await freshDb();
       setActivePinia(createPinia());
@@ -142,8 +161,9 @@ describe("todosStore", () => {
       await store.createTodo("Task 1", listId);
       await store.createTodo("Task 2", listId);
       await store.deleteTodoList(listId);
-      const remaining = await db.todos.toArray();
-      expect(remaining).toHaveLength(0);
+      expect(store.todoLists).toHaveLength(0);
+      const listInDb = await db.todoLists.get(listId);
+      expect(listInDb?.trashedAt).not.toBeNull();
     });
   });
 
@@ -179,9 +199,9 @@ describe("todosStore", () => {
       const todoId = await store.createTodo("Buy milk", listId);
       const created = store.todos.find((todo) => todo.id === todoId);
       expect(created?.title).toBe("Buy milk");
-      expect(created?.done).toBe(false);
+      expect(created?.status).toBe("todo");
       expect(created?.priority).toBeNull();
-      expect(typeof created?.dueDate).toBe("number");
+      expect(created?.dueDate).toBeTypeOf("number");
     });
 
     it("populates todos state when the list is currently active", async () => {
@@ -219,7 +239,7 @@ describe("todosStore", () => {
       const todoId = await store.createTodo("Flip me", listId);
       await store.toggleDone(todoId);
       const toggled = store.todos.find((todo) => todo.id === todoId);
-      expect(toggled?.done).toBe(true);
+      expect(toggled?.status).toBe("done");
     });
 
     it("flips done from true back to false", async () => {
@@ -233,7 +253,7 @@ describe("todosStore", () => {
       await store.toggleDone(todoId);
       await store.toggleDone(todoId);
       const toggled = store.todos.find((todo) => todo.id === todoId);
-      expect(toggled?.done).toBe(false);
+      expect(toggled?.status).toBe("todo");
     });
 
     it("updates updatedAt when toggled", async () => {
@@ -474,4 +494,3 @@ describe("todosStore", () => {
     });
   });
 });
-

@@ -6,17 +6,22 @@ import type { Doc } from "@/db/types";
 import { useActivityStore } from "./activity";
 import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
-import { encryptJSONField, decryptJSONField } from "@/utils/crypto";
+import { useTrashStore } from "./trash";
+import { decryptJSONField, encryptJSONField } from "@/utils/crypto";
+import { syncRenamedEntityTitle } from "@/utils/workspaceSync";
 
 export const useDocsStore = defineStore("docs", () => {
   const docs = ref<Doc[]>([]);
 
   async function loadDocs() {
-    docs.value = await db.docs.toArray();
+    docs.value = (await db.docs.toArray()).filter((d) => !d.trashedAt);
   }
 
   async function createDoc(title: string, folderId: string | null) {
     const trimmed = title.trim() || "Untitled document";
+    if (trimmed.includes("/")) {
+      throw new Error('Document title cannot contain "/".');
+    }
     const duplicate = docs.value.find(
       (doc) => doc.folderId === folderId && doc.title.toLowerCase() === trimmed.toLowerCase(),
     );
@@ -40,6 +45,8 @@ export const useDocsStore = defineStore("docs", () => {
       updatedAt: now,
       isVaulted,
       iv: null,
+      trashedAt: null,
+      trashedByFolderId: null,
     };
     await db.docs.add(doc);
     await useActivityStore().record("doc_created", doc.id);
@@ -52,10 +59,14 @@ export const useDocsStore = defineStore("docs", () => {
 
   async function getDoc(id: string): Promise<Doc | undefined> {
     const doc = await db.docs.get(id);
-    if (!doc) return;
+    if (!doc) {
+      return;
+    }
     if (doc.isVaulted && doc.contentJSON) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) throw new Error("Vault is locked");
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
       await decryptJSONField(vault.derivedKey, doc, "contentJSON");
     }
     return doc;
@@ -68,25 +79,55 @@ export const useDocsStore = defineStore("docs", () => {
   }
 
   async function updateDoc(id: string, changes: Partial<Pick<Doc, "title" | "contentJSON">>) {
+    const doc = await db.docs.get(id);
+    if (!doc || doc.trashedAt) {
+      return;
+    }
+
+    if (changes.title !== undefined) {
+      const trimmed = changes.title.trim() || "Untitled document";
+      if (trimmed.includes("/")) {
+        throw new Error('Document title cannot contain "/".');
+      }
+      const duplicate = docs.value.find(
+        (d) =>
+          d.id !== id &&
+          d.folderId === doc.folderId &&
+          d.title.toLowerCase() === trimmed.toLowerCase(),
+      );
+      if (duplicate) {
+        throw new Error(`A document named "${trimmed}" already exists here.`);
+      }
+      changes = { ...changes, title: trimmed };
+    }
+
     const sanitized: Partial<Doc> = { ...changes, updatedAt: Date.now() };
     if ("contentJSON" in changes) {
       sanitized.contentJSON = changes.contentJSON ? structuredClone(changes.contentJSON) : null;
     }
-    const doc = await db.docs.get(id);
     if (doc?.isVaulted && "contentJSON" in sanitized && sanitized.contentJSON) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) throw new Error("Vault is locked");
-      await encryptJSONField(vault.derivedKey, sanitized as Partial<Doc> & { iv: string | null }, "contentJSON");
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
+      await encryptJSONField(
+        vault.derivedKey,
+        sanitized as Partial<Doc> & { iv: string | null },
+        "contentJSON",
+      );
     }
     await db.docs.update(id, sanitized);
+    if (changes.title) {
+      await syncRenamedEntityTitle("doc", id, changes.title);
+    }
     if ("contentJSON" in changes) {
       await useActivityStore().record("doc_updated", id);
     }
   }
 
   async function deleteDoc(id: string) {
-    await db.docs.delete(id);
-    await loadDocs();
+    const trashStore = useTrashStore();
+    await trashStore.moveToTrash("doc", id);
   }
 
   async function deleteDocsByFolder(folderId: string) {
@@ -121,18 +162,20 @@ export const useDocsStore = defineStore("docs", () => {
       newIsVaulted = parent?.isVaulted ?? false;
     }
 
-    const updatePayload: Partial<Doc> = { 
-      folderId: newFolderId, 
-      title: titleToUse, 
+    const updatePayload: Partial<Doc> = {
+      folderId: newFolderId,
+      title: titleToUse,
       updatedAt: Date.now(),
-      isVaulted: newIsVaulted 
+      isVaulted: newIsVaulted,
     };
 
     const dbDoc = await db.docs.get(id);
     if (dbDoc && dbDoc.isVaulted !== newIsVaulted) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) throw new Error("Vault is locked");
-      
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
+
       if (newIsVaulted) {
         if (dbDoc.contentJSON) {
           await encryptJSONField(vault.derivedKey, dbDoc, "contentJSON");
@@ -155,6 +198,19 @@ export const useDocsStore = defineStore("docs", () => {
     await loadDocs();
   }
 
+  async function togglePinDoc(id: string) {
+    const doc = docs.value.find((d) => d.id === id) ?? (await db.docs.get(id));
+    if (!doc) {
+      return;
+    }
+    const pinnedAt = doc.pinnedAt ? null : Date.now();
+    await db.docs.update(id, { pinnedAt });
+    const inMemory = docs.value.find((d) => d.id === id);
+    if (inMemory) {
+      inMemory.pinnedAt = pinnedAt;
+    }
+  }
+
   return {
     createDoc,
     deleteDoc,
@@ -163,8 +219,8 @@ export const useDocsStore = defineStore("docs", () => {
     getDoc,
     loadDocs,
     moveDoc,
+    togglePinDoc,
     touchDoc,
     updateDoc,
   };
 });
-

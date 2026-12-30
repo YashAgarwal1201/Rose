@@ -9,8 +9,8 @@ describe("SettingsSwitch.vue", () => {
       props: {
         modelValue: false,
         ariaLabelledby: "label-1",
-        ariaDescribedby: "desc-1"
-      }
+        ariaDescribedby: "desc-1",
+      },
     });
 
     const button = wrapper.find("button");
@@ -21,13 +21,13 @@ describe("SettingsSwitch.vue", () => {
 
     // Click to toggle
     await button.trigger("click");
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([true]);
+    expect(wrapper.emitted("update:modelValue")?.[0]).toStrictEqual([true]);
   });
 
   it("renders active state when true", () => {
     expect.hasAssertions();
     const wrapper = mount(SettingsSwitch, {
-      props: { modelValue: true }
+      props: { modelValue: true },
     });
 
     const button = wrapper.find("button");

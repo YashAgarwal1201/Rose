@@ -9,16 +9,21 @@ const DEFAULT_BACKGROUND = "#ffffff";
 
 import { useFoldersStore } from "./folders";
 import { useVaultStore } from "./vault";
+import { useTrashStore } from "./trash";
 import { encryptJSONField, decryptJSONField, encryptField, decryptField } from "@/utils/crypto";
+import { syncRenamedEntityTitle } from "@/utils/workspaceSync";
 
 export const useNotesStore = defineStore("notes", () => {
   const notes = ref<Note[]>([]);
 
   async function loadNotes() {
-    notes.value = await db.notes.toArray();
+    notes.value = (await db.notes.toArray()).filter((n) => !n.trashedAt);
   }
   async function createNote(title: string, folderId: string | null) {
     const trimmed = title.trim() || "Untitled";
+    if (trimmed.includes("/")) {
+      throw new Error('Note title cannot contain "/".');
+    }
     const duplicate = notes.value.find(
       (note) => note.folderId === folderId && note.title.toLowerCase() === trimmed.toLowerCase(),
     );
@@ -45,6 +50,8 @@ export const useNotesStore = defineStore("notes", () => {
       updatedAt: now,
       isVaulted,
       iv: null,
+      trashedAt: null,
+      trashedByFolderId: null,
     };
     await db.notes.add(note);
     await useActivityStore().record("note_created", note.id);
@@ -57,12 +64,20 @@ export const useNotesStore = defineStore("notes", () => {
 
   async function getNote(id: string): Promise<Note | undefined> {
     const note = await db.notes.get(id);
-    if (!note) {return;}
+    if (!note) {
+      return;
+    }
     if (note.isVaulted) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) {throw new Error("Vault is locked");}
-      if (note.canvasJSON) {await decryptJSONField(vault.derivedKey, note, "canvasJSON");}
-      if (note.thumbnail) {await decryptField(vault.derivedKey, note, "thumbnail");}
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
+      if (note.canvasJSON) {
+        await decryptJSONField(vault.derivedKey, note, "canvasJSON");
+      }
+      if (note.thumbnail) {
+        await decryptField(vault.derivedKey, note, "thumbnail");
+      }
     }
     return note;
   }
@@ -74,34 +89,70 @@ export const useNotesStore = defineStore("notes", () => {
 
   async function updateNote(
     id: string,
-    changes: Partial<Pick<Note, "title" | "canvasJSON" | "backgroundColor" | "backgroundPattern" | "thumbnail">>,
+    changes: Partial<
+      Pick<Note, "title" | "canvasJSON" | "backgroundColor" | "backgroundPattern" | "thumbnail">
+    >,
   ) {
+    const note = await db.notes.get(id);
+    if (!note || note.trashedAt) {
+      return;
+    }
+
+    if (changes.title !== undefined) {
+      const trimmed = changes.title.trim() || "Untitled";
+      if (trimmed.includes("/")) {
+        throw new Error('Note title cannot contain "/".');
+      }
+      const duplicate = notes.value.find(
+        (n) =>
+          n.id !== id &&
+          n.folderId === note.folderId &&
+          n.title.toLowerCase() === trimmed.toLowerCase(),
+      );
+      if (duplicate) {
+        throw new Error(`A note named "${trimmed}" already exists here.`);
+      }
+      changes = { ...changes, title: trimmed };
+    }
+
     const sanitized: Partial<Note> = { ...changes, updatedAt: Date.now() };
     if ("canvasJSON" in changes) {
       sanitized.canvasJSON = changes.canvasJSON ? structuredClone(changes.canvasJSON) : null;
     }
 
-    const note = await db.notes.get(id);
     if (note?.isVaulted) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) {throw new Error("Vault is locked");}
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
       if ("canvasJSON" in sanitized && sanitized.canvasJSON) {
-        await encryptJSONField(vault.derivedKey, sanitized as Partial<Note> & { iv: string | null }, "canvasJSON");
+        await encryptJSONField(
+          vault.derivedKey,
+          sanitized as Partial<Note> & { iv: string | null },
+          "canvasJSON",
+        );
       }
       if ("thumbnail" in sanitized && sanitized.thumbnail) {
-        await encryptField(vault.derivedKey, sanitized as Partial<Note> & { iv: string | null }, "thumbnail");
+        await encryptField(
+          vault.derivedKey,
+          sanitized as Partial<Note> & { iv: string | null },
+          "thumbnail",
+        );
       }
     }
 
     await db.notes.update(id, sanitized);
+    if (changes.title) {
+      await syncRenamedEntityTitle("note", id, changes.title);
+    }
     if ("canvasJSON" in changes) {
       await useActivityStore().record("note_updated", id);
     }
   }
 
   async function deleteNote(id: string) {
-    await db.notes.delete(id);
-    await loadNotes();
+    const trashStore = useTrashStore();
+    await trashStore.moveToTrash("note", id);
   }
 
   async function deleteNotesByFolder(folderId: string) {
@@ -140,13 +191,15 @@ export const useNotesStore = defineStore("notes", () => {
       folderId: newFolderId,
       title: titleToUse,
       updatedAt: Date.now(),
-      isVaulted: newIsVaulted
+      isVaulted: newIsVaulted,
     };
 
     const dbNote = await db.notes.get(id);
     if (dbNote && dbNote.isVaulted !== newIsVaulted) {
       const vault = useVaultStore();
-      if (!vault.derivedKey) {throw new Error("Vault is locked");}
+      if (!vault.derivedKey) {
+        throw new Error("Vault is locked");
+      }
 
       if (newIsVaulted) {
         if (dbNote.canvasJSON) {
@@ -178,6 +231,19 @@ export const useNotesStore = defineStore("notes", () => {
     await loadNotes();
   }
 
+  async function togglePinNote(id: string) {
+    const note = notes.value.find((n) => n.id === id) ?? (await db.notes.get(id));
+    if (!note) {
+      return;
+    }
+    const pinnedAt = note.pinnedAt ? null : Date.now();
+    await db.notes.update(id, { pinnedAt });
+    const inMemory = notes.value.find((n) => n.id === id);
+    if (inMemory) {
+      inMemory.pinnedAt = pinnedAt;
+    }
+  }
+
   return {
     createNote,
     deleteNote,
@@ -186,8 +252,8 @@ export const useNotesStore = defineStore("notes", () => {
     loadNotes,
     moveNote,
     notes,
+    togglePinNote,
     touchNote,
     updateNote,
   };
 });
-

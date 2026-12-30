@@ -1,24 +1,34 @@
 @import "tailwindcss";
 
-:root {
+:root,
+:host {
   /* Rose palette — light mode */
-  --rose-primary: #b3405a; /* deep rose — primary actions/accents */
+  --rose-primary: #b3405a;
   --rose-primary-hover: #96324a;
-  --rose-secondary: #e8b4bc; /* soft petal pink — secondary accents */
-  --rose-bg: #fdf7f8; /* app background */
-  --rose-surface: #ffffff; /* card/panel background */
-  --rose-surface-alt: #f6ecee; /* subtle alt surface, e.g. hover rows */
+  --rose-secondary: #e8b4bc;
+  --rose-bg: #fdf7f8;
+  --rose-surface: #ffffff;
+  --rose-surface-alt: #f6ecee;
   --rose-border: #e6d3d7;
   --rose-text: #2b1a1e;
   --rose-text-muted: #7a6367;
-  
+
   /* Additional accents */
-  --rose-cream: #F5EFE6;
-  --rose-green: #527A59;
-  --rose-green-muted: #9BB89E;
+  --rose-cream: #f5efe6;
+  --rose-green: #527a59;
+  --rose-green-muted: #9bb89e;
+
+  /* Kanban status lane surfaces */
+  --rose-lane-todo: #f6ecee;
+  --rose-lane-todo-border: #e6d3d7;
+  --rose-lane-progress: #faeaee;
+  --rose-lane-progress-border: #e8b4bc;
+  --rose-lane-done: #eff5f0;
+  --rose-lane-done-border: #c5dac8;
 }
 
-.dark {
+.dark,
+:host(.dark) {
   /* Rose palette — dark mode */
   --rose-primary: #e8748d;
   --rose-primary-hover: #ef8fa3;
@@ -29,11 +39,19 @@
   --rose-border: #3d2b2f;
   --rose-text: #f3e6e8;
   --rose-text-muted: #b39ba0;
-  
+
   /* Additional accents */
-  --rose-cream: #EAE6DF;
-  --rose-green: #8EBA93;
-  --rose-green-muted: #4B634E;
+  --rose-cream: #eae6df;
+  --rose-green: #8eba93;
+  --rose-green-muted: #4b634e;
+
+  /* Kanban status lane surfaces */
+  --rose-lane-todo: #2a2023;
+  --rose-lane-todo-border: #3d2b2f;
+  --rose-lane-progress: #311f25;
+  --rose-lane-progress-border: #5c3540;
+  --rose-lane-done: #1e2820;
+  --rose-lane-done-border: #4b634e;
 }
 
 @theme {
@@ -46,11 +64,19 @@
   --color-rose-border: var(--rose-border);
   --color-rose-text: var(--rose-text);
   --color-rose-text-muted: var(--rose-text-muted);
-  
+
   --color-rose-cream: var(--rose-cream);
   --color-rose-green: var(--rose-green);
   --color-rose-green-muted: var(--rose-green-muted);
 
-  --font-content: "Manrope", sans-serif;
-  --font-heading: "Petrona", serif;
+  --color-rose-lane-todo: var(--rose-lane-todo);
+  --color-rose-lane-todo-border: var(--rose-lane-todo-border);
+  --color-rose-lane-progress: var(--rose-lane-progress);
+  --color-rose-lane-progress-border: var(--rose-lane-progress-border);
+  --color-rose-lane-done: var(--rose-lane-done);
+  --color-rose-lane-done-border: var(--rose-lane-done-border);
+
+  --font-content:
+    "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: "Petrona", Georgia, Cambria, "Times New Roman", Times, serif;
 }

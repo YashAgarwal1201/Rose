@@ -1,50 +1,65 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { flushPromises, mount } from "@vue/test-utils";
+import { mount } from "@vue/test-utils";
 import NoteView from "@/views/notes/NoteView.vue";
 import { createPinia, setActivePinia } from "pinia";
 import db from "../../db";
-import { useFoldersStore } from "../../stores/folders";
-import { useNotesStore } from "../../stores/notes";
 import "fake-indexeddb/auto";
 import { nextTick, ref } from "vue";
 
 // Mock router
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
-vi.mock('vue-router', () => ({
-  useRouter: () => ({
-    push: pushMock,
-    replace: replaceMock,
-    currentRoute: ref({
-      name: "notes-note",
-      params: { pathMatch: ["My Note"] },
-    }),
-  }),
-}));
+vi.mock(
+  import("vue-router"),
+  () =>
+    ({
+      useRouter: () => ({
+        push: pushMock,
+        replace: replaceMock,
+        currentRoute: ref({
+          name: "notes-note",
+          params: { pathMatch: ["My Note"] },
+        }),
+      }),
+    }) as any,
+);
 
 // Mock toast
 const showToastMock = vi.fn();
-vi.mock('@/composables/ui/useToast.ts', () => ({
-  useToast: () => ({ showToast: showToastMock }),
-} as any));
+vi.mock(
+  import("@/composables/ui/useToast.ts"),
+  () =>
+    ({
+      useToast: () => ({ showToast: showToastMock }),
+    }) as any,
+);
 
 // Mock toolbar position
-vi.mock('../../composables/useToolbarPosition', () => ({
-  useToolbarPosition: () => ({
-    effectivePosition: ref("top"),
-    savedPosition: ref("top"),
-    isMobile: ref(false),
-    setPosition: vi.fn(),
-  }),
-} as any));
+vi.mock(
+  import("@/composables/ui/useToolbarPosition"),
+  () =>
+    ({
+      useToolbarPosition: () => ({
+        effectivePosition: ref("top"),
+        savedPosition: ref("top"),
+        isMobile: ref(false),
+        setPosition: vi.fn(),
+      }),
+    }) as any,
+);
 
-// Mock HandwritingCanvas to avoid rendering fabric
-vi.mock('../../components/notes/HandwritingCanvas.vue', () => ({
-  default: {
-    template: "<div data-testid='note-canvas'></div>",
-    props: ["initialCanvasJson", "initialBackgroundColor", "toolbarPosition"],
-  },
-} as any));
+// Mock NoteCanvas to avoid rendering fabric
+vi.mock(
+  import("@/components/notes/NoteCanvas.vue"),
+  () =>
+    ({
+      default: {
+        name: "NoteCanvas",
+        template: "<div data-testid='note-canvas'></div>",
+        props: ["initialCanvasJson", "initialBackgroundColor", "toolbarPosition"],
+      },
+    }) as any,
+);
 
 describe("NoteView.vue", () => {
   beforeEach(async () => {
@@ -115,7 +130,7 @@ describe("NoteView.vue", () => {
       });
       const wrapper = await mountNoteView(["Test Note"]);
       expect(wrapper.find("h1").text()).toBe("Test Note");
-      expect(wrapper.findComponent({ name: "NoteCanvas" }).exists()).toBeTruthy();
+      expect(wrapper.findComponent({ name: "NoteCanvas" }).exists()).toBe(true);
     });
   });
 
@@ -138,7 +153,7 @@ describe("NoteView.vue", () => {
       const wrapper = await mountNoteView(["Old Title"]);
       await wrapper.find("button .lucide-pencil").trigger("click");
       const input = wrapper.find("input[type='text']");
-      expect(input.exists()).toBeTruthy();
+      expect(input.exists()).toBe(true);
       expect((input.element as HTMLInputElement).value).toBe("Old Title");
     });
 
@@ -162,7 +177,7 @@ describe("NoteView.vue", () => {
       const input = wrapper.find("input[type='text']");
       await input.setValue("New Title");
       await input.trigger("keyup.enter");
-      
+
       // Wait for DB update and router replace
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(replaceMock).toHaveBeenCalledWith({
@@ -190,11 +205,11 @@ describe("NoteView.vue", () => {
         iv: null,
       });
       const wrapper = await mountNoteView(["Canvas Note"]);
-      
+
       const canvasComponent = wrapper.findComponent({ name: "NoteCanvas" });
       const newCanvasJSON = { type: "rect" };
       await canvasComponent.vm.$emit("change", newCanvasJSON, "#000", "thumb");
-      
+
       // DB operation
       await new Promise((resolve) => setTimeout(resolve, 50));
       const updatedNote = await db.notes.get("note-4");

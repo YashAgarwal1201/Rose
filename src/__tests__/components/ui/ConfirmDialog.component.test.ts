@@ -1,21 +1,23 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import ConfirmDialog from "@/components/ui/ConfirmDialog.vue";
 import { useConfirm } from "@/composables/ui/useConfirm";
-import { nextTick, ref } from "vue";
+import { ref } from "vue";
 import { createPinia } from "pinia";
 
-vi.mock("@/composables/ui/useConfirm", () => {
-  return {
-    useConfirm: vi.fn()
-  };
-});
-vi.mock("@/composables/ui/useBackButtonClose", () => ({
-  useBackButtonClose: vi.fn()
+vi.mock(import("@/composables/ui/useConfirm"), () => ({
+  useConfirm: vi.fn(),
 }));
-vi.mock("@vueuse/integrations/useFocusTrap", () => ({
-  useFocusTrap: () => ({ activate: vi.fn(), deactivate: vi.fn() })
+vi.mock(import("@/composables/ui/useBackButtonClose"), () => ({
+  useBackButtonClose: vi.fn(),
 }));
+vi.mock(
+  import("@vueuse/integrations/useFocusTrap"),
+  () =>
+    ({
+      useFocusTrap: () => ({ activate: vi.fn(), deactivate: vi.fn() }),
+    }) as any,
+);
 
 describe("ConfirmDialog.vue", () => {
   beforeEach(() => {
@@ -26,33 +28,35 @@ describe("ConfirmDialog.vue", () => {
     expect.hasAssertions();
     const handleConfirm = vi.fn();
     const handleCancel = vi.fn();
-    
+
     vi.mocked(useConfirm).mockReturnValue({
       isOpen: ref(true),
       options: ref({
         title: "Test Title",
         message: "Test Message",
         confirmLabel: "Yes",
-        cancelLabel: "No"
+        cancelLabel: "No",
       }),
       handleConfirm,
       handleCancel,
-      confirm: vi.fn()
+      confirm: vi.fn(),
     });
 
     const wrapper = mount(ConfirmDialog, {
       global: {
         plugins: [createPinia()],
-        stubs: { Teleport: true }
-      }
+        stubs: { Teleport: true },
+      },
     });
 
-    expect(wrapper.find("h3").text()).toBe("Test Title");
+    expect(wrapper.find("h2").text()).toBe("Test Title");
     expect(wrapper.find("p").text()).toBe("Test Message");
-    
-    const buttons = wrapper.findAll("button");
+
+    const buttons = wrapper.findAll("footer button");
     expect(buttons[0]?.text()).toBe("No");
     expect(buttons[1]?.text()).toBe("Yes");
+    expect(buttons[0]?.find("svg").exists()).toBe(true);
+    expect(buttons[1]?.find("svg").exists()).toBe(true);
 
     await buttons[0]?.trigger("click");
     expect(handleCancel).toHaveBeenCalled();
@@ -68,16 +72,16 @@ describe("ConfirmDialog.vue", () => {
       options: ref({ title: "Test Title", message: "Test Message" }),
       handleConfirm: vi.fn(),
       handleCancel: vi.fn(),
-      confirm: vi.fn()
+      confirm: vi.fn(),
     });
 
     const wrapper = mount(ConfirmDialog, {
       global: {
         plugins: [createPinia()],
-        stubs: { Teleport: true }
-      }
+        stubs: { Teleport: true },
+      },
     });
 
-    expect(wrapper.find("h3").exists()).toBeFalsy();
+    expect(wrapper.find("h2").exists()).toBe(false);
   });
 });

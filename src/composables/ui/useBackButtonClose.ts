@@ -1,4 +1,3 @@
-// src/composables/useBackButtonClose.ts
 import { type Ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -6,16 +5,29 @@ export function useBackButtonClose(
   isOpen: Ref<boolean>,
   hashName: string,
   close: () => void,
-  open?: () => void
+  open?: () => void,
 ) {
-  const router = useRouter();
-  const route = useRoute();
+  let router: ReturnType<typeof useRouter> | null = null;
+  let route: ReturnType<typeof useRoute> | null = null;
+
+  try {
+    router = useRouter();
+    route = useRoute();
+  } catch {
+    return;
+  }
+
+  if (!router || !route) {
+    return;
+  }
 
   let isInternalChange = false;
 
   // Watch the open state of the modal
   watch(isOpen, async (newVal) => {
-    if (isInternalChange) {return;}
+    if (isInternalChange) {
+      return;
+    }
 
     if (newVal) {
       // Modal opened: Push hash to URL
@@ -41,7 +53,9 @@ export function useBackButtonClose(
   watch(
     () => route.hash,
     (newHash) => {
-      if (isInternalChange) {return;}
+      if (isInternalChange) {
+        return;
+      }
 
       if (isOpen.value && newHash !== `#${hashName}`) {
         // Navigated away (e.g. Back button)
@@ -70,6 +84,6 @@ export function useBackButtonClose(
           }, 50);
         }
       }
-    }
+    },
   );
 }

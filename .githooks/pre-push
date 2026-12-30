@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+set -e
+
+echo "Running pre-push verification (type-check, lint, format, unit tests)..."
+npm run verify
+

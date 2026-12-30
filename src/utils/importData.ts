@@ -1,13 +1,5 @@
 import db from "@/db";
-import type {
-  ActivityEntry,
-  AppSettings,
-  Doc,
-  Folder,
-  Note,
-  Todo,
-  TodoList,
-} from "@/db/types";
+import type { ActivityEntry, AppSettings, Doc, Folder, Note, Todo, TodoList } from "@/db/types";
 import type { ExportPayload } from "./exportData";
 
 export type ImportMode = "merge" | "replace";
@@ -38,7 +30,7 @@ export interface ImportResult {
   summary: ImportSummary;
 }
 
-const SUPPORTED_VERSIONS = [7];
+const SUPPORTED_VERSIONS = [7, 8, 9, 10];
 
 /**
  * Parses and validates a File object as a Rose export payload.
@@ -79,7 +71,7 @@ export function validatePayload(raw: unknown): ExportPayload {
 
   if (!SUPPORTED_VERSIONS.includes(obj.version)) {
     throw new Error(
-      `Unsupported backup version ${obj.version}. Supported: ${SUPPORTED_VERSIONS.join(", ")}.`
+      `Unsupported backup version ${obj.version}. Supported: ${SUPPORTED_VERSIONS.join(", ")}.`,
     );
   }
 
@@ -120,7 +112,7 @@ export function summarisePayload(payload: ExportPayload): ImportSummary {
  */
 export async function importData(
   payload: ExportPayload,
-  options: ImportOptions
+  options: ImportOptions,
 ): Promise<ImportResult> {
   // Vue's `ref` deep-wraps parsed JSON in Proxy objects.
   // IndexedDB's structured-clone algorithm cannot handle Proxies, so we strip
@@ -132,15 +124,7 @@ export async function importData(
 
   await db.transaction(
     "rw",
-    [
-      db.folders,
-      db.todoLists,
-      db.todos,
-      db.notes,
-      db.docs,
-      db.settings,
-      db.activity,
-    ],
+    [db.folders, db.todoLists, db.todos, db.notes, db.docs, db.settings, db.activity],
     async () => {
       // Determine which tables should be cleared in replace mode
       if (mode === "replace") {
@@ -148,39 +132,84 @@ export async function importData(
         if (options.notes || options.docs || options.todos) {
           tablesToClear.push(db.folders.clear());
         }
-        if (options.notes) {tablesToClear.push(db.notes.clear());}
-        if (options.docs) {tablesToClear.push(db.docs.clear());}
+        if (options.notes) {
+          tablesToClear.push(db.notes.clear());
+        }
+        if (options.docs) {
+          tablesToClear.push(db.docs.clear());
+        }
         if (options.todos) {
           tablesToClear.push(db.todoLists.clear());
           tablesToClear.push(db.todos.clear());
         }
-        if (options.settings) {tablesToClear.push(db.settings.clear());}
-        if (options.activity) {tablesToClear.push(db.activity.clear());}
+        if (options.settings) {
+          tablesToClear.push(db.settings.clear());
+        }
+        if (options.activity) {
+          tablesToClear.push(db.activity.clear());
+        }
         await Promise.all(tablesToClear);
       }
 
       // Folders must always be imported alongside their content types
-      const needsFolders =
-        options.notes || options.docs || options.todos;
+      const needsFolders = options.notes || options.docs || options.todos;
+
+      const isLegacyVault = rawPayload.version < 9;
+      const isLegacyPattern = rawPayload.version < 8;
 
       if (needsFolders && data.folders?.length) {
-        await db.folders.bulkPut(data.folders as Folder[]);
+        const folders = data.folders.map((f) => ({
+          ...f,
+          isVaulted: isLegacyVault ? (f.isVaulted ?? false) : f.isVaulted,
+          iv: isLegacyVault ? (f.iv ?? null) : f.iv,
+          trashedAt: f.trashedAt ?? null,
+          trashedByFolderId: f.trashedByFolderId ?? null,
+        }));
+        await db.folders.bulkPut(folders as Folder[]);
       }
 
       if (options.notes && data.notes?.length) {
-        await db.notes.bulkPut(data.notes as Note[]);
+        const notes = data.notes.map((n) => ({
+          ...n,
+          backgroundPattern:
+            isLegacyPattern || isLegacyVault
+              ? (n.backgroundPattern ?? "solid")
+              : n.backgroundPattern,
+          isVaulted: isLegacyVault ? (n.isVaulted ?? false) : n.isVaulted,
+          iv: isLegacyVault ? (n.iv ?? null) : n.iv,
+          trashedAt: n.trashedAt ?? null,
+          trashedByFolderId: n.trashedByFolderId ?? null,
+        }));
+        await db.notes.bulkPut(notes as Note[]);
       }
 
       if (options.docs && data.docs?.length) {
-        await db.docs.bulkPut(data.docs as Doc[]);
+        const docs = data.docs.map((d) => ({
+          ...d,
+          isVaulted: isLegacyVault ? (d.isVaulted ?? false) : d.isVaulted,
+          iv: isLegacyVault ? (d.iv ?? null) : d.iv,
+          trashedAt: d.trashedAt ?? null,
+          trashedByFolderId: d.trashedByFolderId ?? null,
+        }));
+        await db.docs.bulkPut(docs as Doc[]);
       }
 
       if (options.todos) {
         if (data.todoLists?.length) {
-          await db.todoLists.bulkPut(data.todoLists as TodoList[]);
+          const lists = data.todoLists.map((l) => ({
+            ...l,
+            isVaulted: isLegacyVault ? (l.isVaulted ?? false) : l.isVaulted,
+            iv: isLegacyVault ? (l.iv ?? null) : l.iv,
+            trashedAt: l.trashedAt ?? null,
+            trashedByFolderId: l.trashedByFolderId ?? null,
+          }));
+          await db.todoLists.bulkPut(lists as TodoList[]);
         }
         if (data.todos?.length) {
-          await db.todos.bulkPut(data.todos as Todo[]);
+          const todos = isLegacyVault
+            ? data.todos.map((t) => ({ ...t, isVaulted: t.isVaulted ?? false, iv: t.iv ?? null }))
+            : data.todos;
+          await db.todos.bulkPut(todos as Todo[]);
         }
       }
 
@@ -191,7 +220,7 @@ export async function importData(
       if (options.activity && data.activity?.length) {
         await db.activity.bulkPut(data.activity as ActivityEntry[]);
       }
-    }
+    },
   );
 
   return {

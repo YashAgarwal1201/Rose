@@ -54,3 +54,5 @@ Disallow: /
 
 User-agent: *
 Disallow: /
+
+Sitemap: https://rose.yashagarwal1201.com/sitemap.xml

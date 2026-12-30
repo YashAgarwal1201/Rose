@@ -54,6 +54,30 @@ describe("docsStore", () => {
       const found = store.docs.find((d) => d.id === id);
       expect(found?.title).toBe("Updated");
     });
+
+    it("excludes trashed docs from loadDocs", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useDocsStore();
+      const id = await store.createDoc("Active", null);
+      await db.docs.add({
+        id: "trashed-doc",
+        title: "Trashed",
+        folderId: null,
+        contentJSON: null,
+        isVaulted: false,
+        iv: null,
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        lastOpenedAt: null,
+        trashedAt: Date.now(),
+        trashedByFolderId: null,
+      });
+      await store.loadDocs();
+      expect(store.docs).toHaveLength(1);
+      expect(store.docs[0]?.id).toBe(id);
+    });
   });
 
   // ─────────────────────────────────────────────
@@ -129,6 +153,14 @@ describe("docsStore", () => {
       expect(doc?.createdAt).toBeGreaterThanOrEqual(before);
       expect(doc?.createdAt).toBeLessThanOrEqual(after);
       expect(doc?.updatedAt).toBe(doc?.createdAt);
+    });
+
+    it("rejects titles containing /", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useDocsStore();
+      await expect(store.createDoc("A/B", null)).rejects.toThrow('cannot contain "/"');
     });
 
     it("throws on duplicate title within the same folder", async () => {
@@ -264,13 +296,32 @@ describe("docsStore", () => {
       expect(row?.contentJSON).toStrictEqual(content);
       expect(row?.folderId).toBeNull();
     });
+
+    it("rejects renaming to a duplicate title in the same folder", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useDocsStore();
+      await store.createDoc("Alpha", null);
+      const betaId = await store.createDoc("Beta", null);
+      await expect(store.updateDoc(betaId, { title: "Alpha" })).rejects.toThrow("already exists");
+    });
+
+    it("rejects renaming to a title containing /", async () => {
+      expect.hasAssertions();
+      await freshDb();
+      setActivePinia(createPinia());
+      const store = useDocsStore();
+      const id = await store.createDoc("DocA", null);
+      await expect(store.updateDoc(id, { title: "Doc/A" })).rejects.toThrow('cannot contain "/"');
+    });
   });
 
   // ─────────────────────────────────────────────
   // deleteDoc
   // ─────────────────────────────────────────────
   describe("deleteDoc", () => {
-    it("removes the doc from state and DB", async () => {
+    it("soft-deletes the doc (removes from active state and sets trashedAt in DB)", async () => {
       expect.hasAssertions();
       await freshDb();
       setActivePinia(createPinia());
@@ -279,7 +330,7 @@ describe("docsStore", () => {
       await store.deleteDoc(id);
       expect(store.docs).toHaveLength(0);
       const row = await db.docs.get(id);
-      expect(row).toBeUndefined();
+      expect(row?.trashedAt).not.toBeNull();
     });
 
     it("refreshes state via loadDocs after deletion", async () => {
@@ -363,4 +414,3 @@ describe("docsStore", () => {
     });
   });
 });
-

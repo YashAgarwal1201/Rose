@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import SideMenu from "@/components/layout/SideMenu.vue";
 import { createPinia } from "pinia";
@@ -9,8 +9,8 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", name: "home", component: { template: "<div></div>" } },
-    { path: "/settings", name: "settings", component: { template: "<div></div>" } }
-  ]
+    { path: "/settings", name: "settings", component: { template: "<div></div>" } },
+  ],
 });
 
 describe("SideMenu.vue", () => {
@@ -24,8 +24,11 @@ describe("SideMenu.vue", () => {
       props: { isOpen: true },
       global: {
         plugins: [createPinia(), router],
-        stubs: { Teleport: true, PanelSection: { template: "<div><slot/><slot name='collapsed-preview'/></div>" } }
-      }
+        stubs: {
+          Teleport: true,
+          PanelSection: { template: "<div><slot/><slot name='collapsed-preview'/></div>" },
+        },
+      },
     });
 
     expect(wrapper.find("h3").text()).toBe("More Options");
@@ -33,7 +36,7 @@ describe("SideMenu.vue", () => {
     const themeStore = useThemeStore();
     vi.spyOn(themeStore, "setMode");
     const select = wrapper.find("select");
-    expect(select.exists()).toBeTruthy();
+    expect(select.exists()).toBe(true);
 
     await select.setValue("dark");
     expect(themeStore.setMode).toHaveBeenCalledWith("dark");
@@ -45,10 +48,10 @@ describe("SideMenu.vue", () => {
       props: { isOpen: false },
       global: {
         plugins: [createPinia(), router],
-        stubs: { Teleport: true, PanelSection: true }
-      }
+        stubs: { Teleport: true, PanelSection: true },
+      },
     });
 
-    expect(wrapper.find("h3").exists()).toBeFalsy();
+    expect(wrapper.find("h3").exists()).toBe(false);
   });
 });

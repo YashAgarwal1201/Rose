@@ -2,10 +2,31 @@
 
 export type FeatureType = "todo" | "note" | "doc";
 
+export type TodoStatus = "todo" | "in_progress" | "done";
+
+export interface TodoStatusConfig {
+  id: TodoStatus;
+  label: string;
+}
+
 export type BackgroundPattern = "solid" | "dots" | "grid" | "ruled";
 
 export type PenTool = "pencil" | "pen" | "marker";
-export type ShapeTool = "rectangle" | "ellipse" | "line" | "arrow" | "triangle" | "diamond" | "star" | "hexagon" | "cloud" | "cylinder" | "parallelogram" | "rhombus" | "square" | "double-arrow";
+export type ShapeTool =
+  | "rectangle"
+  | "ellipse"
+  | "line"
+  | "arrow"
+  | "triangle"
+  | "diamond"
+  | "star"
+  | "hexagon"
+  | "cloud"
+  | "cylinder"
+  | "parallelogram"
+  | "rhombus"
+  | "square"
+  | "double-arrow";
 export type CanvasTool = "select" | "pen" | "eraser" | "text" | "shape" | "image";
 
 export interface Folder {
@@ -17,6 +38,8 @@ export interface Folder {
   iv: string | null;
   createdAt: number;
   updatedAt: number;
+  trashedAt?: number | null;
+  trashedByFolderId?: string | null;
 }
 
 export interface TodoList {
@@ -28,13 +51,16 @@ export interface TodoList {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
+  trashedAt?: number | null;
+  trashedByFolderId?: string | null;
 }
 
 export interface Todo {
   id: string;
   listId: string;
   title: string;
-  done: boolean;
+  status: TodoStatus;
   priority: "low" | "medium" | "high" | null;
   dueDate: number | null;
   isVaulted: boolean;
@@ -53,7 +79,12 @@ export interface Doc {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
+  trashedAt?: number | null;
+  trashedByFolderId?: string | null;
 }
+
+export type LinkedDocOpenBehavior = "split" | "tab" | "new-browser-tab";
 
 export interface AppSettings {
   id: 1;
@@ -61,9 +92,12 @@ export interface AppSettings {
   onboardingCompleted: boolean;
   onboardingStep: number;
   showActivityChart?: boolean;
+  linkedDocOpenBehavior?: LinkedDocOpenBehavior;
   vaultPinSalt?: string | null;
   vaultPinHash?: string | null;
   vaultRecoveryHash?: string | null;
+  todoStatuses?: TodoStatusConfig[];
+  closeModalOnBackdrop?: boolean;
   createdAt: number;
 }
 
@@ -98,4 +132,7 @@ export interface Note {
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+  pinnedAt?: number | null;
+  trashedAt?: number | null;
+  trashedByFolderId?: string | null;
 }

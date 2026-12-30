@@ -29,7 +29,7 @@ describe("debounce", () => {
       const debounced = debounce(fn, 100);
       debounced();
       vi.advanceTimersByTime(100);
-      expect(fn).toHaveBeenCalledTimes(1);
+      expect(fn).toHaveBeenCalledOnce();
     });
 
     it("passes all arguments through to fn", () => {
@@ -51,8 +51,7 @@ describe("debounce", () => {
       vi.advanceTimersByTime(80);
       expect(fn).not.toHaveBeenCalled();
       vi.advanceTimersByTime(20);
-      expect(fn).toHaveBeenCalledTimes(1);
-      expect(fn).toHaveBeenCalledWith("second");
+      expect(fn).toHaveBeenCalledExactlyOnceWith("second");
     });
 
     it("does not call fn a second time once the delay has passed", () => {
@@ -61,7 +60,7 @@ describe("debounce", () => {
       const debounced = debounce(fn, 100);
       debounced();
       vi.advanceTimersByTime(200);
-      expect(fn).toHaveBeenCalledTimes(1);
+      expect(fn).toHaveBeenCalledOnce();
     });
   });
 
@@ -98,8 +97,7 @@ describe("debounce", () => {
       const debounced = debounce(fn, 100);
       debounced("flushed");
       debounced.flush();
-      expect(fn).toHaveBeenCalledTimes(1);
-      expect(fn).toHaveBeenCalledWith("flushed");
+      expect(fn).toHaveBeenCalledExactlyOnceWith("flushed");
     });
 
     it("clears the pending timer so fn is not called again", () => {
@@ -109,7 +107,7 @@ describe("debounce", () => {
       debounced();
       debounced.flush();
       vi.advanceTimersByTime(200);
-      expect(fn).toHaveBeenCalledTimes(1);
+      expect(fn).toHaveBeenCalledOnce();
     });
 
     it("is a no-op when nothing is pending", () => {

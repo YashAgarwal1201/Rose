@@ -35,7 +35,7 @@
         :y="point.percentY"
         :text-anchor="point.anchor"
         dominant-baseline="middle"
-        class="fill-rose-text text-[11px]"
+        class="fill-rose-text text-xs"
       >
         {{ point.segment.percentage }}%
       </text>
@@ -47,7 +47,7 @@
         :y="point.nameY"
         :text-anchor="point.anchor"
         dominant-baseline="middle"
-        class="fill-rose-text-muted text-[11px]"
+        class="fill-rose-text-muted text-xs"
       >
         {{ point.segment.label }}
       </text>
@@ -115,5 +115,7 @@ const polygonPoints = computed(() =>
   axisPoints.value.map((point) => `${point.valueX},${point.valueY}`).join(" "),
 );
 
-const ariaLabel = computed(() => segments?.map((segment) => `${segment.label} ${segment.percentage}%`).join(", "));
+const ariaLabel = computed(() =>
+  segments?.map((segment) => `${segment.label} ${segment.percentage}%`).join(", "),
+);
 </script>

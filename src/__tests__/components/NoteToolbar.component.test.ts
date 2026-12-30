@@ -3,13 +3,17 @@ import { mount } from "@vue/test-utils";
 import NoteToolbar from "@/components/notes/NoteToolbar.vue";
 
 // Mock the popover position composable
-vi.mock('../../composables/usePopoverPosition', () => ({
-  usePopoverPosition: () => ({
-    style: { top: "0px", left: "0px" },
-    open: vi.fn(),
-    close: vi.fn(),
-  }),
-}));
+vi.mock(
+  import("@/composables/ui/usePopoverPosition"),
+  () =>
+    ({
+      usePopoverPosition: () => ({
+        style: { top: "0px", left: "0px" },
+        open: vi.fn(),
+        close: vi.fn(),
+      }),
+    }) as any,
+);
 
 describe("NoteToolbar.vue", () => {
   const defaultProps = {
@@ -61,8 +65,8 @@ describe("NoteToolbar.vue", () => {
     it("opens the shape popover and emits update:shapeTool", async () => {
       const wrapper = mountToolbar();
       await wrapper.find('button[title="Shapes"]').trigger("click");
-      const ellipseBtn = wrapper.findAll("button").filter(b => b.text().includes("Ellipse"));
-      await ellipseBtn[0]?.trigger("click");
+      const ellipseBtn = wrapper.findAll("button").find((b) => b.text().includes("Ellipse"));
+      await ellipseBtn?.trigger("click");
       expect(wrapper.emitted("update:shapeTool")?.[0]).toStrictEqual(["ellipse"]);
     });
 
@@ -83,7 +87,7 @@ describe("NoteToolbar.vue", () => {
     it("does not emit undo when the undo button is disabled", async () => {
       const wrapper = mountToolbar({ canUndo: false });
       await wrapper.find('button[title="Undo"]').trigger("click");
-      expect(wrapper.emitted("undo")).toBeFalsy();
+      expect(wrapper.emitted("undo")).toBeUndefined();
     });
 
     it("emits redo when the redo button is clicked and canRedo is true", async () => {
