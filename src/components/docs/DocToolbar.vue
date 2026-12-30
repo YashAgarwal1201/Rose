@@ -609,11 +609,11 @@ defineExpose({ toggleExportMenu });
     <div
       v-if="isExportMenuOpen"
       ref="exportPopoverRef"
-      class="absolute z-40 flex flex-col w-44 rounded-lg bg-rose-surface border border-rose-border shadow-lg overflow-hidden"
+      class="absolute z-40 flex flex-col gap-0.5 w-48 rounded-2xl bg-rose-surface-elevated shadow-2xl p-1.5"
       :style="exportAnchor.style"
     >
       <button
-        class="px-3 py-2 text-left text-sm text-rose-text hover:bg-rose-surface-alt"
+        class="px-3 py-2 rounded-xl text-left text-sm text-rose-text hover:bg-rose-surface-overlay transition-colors"
         @click="
           emit('exportAsHtml');
           closeAllPopovers();
@@ -622,7 +622,7 @@ defineExpose({ toggleExportMenu });
         Export as HTML
       </button>
       <button
-        class="px-3 py-2 text-left text-sm text-rose-text hover:bg-rose-surface-alt"
+        class="px-3 py-2 rounded-xl text-left text-sm text-rose-text hover:bg-rose-surface-overlay transition-colors"
         @click="
           emit('exportAsMarkdown');
           closeAllPopovers();
@@ -631,7 +631,7 @@ defineExpose({ toggleExportMenu });
         Export as Markdown
       </button>
       <button
-        class="px-3 py-2 text-left text-sm text-rose-text hover:bg-rose-surface-alt"
+        class="px-3 py-2 rounded-xl text-left text-sm text-rose-text hover:bg-rose-surface-overlay transition-colors"
         @click="
           emit('exportAsText');
           closeAllPopovers();
@@ -639,9 +639,9 @@ defineExpose({ toggleExportMenu });
       >
         Export as Text
       </button>
-      <div class="h-px bg-rose-border"></div>
+      <div class="h-px bg-rose-border/50 mx-2 my-0.5"></div>
       <button
-        class="px-3 py-2 text-left text-sm text-rose-text hover:bg-rose-surface-alt"
+        class="px-3 py-2 rounded-xl text-left text-sm text-rose-text hover:bg-rose-surface-overlay transition-colors"
         @click="
           emit('exportAsPdf');
           closeAllPopovers();

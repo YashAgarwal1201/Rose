@@ -19,8 +19,8 @@
           class="rounded-full py-1 px-3 transition-all duration-200"
           :class="[
             isActive(item.path)
-              ? 'bg-rose-primary text-white'
-              : 'group-hover:bg-rose-surface-alt text-rose-text-muted group-hover:text-rose-text',
+              ? 'bg-rose-secondary-container text-rose-on-secondary-container'
+              : 'group-hover:bg-rose-surface-overlay text-rose-text-muted group-hover:text-rose-text',
           ]"
         >
           <component
@@ -49,7 +49,7 @@
         @click="emit('toggleMenu')"
       >
         <span
-          class="rounded-full py-1 px-3 transition-all duration-200 group-hover:bg-rose-surface-alt text-rose-text-muted group-hover:text-rose-text"
+          class="rounded-full py-1 px-3 transition-all duration-200 group-hover:bg-rose-surface-overlay text-rose-text-muted group-hover:text-rose-text"
         >
           <MenuIcon :size="16" class="transition-colors duration-200" />
         </span>

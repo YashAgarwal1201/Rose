@@ -71,7 +71,7 @@ function handleBackdropClick() {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm"
         @click.self="handleBackdropClick"
         @keydown.escape.stop="emit('close')"
       >
@@ -81,7 +81,7 @@ function handleBackdropClick() {
           aria-modal="true"
           :aria-labelledby="!hideHeader && title ? titleId : undefined"
           :aria-describedby="describedBy"
-          class="w-full rounded-2xl bg-rose-surface border border-rose-border shadow-2xl p-6 text-rose-text flex flex-col max-h-[90vh]"
+          class="w-full rounded-3xl bg-rose-surface-elevated shadow-2xl p-6 text-rose-text flex flex-col max-h-[90vh]"
           :class="maxWidthClass"
         >
           <header v-if="!hideHeader" class="flex items-center justify-between gap-3 mb-4 shrink-0">
@@ -93,7 +93,7 @@ function handleBackdropClick() {
             <button
               type="button"
               aria-label="Close dialog"
-              class="p-1.5 rounded-lg text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary shrink-0"
+              class="p-2 rounded-full text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary shrink-0"
               @click="emit('close')"
             >
               <XIcon class="w-4 h-4" />
@@ -104,7 +104,7 @@ function handleBackdropClick() {
             <slot />
           </div>
 
-          <footer v-if="$slots.footer" class="mt-5 flex items-center justify-end gap-2.5 shrink-0">
+          <footer v-if="$slots.footer" class="mt-6 flex items-center justify-end gap-2 shrink-0">
             <slot name="footer" />
           </footer>
         </div>

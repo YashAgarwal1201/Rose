@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import {
   ArrowLeftIcon,
   CalendarIcon,
+  CheckIcon,
   ChevronsDownIcon,
   ChevronsUpIcon,
   CircleDashedIcon,
@@ -66,9 +67,9 @@ const STATUS_DOT_CLASSES: Record<TodoStatus, string> = {
 };
 
 const STATUS_ROW_CLASSES: Record<TodoStatus, string> = {
-  todo: "bg-rose-surface border-rose-border",
-  in_progress: "bg-rose-lane-progress border-rose-lane-progress-border",
-  done: "bg-rose-surface/60 border-rose-border/70 opacity-70",
+  todo: "bg-rose-surface",
+  in_progress: "bg-rose-primary-container/50",
+  done: "bg-rose-surface/65 opacity-75",
 };
 
 const statusOptions = computed(() =>
@@ -456,7 +457,7 @@ watch(() => pathMatch, loadList);
           </template>
 
           <div
-            class="ml-auto flex items-center gap-1 rounded-lg bg-rose-surface-alt border border-rose-border p-0.5 shrink-0"
+            class="ml-auto flex items-center gap-0.5 rounded-full bg-rose-surface-alt p-1 shrink-0"
             role="group"
             aria-label="Todo view mode"
           >
@@ -464,10 +465,10 @@ watch(() => pathMatch, loadList);
               type="button"
               :aria-pressed="viewMode === 'list'"
               aria-label="List view"
-              class="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors motion-reduce:transition-none"
               :class="
                 viewMode === 'list'
-                  ? 'bg-rose-primary text-white'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                   : 'text-rose-text-muted hover:text-rose-text'
               "
               @click="setViewMode('list')"
@@ -479,10 +480,10 @@ watch(() => pathMatch, loadList);
               type="button"
               :aria-pressed="viewMode === 'board'"
               aria-label="Board view"
-              class="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors motion-reduce:transition-none"
               :class="
                 viewMode === 'board'
-                  ? 'bg-rose-primary text-white'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
                   : 'text-rose-text-muted hover:text-rose-text'
               "
               @click="setViewMode('board')"
@@ -502,19 +503,19 @@ watch(() => pathMatch, loadList);
           </button>
         </div>
 
-        <div class="hidden md:flex items-center gap-2 mb-4">
+        <div class="hidden md:flex items-center gap-2.5 mb-5">
           <input
             v-model="newTodoTitle"
             type="text"
             aria-label="Add a todo"
             placeholder="Add a todo..."
-            class="flex-1 px-4 py-2.5 rounded-2xl bg-rose-surface border border-rose-border text-rose-text placeholder:text-rose-text-muted focus:outline-none focus:ring-1 focus:ring-rose-primary"
+            class="flex-1 px-5 py-3 rounded-full bg-rose-surface text-sm text-rose-text placeholder:text-rose-text-muted border border-transparent focus:border-rose-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors motion-reduce:transition-none"
             @keyup.enter="handleCreateTodo"
           />
           <button
             type="button"
             aria-label="Create todo"
-            class="w-11 h-11 rounded-2xl bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary-hover"
+            class="w-11 h-11 rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover transition-colors motion-reduce:transition-none flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
             @click="handleCreateTodo"
           >
             <PlusIcon class="w-5 h-5" />
@@ -542,18 +543,12 @@ watch(() => pathMatch, loadList);
           @open-detail="(todo) => openDetail(todo)"
         />
 
-        <div v-else class="flex flex-col gap-3">
+        <div v-else class="flex flex-col gap-0.5 rounded-2xl overflow-hidden">
           <div
             v-for="todo in todosStore.sortedTodos"
             :key="todo.id"
-            class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-4 py-3.5 sm:px-5 sm:py-4 border shadow-sm hover:border-rose-primary/30 hover:shadow-md transition-all duration-200"
-            :class="[
-              STATUS_ROW_CLASSES[todo.status],
-              todo.id === todosStore.sortedTodos[0]?.id ? 'rounded-t-2xl' : 'rounded-t-lg',
-              todo.id === todosStore.sortedTodos[todosStore.sortedTodos.length - 1]?.id
-                ? 'rounded-b-2xl'
-                : 'rounded-b-lg',
-            ]"
+            class="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 px-5 py-4 rounded-md hover:bg-rose-surface-alt/80 transition-colors duration-150 motion-reduce:transition-none"
+            :class="STATUS_ROW_CLASSES[todo.status]"
             v-long-press="(e: PointerEvent | MouseEvent) => handleContextMenu(todo, e)"
           >
             <!-- Title & Metadata (Title scanned first, due date beneath as quieter metadata) -->
@@ -567,7 +562,7 @@ watch(() => pathMatch, loadList);
               @keydown.space.prevent="openDetail(todo)"
             >
               <span
-                class="text-base line-clamp-3 transition-colors"
+                class="text-sm font-medium line-clamp-3 transition-colors"
                 :class="
                   todo.status === 'done'
                     ? 'text-rose-text-muted line-through'
@@ -579,11 +574,11 @@ watch(() => pathMatch, loadList);
               <div v-if="todo.priority || todo.dueDate" class="hidden sm:flex items-center gap-2">
                 <span
                   v-if="todo.priority"
-                  class="text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1"
+                  class="text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 capitalize"
                   :class="{
-                    'bg-red-500/15 text-red-400': todo.priority === 'high',
-                    'bg-amber-500/15 text-amber-400': todo.priority === 'medium',
-                    'bg-sky-500/15 text-sky-400': todo.priority === 'low',
+                    'bg-rose-error/15 text-rose-error': todo.priority === 'high',
+                    'bg-rose-warning/15 text-rose-warning': todo.priority === 'medium',
+                    'bg-rose-info/15 text-rose-info': todo.priority === 'low',
                   }"
                 >
                   <component
@@ -604,11 +599,11 @@ watch(() => pathMatch, loadList);
             <!-- Overflow menu (Row 1 right on mobile, far right on desktop) -->
             <button
               type="button"
-              class="order-2 sm:order-3 p-2 rounded text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-alt shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all duration-200"
+              class="order-2 sm:order-3 p-2 rounded-full text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-colors duration-150 motion-reduce:transition-none"
               aria-label="Todo options"
               @click.stop="handleContextMenu(todo, $event.currentTarget as HTMLElement)"
             >
-              <MoreVerticalIcon class="w-5 h-5" />
+              <MoreVerticalIcon class="w-4 h-4" />
             </button>
 
             <!-- Row 2 on mobile: metadata + status dropdown -->
@@ -652,20 +647,20 @@ watch(() => pathMatch, loadList);
       </div>
 
       <div
-        class="md:hidden fixed bottom-19 left-0 right-0 px-4 py-3 bg-rose-bg border-t border-rose-border flex items-center gap-2 z-20"
+        class="md:hidden fixed bottom-16 left-0 right-0 px-4 py-3 bg-rose-bg/95 backdrop-blur-md flex items-center gap-2.5 z-20"
       >
         <input
           v-model="newTodoTitle"
           type="text"
           aria-label="Add a todo"
           placeholder="Add a todo..."
-          class="flex-1 px-4 py-2.5 rounded-lg bg-rose-surface border border-rose-border text-rose-text placeholder:text-rose-text-muted focus:outline-none focus:ring-1 focus:ring-rose-primary"
+          class="flex-1 px-5 py-3 rounded-full bg-rose-surface text-sm text-rose-text placeholder:text-rose-text-muted border border-transparent focus:border-rose-primary/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30"
           @keyup.enter="handleCreateTodo"
         />
         <button
           type="button"
           aria-label="Create todo"
-          class="w-11 h-11 rounded-lg bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary-hover"
+          class="w-11 h-11 rounded-full bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover transition-colors flex items-center justify-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
           @click="handleCreateTodo"
         >
           <PlusIcon class="w-5 h-5" />
@@ -714,46 +709,46 @@ watch(() => pathMatch, loadList);
             </div>
           </div>
 
-          <div class="px-4 py-3 mb-1 border-b border-rose-border">
-            <p id="popover-priority-label" class="text-sm font-medium text-rose-text-muted mb-2">
+          <div class="px-3 py-2.5">
+            <p id="popover-priority-label" class="text-xs font-semibold text-rose-text-muted mb-2">
               Priority
             </p>
-            <div class="flex gap-1.5" role="radiogroup" aria-labelledby="popover-priority-label">
+            <div class="flex gap-1" role="radiogroup" aria-labelledby="popover-priority-label">
               <button
                 v-for="opt in priorityOptions"
                 :key="opt.label"
                 role="radio"
                 :aria-checked="contextMenu.activeItem.value.priority === opt.value"
-                class="flex-1 flex items-center justify-center gap-1.5 text-sm py-2 rounded-lg transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 px-2 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 :class="[
                   contextMenu.activeItem.value.priority === opt.value
                     ? {
-                        'bg-rose-text text-rose-bg shadow-sm': opt.value === null,
-                        'bg-sky-500 text-white shadow-sm': opt.value === 'low',
-                        'bg-amber-500 text-white shadow-sm': opt.value === 'medium',
-                        'bg-red-500 text-white shadow-sm': opt.value === 'high',
+                        'bg-rose-secondary-container text-rose-on-secondary-container': opt.value === null,
+                        'bg-rose-info/20 text-rose-info': opt.value === 'low',
+                        'bg-rose-warning/20 text-rose-warning': opt.value === 'medium',
+                        'bg-rose-error-container text-rose-on-error-container': opt.value === 'high',
                       }
-                    : 'bg-rose-surface-alt text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-alt/80',
+                    : 'bg-rose-surface-alt text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay',
                 ]"
                 @click="setPriority(contextMenu.activeItem.value.id, opt.value)"
               >
-                <component :is="opt.icon" class="w-4 h-4" />
+                <component :is="opt.icon" class="w-3.5 h-3.5" />
                 {{ opt.label }}
               </button>
             </div>
           </div>
 
-          <div class="px-4 py-3 mb-1 border-b border-rose-border">
+          <div class="px-3 py-2.5">
             <label
               for="popover-due-date"
-              class="text-sm font-medium text-rose-text-muted mb-2 flex items-center gap-1.5"
+              class="text-xs font-semibold text-rose-text-muted mb-2 flex items-center gap-1.5"
             >
-              <CalendarIcon class="w-4 h-4" /> Due date
+              <CalendarIcon class="w-3.5 h-3.5" /> Due date
             </label>
             <input
               type="date"
               id="popover-due-date"
-              class="w-full text-base px-3 py-2.5 rounded-lg border border-rose-border bg-rose-bg text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary transition-shadow cursor-pointer"
+              class="w-full text-sm px-3 py-2 rounded-xl border border-transparent bg-rose-surface-alt text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-colors cursor-pointer"
               :value="dateInputValue(contextMenu.activeItem.value.dueDate)"
               @change="
                 setDueDate(
@@ -765,17 +760,17 @@ watch(() => pathMatch, loadList);
           </div>
 
           <button
-            class="flex items-center gap-3 w-full text-left px-4 py-3 text-base text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
+            class="flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-primary"
             @click="handleMenuEdit()"
           >
-            <PencilIcon class="w-5 h-5" /> Edit
+            <PencilIcon class="w-4 h-4" /> Edit
           </button>
           <button
             v-if="!contextMenu.activeItem.value?.isVaulted"
-            class="flex items-center gap-3 w-full text-left px-4 py-3 text-base text-red-400 hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-red-400"
+            class="flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-xl text-sm text-rose-error hover:bg-rose-error/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-rose-error"
             @click="handleMenuDelete()"
           >
-            <TrashIcon class="w-5 h-5" /> Delete
+            <TrashIcon class="w-4 h-4" /> Delete
           </button>
         </div>
       </ContextMenu>
@@ -801,7 +796,7 @@ watch(() => pathMatch, loadList);
             @keydown.escape="isInfoOpen = false"
           >
             <div
-              class="bg-rose-surface rounded-xl shadow-2xl w-full max-w-sm p-6 border border-rose-border"
+              class="bg-rose-surface-elevated rounded-3xl shadow-2xl w-full max-w-sm p-6"
             >
               <div class="flex items-center justify-between mb-4">
                 <h3 id="info-dialog-title" class="text-lg font-semibold text-rose-text">
@@ -873,11 +868,11 @@ watch(() => pathMatch, loadList);
             @keydown.escape="closeDetail"
           >
             <div
-              class="bg-rose-surface shadow-2xl w-full border border-rose-border flex flex-col transition-all duration-200"
+              class="bg-rose-surface-elevated shadow-2xl w-full flex flex-col transition-all duration-200 motion-reduce:transition-none"
               :class="[
                 isDetailMaximized
                   ? 'max-w-none h-full max-h-none rounded-none p-6 md:p-10'
-                  : 'max-w-md max-h-[85vh] rounded-xl p-6',
+                  : 'max-w-md max-h-[85vh] rounded-3xl p-6',
               ]"
             >
               <div class="flex items-center justify-between mb-4 shrink-0">
@@ -888,7 +883,7 @@ watch(() => pathMatch, loadList);
                   <button
                     type="button"
                     aria-label="Toggle maximize"
-                    class="text-rose-text-muted hover:text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded p-1.5 transition-colors"
+                    class="text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded-full p-2 transition-colors"
                     @click="isDetailMaximized = !isDetailMaximized"
                   >
                     <MinimizeIcon v-if="isDetailMaximized" class="w-5 h-5" />
@@ -897,7 +892,7 @@ watch(() => pathMatch, loadList);
                   <button
                     type="button"
                     aria-label="Close details"
-                    class="text-rose-text-muted hover:text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded p-1.5 transition-colors"
+                    class="text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary rounded-full p-2 transition-colors"
                     @click="closeDetail"
                   >
                     <XIcon class="w-5 h-5" />
@@ -975,34 +970,34 @@ watch(() => pathMatch, loadList);
                       <textarea
                         v-model="detailEditTitle"
                         id="detail-edit-title"
-                        class="w-full flex-1 px-3 py-2 rounded-lg bg-rose-bg border border-rose-border text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary resize-none"
+                        class="w-full flex-1 px-4 py-3 rounded-xl bg-rose-surface-alt border border-transparent focus:border-rose-primary focus:bg-rose-surface text-sm text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 resize-none transition-colors"
                       ></textarea>
                     </div>
 
                     <div>
                       <label
                         for="detail-edit-due-date"
-                        class="text-sm font-medium text-rose-text-muted mb-1 flex items-center gap-1.5"
+                        class="text-xs font-semibold text-rose-text-muted mb-1.5 flex items-center gap-1.5"
                       >
-                        <CalendarIcon class="w-4 h-4" /> Due date
+                        <CalendarIcon class="w-3.5 h-3.5" /> Due date
                       </label>
                       <input
                         type="date"
                         id="detail-edit-due-date"
                         v-model="detailEditDueDate"
-                        class="w-full text-base px-3 py-2 rounded-lg border border-rose-border bg-rose-bg text-rose-text focus:outline-none focus:ring-2 focus:ring-rose-primary"
+                        class="w-full text-sm px-3.5 py-2.5 rounded-xl border border-transparent bg-rose-surface-alt focus:border-rose-primary focus:bg-rose-surface text-rose-text focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary/30 transition-colors"
                       />
                     </div>
 
                     <div>
                       <p
                         id="detail-edit-priority-label"
-                        class="block text-sm font-medium text-rose-text-muted mb-1"
+                        class="block text-xs font-semibold text-rose-text-muted mb-1.5"
                       >
                         Priority
                       </p>
                       <div
-                        class="flex gap-2"
+                        class="flex gap-1.5"
                         role="radiogroup"
                         aria-labelledby="detail-edit-priority-label"
                       >
@@ -1012,21 +1007,20 @@ watch(() => pathMatch, loadList);
                           type="button"
                           role="radio"
                           :aria-checked="detailEditPriority === opt.value"
-                          class="flex-1 flex items-center justify-center gap-1.5 text-sm py-2 rounded-lg transition-colors font-medium border focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                          class="flex-1 flex items-center justify-center gap-1 text-xs py-2 px-2.5 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                           :class="[
                             detailEditPriority === opt.value
                               ? {
-                                  'border-rose-text bg-rose-text text-rose-bg': opt.value === null,
-                                  'border-sky-500 bg-sky-500 text-white': opt.value === 'low',
-                                  'border-amber-500 bg-amber-500 text-white':
-                                    opt.value === 'medium',
-                                  'border-red-500 bg-red-500 text-white': opt.value === 'high',
+                                  'bg-rose-secondary-container text-rose-on-secondary-container': opt.value === null,
+                                  'bg-rose-info/20 text-rose-info': opt.value === 'low',
+                                  'bg-rose-warning/20 text-rose-warning': opt.value === 'medium',
+                                  'bg-rose-error-container text-rose-on-error-container': opt.value === 'high',
                                 }
-                              : 'border-rose-border bg-rose-surface text-rose-text-muted hover:bg-rose-surface-alt',
+                              : 'bg-rose-surface-alt text-rose-text-muted hover:bg-rose-surface-overlay hover:text-rose-text',
                           ]"
                           @click="detailEditPriority = opt.value"
                         >
-                          <component :is="opt.icon" class="w-4 h-4" />
+                          <component :is="opt.icon" class="w-3.5 h-3.5" />
                           {{ opt.label }}
                         </button>
                       </div>
@@ -1035,30 +1029,30 @@ watch(() => pathMatch, loadList);
                 </template>
               </div>
 
-              <div class="mt-6 pt-4 border-t border-rose-border flex justify-end gap-3 shrink-0">
+              <div class="mt-6 pt-2 flex justify-end gap-2 shrink-0">
                 <template v-if="!isDetailEditMode">
                   <button
                     type="button"
-                    class="px-4 py-2 rounded-lg font-medium text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                     @click="startDetailEdit"
                   >
-                    Edit
+                    <PencilIcon class="w-4 h-4" /> Edit
                   </button>
                 </template>
                 <template v-else>
                   <button
                     type="button"
-                    class="px-4 py-2 rounded-lg font-medium text-rose-text hover:bg-rose-surface-alt transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-sm font-medium text-rose-text hover:bg-rose-surface-overlay active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                     @click="isDetailEditMode = false"
                   >
-                    Cancel
+                    <XIcon class="w-4 h-4" /> Cancel
                   </button>
                   <button
                     type="button"
-                    class="px-4 py-2 rounded-lg font-medium bg-rose-primary text-white hover:bg-rose-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary-hover"
+                    class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-medium bg-rose-primary text-rose-on-primary hover:bg-rose-primary-hover active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                     @click="saveDetailEdit"
                   >
-                    Save
+                    <CheckIcon class="w-4 h-4" /> Save
                   </button>
                 </template>
               </div>

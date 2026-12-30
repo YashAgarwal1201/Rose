@@ -2,12 +2,12 @@
 <template>
   <button
     type="button"
-    class="text-left rounded-xl sm:rounded-2xl bg-rose-surface hover:bg-rose-surface-alt transition-colors p-3 sm:p-4 w-full"
+    class="text-left rounded-2xl bg-rose-surface hover:bg-rose-surface-alt transition-colors p-4 w-full"
     @click="emit('open')"
   >
-    <component :is="icon" :size="20" class="mb-2" :class="iconColor" />
-    <p class="text-base text-rose-text truncate font-medium">{{ item.title }}</p>
-    <p class="text-sm text-rose-text-muted truncate mt-1">{{ subtitle }}</p>
+    <component :is="icon" :size="20" class="mb-2.5" :class="iconColor" />
+    <p class="text-sm text-rose-text truncate font-medium">{{ item.title }}</p>
+    <p class="text-xs text-rose-text-muted truncate mt-1">{{ subtitle }}</p>
   </button>
 </template>
 
@@ -27,10 +27,10 @@ const icon = computed(() => (item.type === "todo" ? ListTodoIcon : FileTextIcon)
 
 const iconColor = computed(() => {
   if (item.type === "todo") {
-    return "text-rose-green";
+    return "text-rose-success";
   }
   if (item.type === "doc") {
-    return "text-rose-cream";
+    return "text-rose-info";
   }
   return "text-rose-primary";
 });

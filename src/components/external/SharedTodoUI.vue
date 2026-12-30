@@ -553,9 +553,9 @@ function handleBoardDragEnd(event: DragEndEvent) {
                 v-if="todo.priority"
                 class="text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1"
                 :class="{
-                  'bg-red-500/15 text-red-400': todo.priority === 'high',
-                  'bg-amber-500/15 text-amber-400': todo.priority === 'medium',
-                  'bg-sky-500/15 text-sky-400': todo.priority === 'low',
+                  'bg-rose-error/15 text-rose-error': todo.priority === 'high',
+                  'bg-rose-warning/15 text-rose-warning': todo.priority === 'medium',
+                  'bg-rose-info/15 text-rose-info': todo.priority === 'low',
                 }"
               >
                 <component
@@ -575,7 +575,7 @@ function handleBoardDragEnd(event: DragEndEvent) {
 
           <button
             type="button"
-            class="order-2 @sm:order-3 p-2 rounded text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-alt shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all duration-200"
+            class="order-2 @sm:order-3 p-2 rounded-full text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary transition-all duration-200 motion-reduce:transition-none"
             aria-label="Todo options"
             @click.stop="handleContextMenu(todo, index, $event.currentTarget as HTMLElement)"
           >
@@ -590,9 +590,9 @@ function handleBoardDragEnd(event: DragEndEvent) {
                 v-if="todo.priority"
                 class="text-xs font-medium px-2 py-0.5 rounded-full flex items-center gap-1"
                 :class="{
-                  'bg-red-500/15 text-red-400': todo.priority === 'high',
-                  'bg-amber-500/15 text-amber-400': todo.priority === 'medium',
-                  'bg-sky-500/15 text-sky-400': todo.priority === 'low',
+                  'bg-rose-error/15 text-rose-error': todo.priority === 'high',
+                  'bg-rose-warning/15 text-rose-warning': todo.priority === 'medium',
+                  'bg-rose-info/15 text-rose-info': todo.priority === 'low',
                 }"
               >
                 <component

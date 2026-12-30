@@ -359,7 +359,7 @@ defineExpose({ startCreate });
       <div class="flex flex-wrap items-center justify-end gap-2 mb-3">
         <div class="flex items-center gap-1">
           <button
-            class="flex items-center gap-1 px-2 py-1.5 rounded-md text-sm text-rose-text-muted hover:bg-rose-surface-alt hover:text-rose-text transition-colors"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm text-rose-text-muted hover:bg-rose-surface-alt active:bg-rose-surface-overlay hover:text-rose-text transition-colors"
             @click="setSortKey('name')"
           >
             Name
@@ -367,7 +367,7 @@ defineExpose({ startCreate });
             <ChevronDownIcon v-else-if="sortKey === 'name'" class="w-3.5 h-3.5" />
           </button>
           <button
-            class="flex items-center gap-1 px-2 py-1.5 rounded-md text-sm text-rose-text-muted hover:bg-rose-surface-alt hover:text-rose-text transition-colors"
+            class="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm text-rose-text-muted hover:bg-rose-surface-alt active:bg-rose-surface-overlay hover:text-rose-text transition-colors"
             @click="setSortKey('updatedAt')"
           >
             Modified
@@ -378,35 +378,37 @@ defineExpose({ startCreate });
             <ChevronDownIcon v-else-if="sortKey === 'updatedAt'" class="w-3.5 h-3.5" />
           </button>
 
-          <div class="w-px h-5 bg-rose-border mx-1"></div>
-
-          <button
-            class="p-1.5 rounded-md transition-colors"
-            :class="
-              viewMode === 'grid'
-                ? 'bg-rose-surface-alt text-rose-primary'
-                : 'text-rose-text-muted hover:bg-rose-surface-alt hover:text-rose-text'
-            "
-            title="Grid view"
-            @click="viewMode = 'grid'"
-          >
-            <LayoutGridIcon class="w-4 h-4" />
-          </button>
-          <button
-            class="p-1.5 rounded-md transition-colors"
-            :class="
-              viewMode === 'list'
-                ? 'bg-rose-surface-alt text-rose-primary'
-                : 'text-rose-text-muted hover:bg-rose-surface-alt hover:text-rose-text'
-            "
-            title="List view"
-            @click="
-              toggleViewMode();
-              viewMode = 'list';
-            "
-          >
-            <ListIcon class="w-4 h-4" />
-          </button>
+          <div class="flex items-center gap-0.5 bg-rose-surface-alt p-1 rounded-full ml-1">
+            <button
+              class="p-1.5 rounded-full transition-colors"
+              :class="
+                viewMode === 'grid'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container'
+                  : 'text-rose-text-muted hover:text-rose-text active:bg-rose-surface-overlay'
+              "
+              title="Grid view"
+              aria-label="Grid view"
+              @click="viewMode = 'grid'"
+            >
+              <LayoutGridIcon class="w-4 h-4" />
+            </button>
+            <button
+              class="p-1.5 rounded-full transition-colors"
+              :class="
+                viewMode === 'list'
+                  ? 'bg-rose-secondary-container text-rose-on-secondary-container'
+                  : 'text-rose-text-muted hover:text-rose-text active:bg-rose-surface-overlay'
+              "
+              title="List view"
+              aria-label="List view"
+              @click="
+                toggleViewMode();
+                viewMode = 'list';
+              "
+            >
+              <ListIcon class="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
 

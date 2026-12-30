@@ -228,7 +228,7 @@ describe("TodoListView.vue", () => {
       const menuBtn = wrapper.find("button[aria-label='Todo options']");
       await menuBtn.trigger("click");
       await new Promise((resolve) => setTimeout(resolve, 50));
-      const buttons = wrapper.findAll("button.text-red-400");
+      const buttons = wrapper.findAll("button.text-rose-error");
       const deleteBtn = buttons.find((b) => b.text().includes("Delete"));
       await deleteBtn!.trigger("click");
 

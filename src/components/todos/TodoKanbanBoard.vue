@@ -27,9 +27,9 @@ const STATUS_DOT_CLASSES: Record<TodoStatus, string> = {
 };
 
 const LANE_SURFACE_CLASSES: Record<TodoStatus, string> = {
-  todo: "bg-rose-lane-todo border-rose-lane-todo-border",
-  in_progress: "bg-rose-lane-progress border-rose-lane-progress-border",
-  done: "bg-rose-lane-done border-rose-lane-done-border",
+  todo: "bg-rose-lane-todo",
+  in_progress: "bg-rose-lane-progress",
+  done: "bg-rose-lane-done",
 };
 
 const isMobile = useMediaQuery("(hover: none) and (pointer: coarse), (max-width: 767px)");
@@ -98,14 +98,14 @@ function handleDragEnd(event: DragEndEvent) {
         v-for="col in statuses"
         :key="col.id"
         :status="col.id"
-        class="rounded-xl border p-2.5 min-h-[220px] flex-col gap-2"
+        class="rounded-2xl p-3 min-h-[220px] flex-col gap-2.5"
         :class="[
           LANE_SURFACE_CLASSES[col.id],
           activeMobileTab === col.id ? 'flex' : 'hidden md:flex',
         ]"
       >
         <div class="hidden md:flex items-center justify-between px-1 pb-0.5">
-          <h2 class="text-sm font-semibold text-rose-text flex items-center gap-2">
+          <h2 class="font-sans! text-sm font-semibold text-rose-text flex items-center gap-2">
             <span
               class="w-2 h-2 rounded-full shrink-0"
               :class="STATUS_DOT_CLASSES[col.id]"
@@ -114,7 +114,7 @@ function handleDragEnd(event: DragEndEvent) {
             {{ col.label }}
           </h2>
           <span
-            class="text-xs px-2 py-0.5 rounded-full bg-rose-surface border border-rose-border text-rose-text-muted"
+            class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-rose-surface text-rose-text-muted"
           >
             {{ todosByStatus[col.id].length }}
           </span>
@@ -142,7 +142,7 @@ function handleDragEnd(event: DragEndEvent) {
                   draggingClass: 'opacity-50',
                 }
           "
-          class="rounded-xl bg-rose-surface border border-rose-border p-3 shadow-sm hover:border-rose-primary/30 transition-all flex flex-col gap-1.5"
+          class="rounded-2xl bg-rose-surface p-3.5 shadow-xs hover:bg-rose-surface-elevated transition-colors flex flex-col gap-2"
         >
           <div class="flex items-start justify-between gap-2">
             <span
@@ -155,7 +155,7 @@ function handleDragEnd(event: DragEndEvent) {
             <button
               type="button"
               aria-label="Todo options"
-              class="p-1.5 rounded text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-alt transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+              class="p-1.5 rounded-full text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
               @click.stop="emit('openMenu', todo, $event.currentTarget as HTMLElement)"
             >
               <MoreVerticalIcon class="w-4 h-4" />
@@ -168,7 +168,12 @@ function handleDragEnd(event: DragEndEvent) {
           >
             <span
               v-if="todo.priority"
-              class="px-2 py-0.5 rounded-full bg-rose-surface-alt border border-rose-border capitalize"
+              class="px-2.5 py-0.5 rounded-full font-medium capitalize"
+              :class="{
+                'bg-rose-error/15 text-rose-error': todo.priority === 'high',
+                'bg-rose-warning/15 text-rose-warning': todo.priority === 'medium',
+                'bg-rose-info/15 text-rose-info': todo.priority === 'low',
+              }"
             >
               {{ todo.priority }}
             </span>

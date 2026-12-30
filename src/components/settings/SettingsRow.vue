@@ -1,14 +1,14 @@
 <!-- src/components/settings/SettingsRow.vue -->
 <template>
   <div
-    class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 py-4"
+    class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 px-5 py-4 bg-rose-surface rounded-md"
   >
     <div class="min-w-0">
-      <p :id="labelId" class="text-sm sm:text-base text-rose-text">{{ label }}</p>
+      <p :id="labelId" class="text-sm font-medium text-rose-text">{{ label }}</p>
       <p
         v-if="description"
         :id="descriptionId"
-        class="text-xs sm:text-sm text-rose-text-muted mt-0.5"
+        class="text-xs text-rose-text-muted mt-0.5 leading-relaxed"
       >
         {{ description }}
       </p>

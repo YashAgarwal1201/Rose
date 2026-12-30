@@ -17,7 +17,7 @@ describe("SettingsSwitch.vue", () => {
     expect(button.attributes("aria-checked")).toBe("false");
     expect(button.attributes("aria-labelledby")).toBe("label-1");
     expect(button.attributes("aria-describedby")).toBe("desc-1");
-    expect(button.classes()).toContain("bg-rose-border");
+    expect(button.classes()).toContain("bg-rose-surface-alt");
 
     // Click to toggle
     await button.trigger("click");
@@ -33,6 +33,7 @@ describe("SettingsSwitch.vue", () => {
     const button = wrapper.find("button");
     expect(button.attributes("aria-checked")).toBe("true");
     expect(button.classes()).toContain("bg-rose-primary");
-    expect(wrapper.find("span").classes()).toContain("translate-x-5");
+    expect(button.classes()).toContain("justify-end");
+    expect(wrapper.find("span").classes()).toContain("w-6");
   });
 });

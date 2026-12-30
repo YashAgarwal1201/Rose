@@ -23,7 +23,7 @@ describe("ContextMenu.vue", () => {
     // wait for watcher's internal nextTick
     await new Promise((r) => setTimeout(r, 0));
 
-    const menu = wrapper.find(".bg-rose-surface");
+    const menu = wrapper.find('[role="menu"]');
     expect(menu.exists()).toBe(true);
     expect(menu.html()).toContain("Action 1");
 
@@ -37,6 +37,6 @@ describe("ContextMenu.vue", () => {
       global: { stubs: { Teleport: true } },
     });
 
-    expect(wrapper.find(".bg-rose-surface").exists()).toBe(false);
+    expect(wrapper.find('[role="menu"]').exists()).toBe(false);
   });
 });

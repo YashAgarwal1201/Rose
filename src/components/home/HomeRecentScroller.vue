@@ -1,13 +1,15 @@
 <!-- src/components/home/HomeRecentScroller.vue -->
 <template>
   <div v-if="items.length > 0" class="mt-8">
-    <h2 class="text-xl font-semibold text-rose-text-muted uppercase tracking-wide">{{ title }}</h2>
+    <h2 class="font-sans! text-xs font-semibold uppercase tracking-wider text-rose-text-muted">
+      {{ title }}
+    </h2>
 
     <div class="relative mt-3">
       <button
         type="button"
         aria-label="Scroll left"
-        class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-rose-surface border border-rose-border shadow-md flex items-center justify-center text-rose-text transition-opacity hover:bg-rose-surface-alt disabled:opacity-0 disabled:pointer-events-none"
+        class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-rose-surface-elevated shadow-md flex items-center justify-center text-rose-text transition-opacity hover:bg-rose-surface-overlay disabled:opacity-0 disabled:pointer-events-none"
         :disabled="!canScrollLeft"
         @click="scrollByPage(-1)"
       >
@@ -31,7 +33,7 @@
       <button
         type="button"
         aria-label="Scroll right"
-        class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-rose-surface border border-rose-border shadow-md flex items-center justify-center text-rose-text transition-opacity hover:bg-rose-surface-alt disabled:opacity-0 disabled:pointer-events-none"
+        class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-rose-surface-elevated shadow-md flex items-center justify-center text-rose-text transition-opacity hover:bg-rose-surface-overlay disabled:opacity-0 disabled:pointer-events-none"
         :disabled="!canScrollRight"
         @click="scrollByPage(1)"
       >

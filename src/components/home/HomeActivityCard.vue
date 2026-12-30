@@ -1,7 +1,7 @@
 <!-- src/components/home/HomeActivityCard.vue -->
 <template>
-  <div v-if="hasAnyActivity" class="mt-8 rounded-xl border border-rose-border p-4 sm:p-6">
-    <p class="text-base text-rose-text">
+  <div v-if="hasAnyActivity" class="mt-8 rounded-2xl bg-rose-surface p-5 sm:p-6">
+    <p class="text-sm font-medium text-rose-text">
       <span class="font-semibold">{{ totalCount }}</span>
       {{ totalCount === 1 ? "contribution" : "contributions" }} in the last year
     </p>
@@ -13,8 +13,8 @@
       <HomeActivityHeatmap :weeks="weeks" />
 
       <template v-if="hasEnoughData">
-        <div class="hidden lg:block bg-rose-border" />
-        <div class="border-t border-rose-border pt-6 lg:border-t-0 lg:pt-0">
+        <div class="hidden lg:block bg-rose-border/50" />
+        <div class="border-t border-rose-border/50 pt-6 lg:border-t-0 lg:pt-0">
           <HomeContributionAreaChart :segments="segments" />
         </div>
       </template>
