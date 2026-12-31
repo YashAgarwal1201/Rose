@@ -22,7 +22,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", name: "home", component: { template: "<div></div>" } },
-    { path: "/todos/:pathMatch(.*)*", name: "todos-list", component: { template: "<div></div>" } },
+    { path: "/files/list/:pathMatch(.*)*", name: "files-list", component: { template: "<div></div>" } },
   ],
 });
 
@@ -87,7 +87,7 @@ describe("GlobalSearchModal.vue", () => {
 
     vi.advanceTimersByTime(200);
     expect(routerPushSpy).toHaveBeenCalledWith({
-      name: "todos-list",
+      name: "files-list",
       params: { pathMatch: "folder/test-todo" },
     });
     expect(uiStore.isSearchOpen).toBe(false);

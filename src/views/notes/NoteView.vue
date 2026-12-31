@@ -198,7 +198,7 @@ async function confirmRenameTitle() {
       currentNote.value = updated;
       if (updated) {
         router.replace({
-          name: "notes-note",
+          name: "files-note",
           params: { pathMatch: [...buildFolderPath(updated.folderId), updated.title] },
         });
       }

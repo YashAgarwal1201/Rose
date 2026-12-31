@@ -16,6 +16,7 @@ import {
   PenLineIcon,
   PinIcon,
   PinOffIcon,
+  Table2Icon,
   TrashIcon,
   UnlockIcon,
 } from "@lucide/vue";
@@ -31,7 +32,7 @@ import type { DragEndEvent } from "@dnd-kit/dom";
 import ExplorerDnDNode from "./ExplorerDnDNode.vue";
 import ExplorerDragOverlay from "./ExplorerDragOverlay.vue";
 
-export type ItemKind = "folder" | "doc" | "note" | "todo";
+export type ItemKind = "folder" | "doc" | "note" | "todo" | "sheet";
 
 export interface DisplayItem {
   kind: ItemKind;
@@ -141,6 +142,9 @@ function typeLabel(kind: ItemKind): string {
     case "todo": {
       return "List";
     }
+    case "sheet": {
+      return "Sheet";
+    }
   }
 }
 
@@ -161,6 +165,9 @@ function itemIcon(kind: ItemKind, id?: string): Component {
     case "todo": {
       return ListTodoIcon;
     }
+    case "sheet": {
+      return Table2Icon;
+    }
   }
 }
 
@@ -177,6 +184,9 @@ function itemIconClass(kind: ItemKind): string {
     }
     case "todo": {
       return "text-rose-blue";
+    }
+    case "sheet": {
+      return "text-rose-green";
     }
   }
 }

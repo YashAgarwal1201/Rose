@@ -56,19 +56,19 @@
           <div v-if="!query.trim()" class="border-t border-rose-border/50 px-4 py-3 flex gap-2">
             <button
               class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
-              @click="openView('todos-all')"
+              @click="openFilteredFiles('todo')"
             >
               <ListTodoIcon :size="16" /> Todos
             </button>
             <button
               class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
-              @click="openView('notes-all')"
+              @click="openFilteredFiles('note')"
             >
               <PenLineIcon :size="16" /> Notes
             </button>
             <button
               class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-full bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 transition-opacity motion-reduce:transition-none text-sm font-medium"
-              @click="openView('docs-all')"
+              @click="openFilteredFiles('doc')"
             >
               <FileTextIcon :size="16" /> Docs
             </button>
@@ -241,20 +241,20 @@ function selectResult(index: number) {
 
     setTimeout(() => {
       if (result.type === "todo") {
-        router.push({ name: "todos-list", params: { pathMatch: result.path } });
+        router.push({ name: "files-list", params: { pathMatch: result.path } });
       } else if (result.type === "note") {
-        router.push({ name: "notes-note", params: { pathMatch: result.path } });
+        router.push({ name: "files-note", params: { pathMatch: result.path } });
       } else if (result.type === "doc") {
-        router.push({ name: "docs-doc", params: { pathMatch: result.path } });
+        router.push({ name: "files-doc", params: { pathMatch: result.path } });
       }
     }, 100);
   }
 }
 
-function openView(routeName: string) {
+function openFilteredFiles(filter: "todo" | "note" | "doc") {
   uiStore.closeSearch();
   setTimeout(() => {
-    router.push({ name: routeName });
+    router.push({ name: "files-folder", query: { filter } });
   }, 100);
 }
 </script>

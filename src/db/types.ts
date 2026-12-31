@@ -1,6 +1,6 @@
 // Src/db/types.ts
 
-export type FeatureType = "todo" | "note" | "doc";
+export type FeatureType = "todo" | "note" | "doc" | "sheet";
 
 export type TodoStatus = "todo" | "in_progress" | "done";
 
@@ -110,13 +110,31 @@ export type ActivityAction =
   | "doc_created"
   | "doc_updated"
   | "note_created"
-  | "note_updated";
+  | "note_updated"
+  | "sheet_created"
+  | "sheet_updated";
 
 export interface ActivityEntry {
   id: string;
   type: ActivityAction;
   entityId: string;
   timestamp: number;
+}
+
+export interface Spreadsheet {
+  id: string;
+  folderId: string | null;
+  title: string;
+  snapshotJSON: Record<string, unknown> | null; // Univer IWorkbookData snapshot
+  schemaVersion: number;
+  isVaulted: boolean;
+  iv: string | null;
+  createdAt: number;
+  updatedAt: number;
+  lastOpenedAt: number | null;
+  pinnedAt?: number | null;
+  trashedAt?: number | null;
+  trashedByFolderId?: string | null;
 }
 
 export interface Note {

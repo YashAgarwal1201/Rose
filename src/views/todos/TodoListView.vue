@@ -275,7 +275,7 @@ async function confirmRenameList() {
       currentList.value = updated;
       if (updated) {
         router.replace({
-          name: "todos-list",
+          name: "files-list",
           params: { pathMatch: [...buildFolderPath(updated.folderId), updated.name] },
         });
       }

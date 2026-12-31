@@ -83,6 +83,7 @@ import { useKeyboardShortcuts } from "@/composables/app/useKeyboardShortcuts.ts"
 import { useThemeStore } from "./stores/theme";
 import { useBackButtonClose } from "@/composables/ui/useBackButtonClose.ts";
 import { TOAST_AUTO_DISMISS_MS } from "./utils/constants.ts";
+import { SHEETS_ENABLED } from "./utils/features";
 import { useScroll } from "@vueuse/core";
 import { ArrowUpIcon } from "@lucide/vue";
 
@@ -147,13 +148,8 @@ useKeyboardShortcuts([
     ctrl: true,
     handler: () => {
       const { name } = router.currentRoute.value;
-      if (
-        name === "files-doc" ||
-        name === "docs-doc" ||
-        name === "files-note" ||
-        name === "notes-note"
-      ) {
-        return false; // let the specific view handler save the doc/note!
+      if (name === "files-doc" || name === "files-note" || name === "sheets-sheet") {
+        return false; // let the specific view handler save the doc/note/sheet!
       }
       // Just prevent browser default Save webpage dialog on home, settings, folders list, etc.
     },
@@ -192,33 +188,46 @@ useKeyboardShortcuts([
       router.push({ name: "home" });
     },
   },
-  // Ctrl + Shift + 2 → Todos
+  // Ctrl + Shift + 2 → Files (Lists filter)
   {
     key: "2",
     ctrl: true,
     shift: true,
     handler: () => {
-      router.push("/todos/folder");
+      router.push({ name: "files-folder", query: { filter: "todo" } });
     },
   },
-  // Ctrl + Shift + 3 → Notes
+  // Ctrl + Shift + 3 → Files (Notes filter)
   {
     key: "3",
     ctrl: true,
     shift: true,
     handler: () => {
-      router.push("/notes/folder");
+      router.push({ name: "files-folder", query: { filter: "note" } });
     },
   },
-  // Ctrl + Shift + 4 → Docs
+  // Ctrl + Shift + 4 → Files (Docs filter)
   {
     key: "4",
     ctrl: true,
     shift: true,
     handler: () => {
-      router.push("/docs/folder");
+      router.push({ name: "files-folder", query: { filter: "doc" } });
     },
   },
+  // Ctrl + Shift + 5 → Files (Sheets filter)
+  ...(SHEETS_ENABLED
+    ? [
+        {
+          key: "5",
+          ctrl: true,
+          shift: true,
+          handler: () => {
+            router.push({ name: "files-folder", query: { filter: "sheet" } });
+          },
+        },
+      ]
+    : []),
   // Escape → Close menu overlay if open
   {
     key: "Escape",

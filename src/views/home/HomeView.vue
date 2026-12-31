@@ -239,9 +239,10 @@ const formattedDate = computed(() =>
 const searchResults = computed(() => summary.search(query.value));
 
 const folderRouteNames: Record<FeatureType | "mixed", string> = {
-  doc: "docs-all",
-  note: "notes-all",
-  todo: "todos-all",
+  doc: "files-folder",
+  note: "files-folder",
+  sheet: "files-folder",
+  todo: "files-folder",
   mixed: "files-folder",
 };
 
@@ -265,7 +266,7 @@ function openDueSoonItem(item: DueSoonItem) {
 }
 
 function viewAllTodos() {
-  router.push({ name: "todos-all" });
+  router.push({ name: "files-folder", query: { filter: "todo" } });
 }
 
 onMounted(summary.refresh);

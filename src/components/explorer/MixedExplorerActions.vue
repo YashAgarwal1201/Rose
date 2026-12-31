@@ -7,15 +7,18 @@ import {
   ListTodoIcon,
   PenLineIcon,
   PlusIcon,
+  Table2Icon,
   XIcon,
 } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
+import { SHEETS_ENABLED } from "@/utils/features";
 
 const emit = defineEmits<{
   createFolder: [];
   createDoc: [];
   createNote: [];
   createTodo: [];
+  createSheet: [];
 }>();
 
 const fabOpen = ref(false);
@@ -59,6 +62,11 @@ function handleTodoClick() {
   fabOpen.value = false;
   desktopPopoverOpen.value = false;
   emit("createTodo");
+}
+function handleSheetClick() {
+  fabOpen.value = false;
+  desktopPopoverOpen.value = false;
+  emit("createSheet");
 }
 </script>
 
@@ -107,6 +115,13 @@ function handleTodoClick() {
             @click="handleTodoClick"
           >
             <ListTodoIcon class="w-4 h-4 text-rose-success" /> New list
+          </button>
+          <button
+            v-if="SHEETS_ENABLED"
+            class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
+            @click="handleSheetClick"
+          >
+            <Table2Icon class="w-4 h-4 text-rose-green" /> New sheet
           </button>
         </div>
       </Transition>
@@ -165,6 +180,19 @@ function handleTodoClick() {
             @click="handleTodoClick"
           >
             <ListTodoIcon class="w-5 h-5 text-rose-blue" />
+          </button>
+        </div>
+        <div v-if="SHEETS_ENABLED" class="flex items-center gap-2">
+          <span class="px-2 py-1 rounded-md bg-rose-surface text-rose-text text-sm shadow"
+            >New sheet</span
+          >
+          <button
+            type="button"
+            class="w-11 h-11 rounded-full bg-rose-surface-alt text-rose-text shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            aria-label="New sheet"
+            @click="handleSheetClick"
+          >
+            <Table2Icon class="w-5 h-5 text-rose-green" />
           </button>
         </div>
         <div class="flex items-center gap-2">

@@ -17,6 +17,8 @@ const CATEGORY_BY_ACTION: Partial<Record<ActivityAction, FeatureType>> = {
   doc_updated: "doc",
   note_created: "note",
   note_updated: "note",
+  sheet_created: "sheet",
+  sheet_updated: "sheet",
   todo_created: "todo",
   todo_list_created: "todo",
   todo_toggled: "todo",
@@ -26,20 +28,21 @@ const CATEGORY_BY_ACTION: Partial<Record<ActivityAction, FeatureType>> = {
 const LABELS: Record<FeatureType, string> = {
   doc: "Docs",
   note: "Notes",
+  sheet: "Sheets",
   todo: "Todos",
 };
 
 // Fixed order so the chart's shape stays predictable as features get toggled.
-const AXIS_ORDER: FeatureType[] = ["todo", "doc", "note"];
+const AXIS_ORDER: FeatureType[] = ["todo", "doc", "note", "sheet"];
 
 export function useContributionDistribution() {
   const activityStore = useActivityStore();
-  const rawCounts = ref<Record<FeatureType, number>>({ doc: 0, note: 0, todo: 0 });
+  const rawCounts = ref<Record<FeatureType, number>>({ doc: 0, note: 0, sheet: 0, todo: 0 });
   const isLoaded = ref(false);
 
   async function refresh() {
     const entries = await activityStore.getEntriesSince(0);
-    const next: Record<FeatureType, number> = { doc: 0, note: 0, todo: 0 };
+    const next: Record<FeatureType, number> = { doc: 0, note: 0, sheet: 0, todo: 0 };
     for (const entry of entries) {
       const category = CATEGORY_BY_ACTION[entry.type];
       if (category) {

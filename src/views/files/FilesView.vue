@@ -1,7 +1,7 @@
 <!-- src/views/files/FilesView.vue -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { FoldersIcon } from "@lucide/vue";
 import FolderTree from "@/components/explorer/FolderTree.vue";
 import MixedExplorerGrid, {
@@ -16,6 +16,8 @@ import { useFoldersStore } from "@/stores/folders";
 import { useTodosStore } from "@/stores/todos";
 import { useDocsStore } from "@/stores/docs";
 import { useNotesStore } from "@/stores/notes";
+import { useSheetsStore } from "@/stores/sheets";
+import { SHEETS_ENABLED } from "@/utils/features";
 import FolderPickerModal, { type ItemDescriptor } from "@/components/ui/FolderPickerModal.vue";
 import NameCollisionDialog from "@/components/ui/NameCollisionDialog.vue";
 import VaultAuthView from "@/components/ui/VaultAuthView.vue";
@@ -26,11 +28,13 @@ import { getErrorMessage } from "@/utils/error";
 
 const { pathMatch } = defineProps<{ pathMatch?: string | string[] }>();
 
+const route = useRoute();
 const router = useRouter();
 const foldersStore = useFoldersStore();
 const todosStore = useTodosStore();
 const docsStore = useDocsStore();
 const notesStore = useNotesStore();
+const sheetsStore = useSheetsStore();
 const vaultStore = useVaultStore();
 const { showToast } = useToast();
 
@@ -39,7 +43,24 @@ const listItemCounts = ref<Record<string, number>>({});
 const explorerGridRef = ref<InstanceType<typeof MixedExplorerGrid> | null>(null);
 let activeLoadToken = 0;
 
-const filterMode = ref<"all" | "doc" | "note" | "todo">("all");
+type FilesFilterMode = "all" | "doc" | "note" | "todo" | "sheet";
+const VALID_FILTERS: FilesFilterMode[] = ["all", "doc", "note", "todo", "sheet"];
+
+function parseFilterQuery(value: unknown): FilesFilterMode {
+  if (typeof value === "string" && VALID_FILTERS.includes(value as FilesFilterMode)) {
+    return value as FilesFilterMode;
+  }
+  return "all";
+}
+
+const filterMode = ref<FilesFilterMode>(parseFilterQuery(route.query.filter));
+
+watch(
+  () => route.query.filter,
+  (nextFilter) => {
+    filterMode.value = parseFilterQuery(nextFilter);
+  },
+);
 
 const segments = computed(() =>
   Array.isArray(pathMatch) ? pathMatch : pathMatch ? [pathMatch] : [],
@@ -112,6 +133,13 @@ const visibleNotes = computed(() => {
   return notesStore.notes.filter((note) => note.folderId === currentFolderId.value);
 });
 
+const visibleSheets = computed(() => {
+  if (!SHEETS_ENABLED || currentFolderId.value === undefined) {
+    return [];
+  }
+  return sheetsStore.sheets.filter((sheet) => sheet.folderId === currentFolderId.value);
+});
+
 const crumbs = computed<Crumb[]>(() => {
   if (currentFolderId.value === undefined || currentFolderId.value === null) {
     return [];
@@ -136,7 +164,10 @@ function countChildrenOf(folderId: string): number {
   const listCount = todosStore.todoLists.filter((list) => list.folderId === folderId).length;
   const docCount = docsStore.docs.filter((doc) => doc.folderId === folderId).length;
   const noteCount = notesStore.notes.filter((note) => note.folderId === folderId).length;
-  return subfolderCount + listCount + docCount + noteCount;
+  const sheetCount = SHEETS_ENABLED
+    ? sheetsStore.sheets.filter((sheet) => sheet.folderId === folderId).length
+    : 0;
+  return subfolderCount + listCount + docCount + noteCount + sheetCount;
 }
 
 async function loadListItemCounts() {
@@ -155,6 +186,9 @@ async function loadCurrentFolder() {
     await todosStore.loadTodoLists();
     await docsStore.loadDocs();
     await notesStore.loadNotes();
+    if (SHEETS_ENABLED) {
+      await sheetsStore.loadSheets();
+    }
   } catch (error: unknown) {
     console.error("Error loading items:", error);
     if (token === activeLoadToken) {
@@ -210,6 +244,8 @@ function openItem(kind: ItemKind, id: string) {
         params: { pathMatch: [...buildFolderPath(list.folderId), list.name] },
       });
     }
+  } else if (kind === "sheet" && SHEETS_ENABLED) {
+    router.push({ name: "sheets-sheet", params: { id } });
   }
 }
 
@@ -225,6 +261,9 @@ async function handleCreateItem(kind: ItemKind, name: string) {
     } else if (kind === "note") {
       const id = await notesStore.createNote(name, currentFolderId.value ?? null);
       openItem("note", id);
+    } else if (kind === "sheet" && SHEETS_ENABLED) {
+      const id = await sheetsStore.createSheet(name, currentFolderId.value ?? null);
+      openItem("sheet", id);
     }
   } catch (error: unknown) {
     console.error("Error creating item:", error);
@@ -247,6 +286,8 @@ async function handleRenameItem(kind: ItemKind, id: string, name: string) {
     } else if (kind === "note") {
       await notesStore.updateNote(id, { title: name.trim() || "Untitled" });
       await notesStore.loadNotes();
+    } else if (kind === "sheet" && SHEETS_ENABLED) {
+      await sheetsStore.updateSheet(id, { title: name.trim() || "Untitled sheet" });
     }
   } catch (error: unknown) {
     console.error("Error renaming item:", error);
@@ -280,6 +321,8 @@ async function handleDeleteItem(kind: ItemKind, id: string) {
       await docsStore.deleteDoc(id);
     } else if (kind === "note") {
       await notesStore.deleteNote(id);
+    } else if (kind === "sheet" && SHEETS_ENABLED) {
+      await sheetsStore.deleteSheet(id);
     }
   } catch (error: unknown) {
     console.error("Error deleting item:", error);
@@ -470,6 +513,20 @@ const displayItems = computed<DisplayItem[]>(() => {
       });
     }
   }
+  if (SHEETS_ENABLED && (filterMode.value === "all" || filterMode.value === "sheet")) {
+    for (const s of visibleSheets.value) {
+      items.push({
+        id: s.id,
+        name: s.title,
+        parentId: s.folderId,
+        kind: "sheet",
+        updatedAt: s.updatedAt,
+        createdAt: s.createdAt,
+        isVaulted: s.isVaulted,
+        pinnedAt: s.pinnedAt ?? null,
+      });
+    }
+  }
   return items;
 });
 
@@ -501,6 +558,16 @@ useKeyboardShortcuts([
     shift: true,
     handler: () => explorerGridRef.value?.startCreate("todo"),
   },
+  ...(SHEETS_ENABLED
+    ? [
+        {
+          key: "s",
+          ctrl: true,
+          shift: true,
+          handler: () => explorerGridRef.value?.startCreate("sheet"),
+        },
+      ]
+    : []),
 ]);
 </script>
 <template>
@@ -575,6 +642,18 @@ useKeyboardShortcuts([
               >
                 Lists
               </button>
+              <button
+                v-if="SHEETS_ENABLED"
+                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                :class="
+                  filterMode === 'sheet'
+                    ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
+                    : 'text-rose-text-muted hover:text-rose-text'
+                "
+                @click="filterMode = 'sheet'"
+              >
+                Sheets
+              </button>
             </div>
 
             <button
@@ -588,6 +667,7 @@ useKeyboardShortcuts([
               @create-todo="explorerGridRef?.startCreate('todo')"
               @create-note="explorerGridRef?.startCreate('note')"
               @create-doc="explorerGridRef?.startCreate('doc')"
+              @create-sheet="explorerGridRef?.startCreate('sheet')"
             />
           </div>
         </div>
@@ -605,10 +685,13 @@ useKeyboardShortcuts([
         />
       </template>
     </main>
-    <!-- Mobile floating filter pills -->
-    <div v-if="!isVaultLocked" class="md:hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-20">
+    <!-- Mobile floating filter pills (kept left of the + FAB so they never overlap) -->
+    <div
+      v-if="!isVaultLocked"
+      class="md:hidden absolute bottom-4 left-4 right-20 z-20 flex justify-start"
+    >
       <div
-        class="flex items-center gap-1 bg-rose-surface/80 backdrop-blur-md p-1.5 rounded-full shadow-lg border border-rose-border"
+        class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-rose-border bg-rose-surface/85 p-1.5 shadow-lg backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <button
           class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
@@ -653,6 +736,18 @@ useKeyboardShortcuts([
           @click="filterMode = 'todo'"
         >
           Lists
+        </button>
+        <button
+          v-if="SHEETS_ENABLED"
+          class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"
+          :class="
+            filterMode === 'sheet'
+              ? 'bg-rose-primary text-white shadow'
+              : 'text-rose-text hover:bg-rose-surface-alt'
+          "
+          @click="filterMode = 'sheet'"
+        >
+          Sheets
         </button>
       </div>
     </div>
