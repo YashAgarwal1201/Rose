@@ -268,7 +268,10 @@ useKeyboardShortcuts([
         v-if="updatedAt || saveStatus === 'saving' || saveStatus === 'error'"
         class="hidden shrink-0 items-center gap-1.5 text-xs text-rose-text-muted sm:inline-flex"
       >
-        <Loader2Icon v-if="saveStatus === 'saving'" class="h-3.5 w-3.5 animate-spin text-rose-primary" />
+        <Loader2Icon
+          v-if="saveStatus === 'saving'"
+          class="h-3.5 w-3.5 animate-spin text-rose-primary"
+        />
         {{
           saveStatus === "saving"
             ? "Saving…"

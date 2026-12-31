@@ -154,7 +154,10 @@ export async function importCsvFile(
 }
 
 /** Exports the entire workbook snapshot (multi-sheet, formulas, styles) as JSON. */
-export function exportWorkbookToJson(univerAPI: UniverApiLike, fallbackTitle = "workbook"): {
+export function exportWorkbookToJson(
+  univerAPI: UniverApiLike,
+  fallbackTitle = "workbook",
+): {
   filename: string;
 } {
   const workbook = univerAPI.getActiveWorkbook();
@@ -188,4 +191,3 @@ export async function importJsonSnapshotFile(
   univerAPI.createWorkbook(nextSnapshot);
   return { name: snapshot.name || file.name, snapshot: nextSnapshot };
 }
-

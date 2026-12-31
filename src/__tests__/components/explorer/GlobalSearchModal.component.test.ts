@@ -22,7 +22,11 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", name: "home", component: { template: "<div></div>" } },
-    { path: "/files/list/:pathMatch(.*)*", name: "files-list", component: { template: "<div></div>" } },
+    {
+      path: "/files/list/:pathMatch(.*)*",
+      name: "files-list",
+      component: { template: "<div></div>" },
+    },
   ],
 });
 

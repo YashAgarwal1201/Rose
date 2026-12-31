@@ -630,7 +630,7 @@ useKeyboardShortcuts([
             <!-- Filter pills for large screens -->
             <div class="hidden md:flex items-center gap-0.5 bg-rose-surface-alt p-1 rounded-full">
               <button
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
                 :class="
                   filterMode === 'all'
                     ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -641,7 +641,7 @@ useKeyboardShortcuts([
                 All
               </button>
               <button
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
                 :class="
                   filterMode === 'doc'
                     ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -652,7 +652,7 @@ useKeyboardShortcuts([
                 Docs
               </button>
               <button
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
                 :class="
                   filterMode === 'note'
                     ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -663,7 +663,7 @@ useKeyboardShortcuts([
                 Notes
               </button>
               <button
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
                 :class="
                   filterMode === 'todo'
                     ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -675,7 +675,7 @@ useKeyboardShortcuts([
               </button>
               <button
                 v-if="SHEETS_ENABLED"
-                class="px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors"
+                class="px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
                 :class="
                   filterMode === 'sheet'
                     ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'

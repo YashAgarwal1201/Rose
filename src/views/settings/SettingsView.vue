@@ -121,7 +121,7 @@
             </div>
             <button
               type="button"
-              class="self-start px-3 py-1 -ml-3 rounded-full text-xs font-medium text-rose-primary hover:bg-rose-primary/10 transition-colors motion-reduce:transition-none mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+              class="self-start px-3 py-1 -ml-3 rounded-full text-sm font-medium text-rose-primary hover:bg-rose-primary/10 transition-colors motion-reduce:transition-none mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
               @click="settingsStore.resetTodoStatuses()"
             >
               Reset to defaults
@@ -350,7 +350,7 @@
               This permanently deletes all folders, lists, notes, docs, sheets, and your
               profile/preferences on this device. This can't be undone.
             </p>
-            <label for="reset-confirm-input" class="block text-xs text-rose-text-muted mb-1.5">
+            <label for="reset-confirm-input" class="block text-sm text-rose-text-muted mb-1.5">
               Type <span class="font-mono font-semibold text-rose-text">RESET</span> to confirm
             </label>
             <input
@@ -390,7 +390,6 @@
 
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
 import {
   ArrowLeftIcon,
   DatabaseIcon,
@@ -416,7 +415,6 @@ import SummaryComp from "@/components/ui/SummaryComp.vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import ImportModal from "@/components/settings/ImportModal.vue";
 
-const router = useRouter();
 const settingsStore = useSettingsStore();
 const { confirm } = useConfirm();
 const { showToast } = useToast();

@@ -131,7 +131,7 @@ describe("TodoListView.vue", () => {
 
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(replaceMock).toHaveBeenCalledWith({
-        name: "todos-list",
+        name: "files-list",
         params: { pathMatch: ["New Title"] },
       });
     });

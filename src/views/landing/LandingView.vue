@@ -182,8 +182,8 @@ function colorClassFor(kind: MockKind) {
             class="border-b border-rose-border/70 bg-rose-bg/50 p-4 md:w-56 md:shrink-0 md:border-r md:border-b-0"
           >
             <div class="mb-3 flex items-center justify-between">
-              <span class="text-xs font-semibold text-rose-text">Folders</span>
-              <span class="text-[11px] font-medium text-rose-primary">+ New folder</span>
+              <span class="text-sm font-semibold text-rose-text">Folders</span>
+              <span class="text-xs font-medium text-rose-primary">+ New folder</span>
             </div>
 
             <nav class="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible">
@@ -191,7 +191,7 @@ function colorClassFor(kind: MockKind) {
                 v-for="folder in folders"
                 :key="folder"
                 type="button"
-                class="flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-xs font-medium transition-colors"
+                class="flex shrink-0 items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-medium transition-colors"
                 :class="
                   activeFolder === folder
                     ? 'bg-rose-primary-container text-rose-on-primary-container'
@@ -217,7 +217,7 @@ function colorClassFor(kind: MockKind) {
                     v-for="opt in filterOptions"
                     :key="opt.id"
                     type="button"
-                    class="rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors"
+                    class="rounded-full px-3 py-1 text-xs font-medium transition-colors"
                     :class="
                       activeFilter === opt.id
                         ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -231,7 +231,7 @@ function colorClassFor(kind: MockKind) {
 
                 <router-link
                   :to="{ name: 'files-folder' }"
-                  class="hidden items-center gap-1 rounded-full bg-rose-primary px-3 py-1.5 text-[11px] font-medium text-rose-on-primary transition-colors hover:bg-rose-primary-hover sm:inline-flex"
+                  class="hidden items-center gap-1 rounded-full bg-rose-primary px-3 py-1.5 text-xs font-medium text-rose-on-primary transition-colors hover:bg-rose-primary-hover sm:inline-flex"
                 >
                   <PlusIcon class="h-3 w-3" /> New file
                 </router-link>
@@ -247,7 +247,7 @@ function colorClassFor(kind: MockKind) {
                 <span>/</span>
                 <span class="font-medium text-rose-text">{{ activeFolder }}</span>
               </div>
-              <div class="hidden items-center gap-3 text-[11px] sm:flex">
+              <div class="hidden items-center gap-3 text-xs sm:flex">
                 <span>Name ↑</span>
                 <span>Modified</span>
                 <LayoutGridIcon class="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ function colorClassFor(kind: MockKind) {
                   class="mb-2.5 h-8 w-8"
                   :class="colorClassFor(item.kind)"
                 />
-                <span class="w-full text-xs font-medium leading-snug text-rose-text">
+                <span class="w-full text-sm font-medium leading-snug text-rose-text">
                   {{ item.name }}
                 </span>
                 <MoreVerticalIcon class="mt-2 h-3.5 w-3.5 text-rose-text-muted/50" />
@@ -291,7 +291,9 @@ function colorClassFor(kind: MockKind) {
       </section>
 
       <!-- Clean open feature strip with subtle illustrations -->
-      <section class="mt-14 grid grid-cols-1 gap-8 border-t border-rose-border/50 pt-10 md:grid-cols-2">
+      <section
+        class="mt-14 grid grid-cols-1 gap-8 border-t border-rose-border/50 pt-10 md:grid-cols-2"
+      >
         <div class="flex items-center gap-5">
           <img
             :src="PrivacyIllustration"
@@ -299,10 +301,10 @@ function colorClassFor(kind: MockKind) {
             class="h-20 w-20 shrink-0 select-none object-contain"
           />
           <div>
-            <h3 class="text-sm font-semibold text-rose-text">100% On-Device</h3>
-            <p class="mt-1 text-xs leading-relaxed text-rose-text-muted">
-              Zero cloud servers or telemetry. Everything lives in your browser's local database
-              and works instantly offline.
+            <h3 class="text-base font-semibold text-rose-text">100% On-Device</h3>
+            <p class="mt-1 text-sm leading-relaxed text-rose-text-muted">
+              Zero cloud servers or telemetry. Everything lives in your browser's local database and
+              works instantly offline.
             </p>
           </div>
         </div>
@@ -314,8 +316,8 @@ function colorClassFor(kind: MockKind) {
             class="h-20 w-20 shrink-0 select-none object-contain"
           />
           <div>
-            <h3 class="text-sm font-semibold text-rose-text">Encrypted Vault</h3>
-            <p class="mt-1 text-xs leading-relaxed text-rose-text-muted">
+            <h3 class="text-base font-semibold text-rose-text">Encrypted Vault</h3>
+            <p class="mt-1 text-sm leading-relaxed text-rose-text-muted">
               Lock sensitive folders, lists, notes, docs, or sheets behind client-side AES-256
               password protection.
             </p>
@@ -327,13 +329,17 @@ function colorClassFor(kind: MockKind) {
     <!-- Footer -->
     <footer class="border-t border-rose-border/60">
       <div
-        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-rose-text-muted sm:px-8"
+        class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-sm text-rose-text-muted sm:px-8"
       >
         <span>Rose — local-first personal workspace</span>
         <div class="flex items-center gap-4">
           <router-link :to="{ name: 'home' }" class="hover:text-rose-text">Dashboard</router-link>
-          <router-link :to="{ name: 'files-folder' }" class="hover:text-rose-text">Files</router-link>
-          <router-link :to="{ name: 'settings' }" class="hover:text-rose-text">Settings</router-link>
+          <router-link :to="{ name: 'files-folder' }" class="hover:text-rose-text"
+            >Files</router-link
+          >
+          <router-link :to="{ name: 'settings' }" class="hover:text-rose-text"
+            >Settings</router-link
+          >
         </div>
       </div>
     </footer>

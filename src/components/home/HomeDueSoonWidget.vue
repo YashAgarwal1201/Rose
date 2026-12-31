@@ -29,7 +29,7 @@
         v-if="totalCount && totalCount > items.length"
         type="button"
         data-testid="view-all-due-soon"
-        class="text-xs font-semibold text-rose-primary hover:text-rose-primary-hover flex items-center gap-1 transition-colors"
+        class="text-sm font-semibold text-rose-primary hover:text-rose-primary-hover flex items-center gap-1 transition-colors"
         @click="emit('viewAll')"
       >
         <span>View all {{ totalCount }}</span>
@@ -69,7 +69,7 @@
             >
               {{ item.title }}
             </p>
-            <p class="text-xs text-rose-text-muted flex items-center gap-1.5 mt-0.5 truncate">
+            <p class="text-sm text-rose-text-muted flex items-center gap-1.5 mt-0.5 truncate">
               <ListTodoIcon :size="12" class="shrink-0" />
               <span class="truncate">{{ item.listName }}</span>
             </p>

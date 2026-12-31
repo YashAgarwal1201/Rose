@@ -78,9 +78,9 @@ describe("Navbar.vue", () => {
   // active state
   // ─────────────────────────────────────────────
   describe("active state", () => {
-    it("applies active styling to Home when on '/'", async () => {
+    it("applies active styling to Home when on '/dashboard'", async () => {
       expect.hasAssertions();
-      const wrapper = await mountNavbar("/");
+      const wrapper = await mountNavbar("/dashboard");
       const homeLink = wrapper.findAll("a").find((a) => a.text().includes("Home"))!;
       // The active link should have the primary color class
       expect(homeLink.html()).toContain("bg-rose-secondary-container");

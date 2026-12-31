@@ -59,12 +59,12 @@ describe("TrashView.vue", () => {
     const wrapper = mount(TrashView);
     expect(wrapper.text()).toContain("Meeting Notes");
     expect(wrapper.text()).toContain("Files (Root)");
-    expect(wrapper.text()).toContain("28 days left");
+    expect(wrapper.text()).toContain("28d left");
 
     expect(wrapper.text()).toContain("Work Archive");
     expect(wrapper.text()).toContain("Office / Q3");
     expect(wrapper.text()).toContain("Folder • 5 items");
-    expect(wrapper.text()).toContain("5 days left");
+    expect(wrapper.text()).toContain("5d left");
   });
 
   it("calls restoreItem when Restore button is clicked", async () => {

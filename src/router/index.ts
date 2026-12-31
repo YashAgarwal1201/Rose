@@ -16,7 +16,12 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     // Public landing page & workspace dashboard (Guava-style routing, zero onboarding gate)
-    { component: LandingView, meta: { title: "Local-first Workspace" }, name: "landing", path: "/" },
+    {
+      component: LandingView,
+      meta: { title: "Local-first Workspace" },
+      name: "landing",
+      path: "/",
+    },
     { component: HomeView, meta: { title: "Dashboard" }, name: "home", path: "/dashboard" },
     { path: "/onboarding", redirect: { name: "home" } },
 

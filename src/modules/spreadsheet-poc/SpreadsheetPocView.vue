@@ -82,7 +82,7 @@ const activeEngine = ref<EngineId>(availableEngines.value[0]?.id ?? "univer");
           @click="activeEngine = engine.id"
         >
           {{ engine.label }}
-          <span class="ml-1 hidden text-[11px] opacity-75 md:inline">({{ engine.badge }})</span>
+          <span class="ml-1 hidden text-xs opacity-75 md:inline">({{ engine.badge }})</span>
         </button>
       </div>
     </header>

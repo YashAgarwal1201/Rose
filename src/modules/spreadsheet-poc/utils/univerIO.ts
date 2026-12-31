@@ -57,12 +57,16 @@ export function exportActiveSheetToCsv(univerAPI: UniverApiLike): {
   if (!sheet) throw new Error("No active sheet found.");
 
   const cellData = sheet.cellData ?? {};
-  const rowIndices = Object.keys(cellData).map(Number).filter((n) => !Number.isNaN(n));
+  const rowIndices = Object.keys(cellData)
+    .map(Number)
+    .filter((n) => !Number.isNaN(n));
   const maxRow = rowIndices.length ? Math.max(...rowIndices) : -1;
 
   let maxCol = -1;
   for (const r of rowIndices) {
-    const colIndices = Object.keys(cellData[r] ?? {}).map(Number).filter((n) => !Number.isNaN(n));
+    const colIndices = Object.keys(cellData[r] ?? {})
+      .map(Number)
+      .filter((n) => !Number.isNaN(n));
     if (colIndices.length) {
       maxCol = Math.max(maxCol, ...colIndices);
     }
@@ -164,4 +168,3 @@ export async function importJsonSnapshotFile(
   univerAPI.createWorkbook(nextSnapshot);
   return { name: snapshot.name || file.name };
 }
-

@@ -46,8 +46,35 @@
       </div>
 
       <div class="grow overflow-y-auto px-5 pb-6">
-        <form @submit.prevent="submit" class="flex flex-col gap-5">
+        <form id="feedback-form" @submit.prevent="submit" class="flex flex-col gap-5">
           <div class="rounded-2xl bg-rose-surface p-5 flex flex-col gap-5">
+            <!-- Category Selector -->
+            <fieldset>
+              <legend
+                class="block text-xs font-semibold uppercase tracking-wider text-rose-primary mb-2.5"
+              >
+                Category
+              </legend>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  v-for="cat in categories"
+                  :key="cat.id"
+                  type="button"
+                  :aria-pressed="category === cat.id"
+                  class="min-h-10 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-colors active:scale-95"
+                  :class="
+                    category === cat.id
+                      ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
+                      : 'bg-rose-surface-alt text-rose-text-muted hover:bg-rose-surface-overlay hover:text-rose-text'
+                  "
+                  @click="category = cat.id"
+                >
+                  <component :is="cat.icon" class="w-4 h-4 shrink-0" aria-hidden="true" />
+                  {{ cat.label }}
+                </button>
+              </div>
+            </fieldset>
+
             <!-- Name Field -->
             <div class="flex flex-col gap-1.5">
               <label class="text-sm font-medium text-rose-text flex items-center gap-2">
@@ -128,28 +155,29 @@
               tabindex="-1"
             />
           </div>
-
-          <!-- Actions -->
-          <div class="gap-2.5 grid grid-cols-2">
-            <button
-              type="button"
-              @click="close"
-              class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm font-medium hover:opacity-90 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
-            >
-              <X class="w-4 h-4" />
-              Cancel
-            </button>
-            <button
-              type="submit"
-              :disabled="isSubmitting"
-              class="flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-rose-primary text-rose-on-primary text-sm font-medium hover:bg-rose-primary-hover active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-rose-primary disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <LoaderIcon v-if="isSubmitting" class="w-4 h-4 animate-spin" />
-              <SendIcon v-else class="w-4 h-4" />
-              Send Message
-            </button>
-          </div>
         </form>
+      </div>
+
+      <!-- Sticky Footer Actions -->
+      <div class="px-5 py-4 border-t border-rose-border/40 grid grid-cols-2 gap-3 shrink-0">
+        <button
+          type="button"
+          @click="close"
+          class="min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm font-medium hover:opacity-90 active:scale-95 transition-all"
+        >
+          <X class="w-4 h-4" />
+          Cancel
+        </button>
+        <button
+          type="submit"
+          form="feedback-form"
+          :disabled="isSubmitting"
+          class="min-h-11 flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-rose-primary text-rose-on-primary text-sm font-medium hover:bg-rose-primary-hover active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <LoaderIcon v-if="isSubmitting" class="w-4 h-4 animate-spin" />
+          <SendIcon v-else class="w-4 h-4" />
+          {{ isSubmitting ? "Sending…" : "Send Message" }}
+        </button>
       </div>
     </div>
   </Transition>
@@ -157,7 +185,18 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { LoaderIcon, MailIcon, PencilIcon, SendIcon, UserIcon, X, XIcon } from "@lucide/vue";
+import {
+  BugIcon,
+  LightbulbIcon,
+  LoaderIcon,
+  MailIcon,
+  MessageSquareHeartIcon,
+  PencilIcon,
+  SendIcon,
+  UserIcon,
+  X,
+  XIcon,
+} from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
 import { useSettingsStore } from "@/stores/settings";
 
@@ -227,8 +266,17 @@ watch(
   },
 );
 
+const categories = [
+  { id: "bug", label: "Bug", icon: BugIcon },
+  { id: "feature", label: "Feature", icon: LightbulbIcon },
+  { id: "general", label: "General", icon: MessageSquareHeartIcon },
+] as const;
+
+type FeedbackCategory = (typeof categories)[number]["id"];
+
 const schema = toTypedSchema(
   z.object({
+    category: z.enum(["bug", "feature", "general"]),
     name: z.string().min(1, "Name is required"),
     email: z.string().min(1, "Email is required").email("Invalid email address"),
     message: z.string().min(1, "Message is required"),
@@ -238,23 +286,32 @@ const schema = toTypedSchema(
 const { handleSubmit, isSubmitting, resetForm } = useForm({
   validationSchema: schema,
   initialValues: {
+    category: "general" as FeedbackCategory,
     name: "",
     email: "",
     message: "",
   },
 });
 
+const { value: category } = useField<FeedbackCategory>("category");
 const { value: name, errorMessage: nameError } = useField<string>("name");
 const { value: email, errorMessage: emailError } = useField<string>("email");
 const { value: message, errorMessage: messageError } = useField<string>("message");
 
 const { showToast } = useToast();
 
-function openMailtoFallback(values: { name: string; email: string; message: string }) {
+function openMailtoFallback(values: {
+  category: FeedbackCategory;
+  name: string;
+  email: string;
+  message: string;
+}) {
   const targetEmail = import.meta.env.VITE_FEEDBACK_EMAIL;
-  const subject = encodeURIComponent(`Rose Journal App Feedback from ${values.name}`);
+  const subject = encodeURIComponent(
+    `Rose Journal App Feedback [${values.category}] from ${values.name}`,
+  );
   const body = encodeURIComponent(
-    `Name: ${values.name}\nEmail: ${values.email}\n\nMessage:\n${values.message}`,
+    `Name: ${values.name}\nEmail: ${values.email}\nCategory: ${values.category}\n\nMessage:\n${values.message}`,
   );
   globalThis.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
 }
@@ -288,6 +345,7 @@ const submit = handleSubmit(async (values) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        category: values.category,
         name: values.name,
         email: values.email,
         message: values.message,

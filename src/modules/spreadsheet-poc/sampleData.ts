@@ -12,7 +12,13 @@ export const SAMPLE_ROWS: SampleExpenseRow[] = [
   { category: "Food", item: "Groceries", budget: 400, actual: 365, notes: "Weekly runs" },
   { category: "Food", item: "Dining Out", budget: 150, actual: 190, notes: "Weekend dinner" },
   { category: "Transport", item: "Fuel / Transit", budget: 120, actual: 105, notes: "Metro pass" },
-  { category: "Utilities", item: "Electricity & Wi-Fi", budget: 140, actual: 132, notes: "Auto-pay" },
+  {
+    category: "Utilities",
+    item: "Electricity & Wi-Fi",
+    budget: 140,
+    actual: 132,
+    notes: "Auto-pay",
+  },
 ];
 
 export const SAMPLE_HEADERS = ["Category", "Item", "Budget", "Actual", "Difference", "Notes"];
@@ -90,17 +96,34 @@ export function buildFortuneSheetData() {
 export function buildJspreadsheetData(): (string | number)[][] {
   const rows: (string | number)[][] = SAMPLE_ROWS.map((row, idx) => {
     const excelRow = idx + 1;
-    return [row.category, row.item, row.budget, row.actual, `=C${excelRow}-D${excelRow}`, row.notes];
+    return [
+      row.category,
+      row.item,
+      row.budget,
+      row.actual,
+      `=C${excelRow}-D${excelRow}`,
+      row.notes,
+    ];
   });
 
   const lastRow = SAMPLE_ROWS.length;
-  rows.push(["", "Total", `=SUM(C1:C${lastRow})`, `=SUM(D1:D${lastRow})`, `=SUM(E1:E${lastRow})`, ""]);
+  rows.push([
+    "",
+    "Total",
+    `=SUM(C1:C${lastRow})`,
+    `=SUM(D1:D${lastRow})`,
+    `=SUM(E1:E${lastRow})`,
+    "",
+  ]);
   return rows;
 }
 
 /** Converts the shared sample data into Univer's IWorkbookData snapshot format. */
 export function buildUniverWorkbookData() {
-  const cellData: Record<number, Record<number, { v?: string | number; f?: string; s?: { bl: number } }>> = {};
+  const cellData: Record<
+    number,
+    Record<number, { v?: string | number; f?: string; s?: { bl: number } }>
+  > = {};
 
   // Header row
   cellData[0] = {};
@@ -160,4 +183,3 @@ export function buildUniverWorkbookData() {
     },
   };
 }
-
