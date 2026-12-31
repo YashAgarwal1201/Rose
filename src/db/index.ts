@@ -1,7 +1,16 @@
 // src/db/index.ts
 
 import Dexie, { type EntityTable } from "dexie";
-import type { ActivityEntry, AppSettings, Doc, Folder, Note, Todo, TodoList } from "./types";
+import type {
+  ActivityEntry,
+  AppSettings,
+  Doc,
+  Folder,
+  Note,
+  Spreadsheet,
+  Todo,
+  TodoList,
+} from "./types";
 
 const db = new Dexie("RoseDatabase") as Dexie & {
   folders: EntityTable<Folder, "id">;
@@ -9,6 +18,7 @@ const db = new Dexie("RoseDatabase") as Dexie & {
   todos: EntityTable<Todo, "id">;
   docs: EntityTable<Doc, "id">;
   notes: EntityTable<Note, "id">;
+  spreadsheets: EntityTable<Spreadsheet, "id">;
   settings: EntityTable<AppSettings, "id">;
   activity: EntityTable<ActivityEntry, "id">;
 };
@@ -182,5 +192,16 @@ db.version(11)
         delete todo.done;
       });
   });
+
+db.version(12).stores({
+  activity: "id, timestamp, entityId",
+  docs: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+  folders: "id, parentId, type, isVaulted, trashedAt, trashedByFolderId",
+  notes: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+  settings: "id",
+  spreadsheets: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+  todoLists: "id, folderId, isVaulted, trashedAt, trashedByFolderId",
+  todos: "id, listId, status, isVaulted",
+});
 
 export default db;

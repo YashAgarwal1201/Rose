@@ -275,7 +275,7 @@ async function confirmRenameList() {
       currentList.value = updated;
       if (updated) {
         router.replace({
-          name: "todos-list",
+          name: "files-list",
           params: { pathMatch: [...buildFolderPath(updated.folderId), updated.name] },
         });
       }
@@ -465,7 +465,7 @@ watch(() => pathMatch, loadList);
               type="button"
               :aria-pressed="viewMode === 'list'"
               aria-label="List view"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors motion-reduce:transition-none"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors motion-reduce:transition-none"
               :class="
                 viewMode === 'list'
                   ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -480,7 +480,7 @@ watch(() => pathMatch, loadList);
               type="button"
               :aria-pressed="viewMode === 'board'"
               aria-label="Board view"
-              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors motion-reduce:transition-none"
+              class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors motion-reduce:transition-none"
               :class="
                 viewMode === 'board'
                   ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
@@ -690,7 +690,7 @@ watch(() => pathMatch, loadList);
                 type="button"
                 role="radio"
                 :aria-checked="contextMenu.activeItem.value.status === opt.id"
-                class="flex-1 min-w-fit px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex-1 min-w-fit px-2.5 py-1.5 rounded-lg text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 :class="
                   contextMenu.activeItem.value.status === opt.id
                     ? 'bg-rose-primary text-white shadow-sm'
@@ -710,7 +710,7 @@ watch(() => pathMatch, loadList);
           </div>
 
           <div class="px-3 py-2.5">
-            <p id="popover-priority-label" class="text-xs font-semibold text-rose-text-muted mb-2">
+            <p id="popover-priority-label" class="text-sm font-semibold text-rose-text-muted mb-2">
               Priority
             </p>
             <div class="flex gap-1" role="radiogroup" aria-labelledby="popover-priority-label">
@@ -719,7 +719,7 @@ watch(() => pathMatch, loadList);
                 :key="opt.label"
                 role="radio"
                 :aria-checked="contextMenu.activeItem.value.priority === opt.value"
-                class="flex-1 flex items-center justify-center gap-1 text-xs py-1.5 px-2 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="flex-1 flex items-center justify-center gap-1 text-sm py-1.5 px-2 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                 :class="[
                   contextMenu.activeItem.value.priority === opt.value
                     ? {
@@ -743,7 +743,7 @@ watch(() => pathMatch, loadList);
           <div class="px-3 py-2.5">
             <label
               for="popover-due-date"
-              class="text-xs font-semibold text-rose-text-muted mb-2 flex items-center gap-1.5"
+              class="text-sm font-semibold text-rose-text-muted mb-2 flex items-center gap-1.5"
             >
               <CalendarIcon class="w-3.5 h-3.5" /> Due date
             </label>
@@ -977,7 +977,7 @@ watch(() => pathMatch, loadList);
                     <div>
                       <label
                         for="detail-edit-due-date"
-                        class="text-xs font-semibold text-rose-text-muted mb-1.5 flex items-center gap-1.5"
+                        class="text-sm font-semibold text-rose-text-muted mb-1.5 flex items-center gap-1.5"
                       >
                         <CalendarIcon class="w-3.5 h-3.5" /> Due date
                       </label>
@@ -992,7 +992,7 @@ watch(() => pathMatch, loadList);
                     <div>
                       <p
                         id="detail-edit-priority-label"
-                        class="block text-xs font-semibold text-rose-text-muted mb-1.5"
+                        class="block text-sm font-semibold text-rose-text-muted mb-1.5"
                       >
                         Priority
                       </p>
@@ -1007,7 +1007,7 @@ watch(() => pathMatch, loadList);
                           type="button"
                           role="radio"
                           :aria-checked="detailEditPriority === opt.value"
-                          class="flex-1 flex items-center justify-center gap-1 text-xs py-2 px-2.5 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                          class="flex-1 flex items-center justify-center gap-1 text-sm py-2 px-2.5 rounded-full transition-colors font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
                           :class="[
                             detailEditPriority === opt.value
                               ? {

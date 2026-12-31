@@ -31,6 +31,16 @@
   --rose-error-container: #ffdad6;
   --rose-on-error-container: #410002;
 
+  /* Dedicated item-type color spectrum (light mode) */
+  --rose-type-doc: #2e6d99;
+  --rose-type-doc-container: #dcecf7;
+  --rose-type-todo: #9a6b14;
+  --rose-type-todo-container: #f7ebd2;
+  --rose-type-note: #b3405a;
+  --rose-type-note-container: #f9dce2;
+  --rose-type-sheet: #3e7a52;
+  --rose-type-sheet-container: #dcf0e2;
+
   /* Additional accents */
   --rose-cream: #f5efe6;
   --rose-green: #527a59;
@@ -77,6 +87,16 @@
   --rose-error-container: #93000a;
   --rose-on-error-container: #ffdad6;
 
+  /* Dedicated item-type color spectrum (dark mode) */
+  --rose-type-doc: #7cc0ec;
+  --rose-type-doc-container: #1c3648;
+  --rose-type-todo: #f0c05a;
+  --rose-type-todo-container: #403116;
+  --rose-type-note: #e8748d;
+  --rose-type-note-container: #5a2232;
+  --rose-type-sheet: #7fd49a;
+  --rose-type-sheet-container: #1e3a28;
+
   /* Additional accents */
   --rose-cream: #eae6df;
   --rose-green: #8eba93;
@@ -117,6 +137,15 @@
   --color-rose-on-error: var(--rose-on-error);
   --color-rose-error-container: var(--rose-error-container);
   --color-rose-on-error-container: var(--rose-on-error-container);
+
+  --color-rose-type-doc: var(--rose-type-doc);
+  --color-rose-type-doc-container: var(--rose-type-doc-container);
+  --color-rose-type-todo: var(--rose-type-todo);
+  --color-rose-type-todo-container: var(--rose-type-todo-container);
+  --color-rose-type-note: var(--rose-type-note);
+  --color-rose-type-note-container: var(--rose-type-note-container);
+  --color-rose-type-sheet: var(--rose-type-sheet);
+  --color-rose-type-sheet-container: var(--rose-type-sheet-container);
 
   --color-rose-cream: var(--rose-cream);
   --color-rose-green: var(--rose-green);

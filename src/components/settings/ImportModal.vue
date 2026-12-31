@@ -73,7 +73,7 @@
               class="mt-4 rounded-lg bg-red-400/10 border border-red-400/30 px-4 py-3 flex items-start gap-2"
             >
               <AlertCircleIcon :size="16" class="text-red-400 mt-0.5 shrink-0" />
-              <p class="text-xs text-red-400 leading-relaxed">{{ parseError }}</p>
+              <p class="text-sm text-red-400 leading-relaxed">{{ parseError }}</p>
             </div>
           </template>
 
@@ -133,7 +133,7 @@
                 <input type="radio" v-model="importMode" value="merge" class="mt-0.5" />
                 <div>
                   <p class="text-sm font-medium text-rose-text">Merge with existing</p>
-                  <p class="text-xs text-rose-text-muted">
+                  <p class="text-sm text-rose-text-muted">
                     Keeps current data and adds items from the backup.
                   </p>
                 </div>
@@ -142,7 +142,7 @@
                 <input type="radio" v-model="importMode" value="replace" class="mt-0.5" />
                 <div>
                   <p class="text-sm font-medium text-rose-text">Replace existing</p>
-                  <p class="text-xs text-rose-text-muted">
+                  <p class="text-sm text-rose-text-muted">
                     Clears selected categories first, then imports from backup.
                   </p>
                 </div>
@@ -155,7 +155,7 @@
               class="mb-4 rounded-lg bg-yellow-400/10 border border-yellow-400/30 px-4 py-3 flex items-start gap-2"
             >
               <AlertTriangleIcon :size="14" class="text-yellow-400 mt-0.5 shrink-0" />
-              <p class="text-xs text-yellow-400 leading-relaxed">
+              <p class="text-sm text-yellow-400 leading-relaxed">
                 This will permanently delete your current data in the selected categories before
                 importing. This cannot be undone.
               </p>
@@ -164,7 +164,7 @@
             <!-- Change file link -->
             <button
               type="button"
-              class="text-xs text-rose-text-muted hover:text-rose-text underline underline-offset-2"
+              class="text-sm text-rose-text-muted hover:text-rose-text underline underline-offset-2"
               @click="resetFile"
             >
               Choose a different file

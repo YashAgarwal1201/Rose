@@ -60,9 +60,9 @@ const {
     ></div>
 
     <div class="flex items-center gap-1 p-1.5 overflow-x-auto" style="scrollbar-width: none">
-      <span class="text-xs text-rose-text-muted px-1 shrink-0">Table:</span>
+      <span class="text-sm text-rose-text-muted px-1 shrink-0">Table:</span>
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
         :disabled="isTableAtMaxRows()"
         aria-label="Insert row above"
         @click="addRowBeforeGuarded"
@@ -70,7 +70,7 @@ const {
         ↑ Row
       </button>
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
         :disabled="isTableAtMaxRows()"
         aria-label="Insert row below"
         @click="addRowAfterGuarded"
@@ -78,7 +78,7 @@ const {
         ↓ Row
       </button>
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
         aria-label="Delete current row"
         @click="editor?.chain().focus().deleteRow().run()"
       >
@@ -88,7 +88,7 @@ const {
       <div class="w-px h-4 bg-rose-border mx-0.5 shrink-0" role="separator"></div>
 
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
         :disabled="isTableAtMaxCols()"
         aria-label="Insert column before"
         @click="addColumnBeforeGuarded"
@@ -96,7 +96,7 @@ const {
         ← Col
       </button>
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0 disabled:opacity-40"
         :disabled="isTableAtMaxCols()"
         aria-label="Insert column after"
         @click="addColumnAfterGuarded"
@@ -104,7 +104,7 @@ const {
         → Col
       </button>
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
         aria-label="Delete current column"
         @click="editor?.chain().focus().deleteColumn().run()"
       >
@@ -115,7 +115,7 @@ const {
 
       <button
         ref="cellBgTriggerRef"
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt"
         :aria-expanded="isCellBgPickerOpen"
         aria-haspopup="dialog"
         aria-label="Cell background color"
@@ -125,7 +125,7 @@ const {
       </button>
 
       <button
-        class="px-2 py-1 rounded text-xs text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
+        class="px-2 py-1 rounded text-sm text-rose-text-muted hover:bg-rose-surface-alt shrink-0"
         :aria-label="isCurrentTableBordered() ? 'Hide table borders' : 'Show table borders'"
         @click="toggleTableBorders"
       >
@@ -135,7 +135,7 @@ const {
       <div class="w-px h-4 bg-rose-border mx-0.5 shrink-0" role="separator"></div>
 
       <button
-        class="px-2 py-1 rounded text-xs text-red-400 hover:bg-rose-surface-alt shrink-0"
+        class="px-2 py-1 rounded text-sm text-red-400 hover:bg-rose-surface-alt shrink-0"
         aria-label="Delete table"
         @click="editor?.chain().focus().deleteTable().run()"
       >

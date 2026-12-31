@@ -158,6 +158,12 @@
         :items="summary.recentNotes.value"
         @open="openItem"
       />
+      <HomeRecentScroller
+        v-if="SHEETS_ENABLED"
+        title="Recent spreadsheets"
+        :items="summary.recentSheets.value"
+        @open="openItem"
+      />
 
       <!-- Due Soon Widget -->
       <HomeDueSoonWidget
@@ -173,6 +179,7 @@
         :list-count="summary.listCount.value"
         :note-count="summary.noteCount.value"
         :doc-count="summary.docCount.value"
+        :sheet-count="summary.sheetCount.value"
       />
     </template>
   </div>
@@ -204,6 +211,7 @@ import HomeRecentScroller from "@/components/home/HomeRecentScroller.vue";
 import HomeDueSoonWidget from "@/components/home/HomeDueSoonWidget.vue";
 import HomeActivityCard from "@/components/home/HomeActivityCard.vue";
 import HomeStatsWidget from "@/components/home/HomeStatsWidget.vue";
+import { SHEETS_ENABLED } from "@/utils/features";
 
 const router = useRouter();
 const settingsStore = useSettingsStore();
@@ -239,9 +247,10 @@ const formattedDate = computed(() =>
 const searchResults = computed(() => summary.search(query.value));
 
 const folderRouteNames: Record<FeatureType | "mixed", string> = {
-  doc: "docs-all",
-  note: "notes-all",
-  todo: "todos-all",
+  doc: "files-folder",
+  note: "files-folder",
+  sheet: "files-folder",
+  todo: "files-folder",
   mixed: "files-folder",
 };
 
@@ -255,6 +264,8 @@ function openItem(item: HomeItem) {
     router.push({ name: "files-list", params: { pathMatch: item.path } });
   } else if (item.type === "note") {
     router.push({ name: "files-note", params: { pathMatch: item.path } });
+  } else if (item.type === "sheet" && SHEETS_ENABLED) {
+    router.push({ name: "sheets-sheet", params: { id: item.id } });
   } else {
     router.push({ name: "files-doc", params: { pathMatch: item.path } });
   }
@@ -265,7 +276,7 @@ function openDueSoonItem(item: DueSoonItem) {
 }
 
 function viewAllTodos() {
-  router.push({ name: "todos-all" });
+  router.push({ name: "files-folder", query: { filter: "todo" } });
 }
 
 onMounted(summary.refresh);

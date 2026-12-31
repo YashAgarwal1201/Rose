@@ -181,7 +181,7 @@ describe("NoteView.vue", () => {
       // Wait for DB update and router replace
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(replaceMock).toHaveBeenCalledWith({
-        name: "notes-note",
+        name: "files-note",
         params: { pathMatch: ["New Title"] },
       });
       expect(wrapper.find("h1").text()).toBe("New Title");

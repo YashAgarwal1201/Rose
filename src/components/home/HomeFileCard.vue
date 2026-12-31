@@ -13,7 +13,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { FileTextIcon, ListTodoIcon } from "@lucide/vue";
+import { FileTextIcon, ListTodoIcon, PenLineIcon, Table2Icon } from "@lucide/vue";
 import { formatRelativeTime } from "../../utils/formatRelativeTime";
 import type { HomeItem } from "@/composables/home/useHomeSummary";
 
@@ -23,16 +23,30 @@ const { item, timestampLabel = "opened" } = defineProps<{
 }>();
 const emit = defineEmits<{ open: [] }>();
 
-const icon = computed(() => (item.type === "todo" ? ListTodoIcon : FileTextIcon));
+const icon = computed(() => {
+  if (item.type === "todo") {
+    return ListTodoIcon;
+  }
+  if (item.type === "sheet") {
+    return Table2Icon;
+  }
+  if (item.type === "note") {
+    return PenLineIcon;
+  }
+  return FileTextIcon;
+});
 
 const iconColor = computed(() => {
   if (item.type === "todo") {
-    return "text-rose-success";
+    return "text-rose-type-todo";
+  }
+  if (item.type === "sheet") {
+    return "text-rose-type-sheet";
   }
   if (item.type === "doc") {
-    return "text-rose-info";
+    return "text-rose-type-doc";
   }
-  return "text-rose-primary";
+  return "text-rose-type-note";
 });
 
 const subtitle = computed(() => {

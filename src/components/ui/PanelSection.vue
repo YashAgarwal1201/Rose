@@ -3,7 +3,7 @@
   <div class="bg-rose-surface rounded-md">
     <button
       type="button"
-      class="w-full flex items-center justify-between gap-2 px-4 py-3.5 cursor-pointer hover:bg-rose-surface-alt/70 transition-colors motion-reduce:transition-none"
+      class="w-full rounded-[inherit] flex items-center justify-between gap-2 px-4 py-3.5 cursor-pointer hover:bg-rose-surface-alt/70 transition-colors motion-reduce:transition-none"
       :aria-expanded="isOpen"
       @click="emit('toggle')"
     >

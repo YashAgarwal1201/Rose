@@ -1,10 +1,11 @@
 // src/composables/useHomeSummary.ts
 import { computed, ref } from "vue";
 import db from "@/db";
-import type { Doc, Folder, Note, Todo, TodoList } from "@/db/types";
+import type { Doc, Folder, Note, Spreadsheet, Todo, TodoList } from "@/db/types";
 import { MS_PER_WEEK } from "@/utils/constants";
+import { SHEETS_ENABLED } from "@/utils/features";
 
-export type RecentItemType = "todo" | "doc" | "note";
+export type RecentItemType = "todo" | "doc" | "note" | "sheet";
 
 export interface HomeItem {
   id: string;
@@ -105,15 +106,17 @@ export function useHomeSummary() {
   const openTodoCount = ref(0);
   const docs = ref<Doc[]>([]);
   const notes = ref<Note[]>([]);
+  const sheets = ref<Spreadsheet[]>([]);
   const isLoaded = ref(false);
 
   async function refresh() {
-    const [folderRows, listRows, todoRows, docRows, noteRows] = await Promise.all([
+    const [folderRows, listRows, todoRows, docRows, noteRows, sheetRows] = await Promise.all([
       db.folders.toArray(),
       db.todoLists.toArray(),
       db.todos.toArray(),
       db.docs.toArray(),
       db.notes.toArray(),
+      SHEETS_ENABLED ? db.spreadsheets.toArray() : Promise.resolve([]),
     ]);
 
     folders.value = folderRows.filter(
@@ -122,6 +125,7 @@ export function useHomeSummary() {
     todoLists.value = listRows.filter((l) => !l.isVaulted && (l.trashedAt ?? null) === null);
     docs.value = docRows.filter((d) => !d.isVaulted && (d.trashedAt ?? null) === null);
     notes.value = noteRows.filter((n) => !n.isVaulted && (n.trashedAt ?? null) === null);
+    sheets.value = sheetRows.filter((s) => !s.isVaulted && (s.trashedAt ?? null) === null);
     todos.value = todoRows.filter((t) => !t.isVaulted);
     const activeListIds = new Set(todoLists.value.map((l) => l.id));
     openTodoCount.value = todos.value.filter(
@@ -161,6 +165,16 @@ export function useHomeSummary() {
       type: "note" as const,
       updatedAt: note.updatedAt,
     })),
+    ...sheets.value.map((sheet) => ({
+      folderName: immediateFolderName(sheet.folderId, folders.value),
+      id: sheet.id,
+      lastOpenedAt: sheet.lastOpenedAt ?? null,
+      pinnedAt: sheet.pinnedAt ?? null,
+      path: [...buildFolderPath(sheet.folderId, folders.value), sheet.title],
+      title: sheet.title,
+      type: "sheet" as const,
+      updatedAt: sheet.updatedAt,
+    })),
   ]);
 
   const pinnedItems = computed(() =>
@@ -186,6 +200,7 @@ export function useHomeSummary() {
   const recentTodos = computed(() => recentByType("todo"));
   const recentDocs = computed(() => recentByType("doc"));
   const recentNotes = computed(() => recentByType("note"));
+  const recentSheets = computed(() => recentByType("sheet"));
 
   function countForFolder(folder: Folder): number {
     if (folder.type === "todo") {
@@ -391,12 +406,14 @@ export function useHomeSummary() {
     isLoaded,
     listCount: computed(() => todoLists.value.length),
     noteCount: computed(() => notes.value.length),
+    sheetCount: computed(() => sheets.value.length),
     openTodoCount,
     overflowFolderCount,
     pinnedItems,
     recentDocs,
     recentItems,
     recentNotes,
+    recentSheets,
     recentTodos,
     refresh,
     search,

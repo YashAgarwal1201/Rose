@@ -318,6 +318,7 @@ import { useSettingsStore } from "@/stores/settings";
 import PanelSection from "@/components/ui/PanelSection.vue";
 import RoseDropdown from "@/components/ui/RoseDropdown.vue";
 import { useRouter } from "vue-router";
+import { SHEETS_ENABLED } from "@/utils/features";
 
 const closeOnBackdrop = computed(() => {
   try {
@@ -449,7 +450,7 @@ const shareOptions = [
   },
 ];
 
-const shortcutCategories = [
+const shortcutCategories = computed(() => [
   {
     label: "Global",
     items: [
@@ -464,16 +465,20 @@ const shortcutCategories = [
     items: [
       { action: "Search", keys: "Ctrl+K" },
       { action: "Go to Home", keys: "Ctrl+Shift+1" },
-      { action: "Go to Todos", keys: "Ctrl+Shift+2" },
-      { action: "Go to Notes", keys: "Ctrl+Shift+3" },
-      { action: "Go to Docs", keys: "Ctrl+Shift+4" },
+      { action: "Files (Lists)", keys: "Ctrl+Shift+2" },
+      { action: "Files (Notes)", keys: "Ctrl+Shift+3" },
+      { action: "Files (Docs)", keys: "Ctrl+Shift+4" },
+      ...(SHEETS_ENABLED ? [{ action: "Files (Sheets)", keys: "Ctrl+Shift+5" }] : []),
     ],
   },
   {
-    label: "Create",
+    label: "Create (in Files)",
     items: [
       { action: "New Folder", keys: "Ctrl+Shift+F" },
-      { action: "New Item", keys: "Ctrl+Shift+E" },
+      { action: "New Doc", keys: "Ctrl+Shift+D" },
+      { action: "New Note", keys: "Ctrl+Shift+N" },
+      { action: "New List", keys: "Ctrl+Shift+L" },
+      ...(SHEETS_ENABLED ? [{ action: "New Sheet", keys: "Ctrl+Shift+S" }] : []),
     ],
   },
   {
@@ -484,16 +489,27 @@ const shortcutCategories = [
       { action: "Italic", keys: "Ctrl+I" },
       { action: "Underline", keys: "Ctrl+U" },
       { action: "Strikethrough", keys: "Ctrl+Alt+X" },
-      { action: "Link", keys: "Ctrl+K" },
       { action: "Undo", keys: "Ctrl+Z" },
       { action: "Redo", keys: "Ctrl+Shift+Z" },
     ],
   },
+  ...(SHEETS_ENABLED
+    ? [
+        {
+          label: "Spreadsheet Editor",
+          items: [
+            { action: "Save", keys: "Ctrl+S" },
+            { action: "Undo", keys: "Ctrl+Z" },
+            { action: "Redo", keys: "Ctrl+Y" },
+          ],
+        },
+      ]
+    : []),
   {
     label: "Note Canvas",
     items: [{ action: "Save", keys: "Ctrl+S" }],
   },
-];
+]);
 
 const appVersion = __APP_VERSION__;
 

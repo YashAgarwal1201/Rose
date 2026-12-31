@@ -89,7 +89,7 @@ async function fetchSuggestions(query: string) {
           id: d.id,
           title: d.title,
           type: "doc",
-          path: `/docs/doc/${segs.join("/")}`,
+          path: `/files/doc/${segs.join("/")}`,
         });
       }
     }
@@ -102,7 +102,7 @@ async function fetchSuggestions(query: string) {
           id: n.id,
           title: n.title,
           type: "note",
-          path: `/notes/${segs.join("/")}`,
+          path: `/files/note/${segs.join("/")}`,
         });
       }
     }
@@ -115,7 +115,7 @@ async function fetchSuggestions(query: string) {
           id: l.id,
           title: l.name,
           type: "todo",
-          path: `/todos/${segs.join("/")}`,
+          path: `/files/list/${segs.join("/")}`,
         });
       }
     }

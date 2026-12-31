@@ -188,7 +188,7 @@ export function useDocPersistence(params: {
         currentDoc.value = updated;
         if (updated) {
           router.replace({
-            name: "docs-doc",
+            name: "files-doc",
             params: { pathMatch: [...buildFolderPath(updated.folderId), updated.title] },
           });
         }

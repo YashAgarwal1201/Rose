@@ -1,11 +1,11 @@
 {
   "name": "Rose",
   "short_name": "Rose",
-  "description": "Your local-first workspace for todos, notes, and docs.",
-  "start_url": "/",
+  "description": "Your local-first workspace for lists, notes, docs, and spreadsheets.",
+  "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#1b1416",
-  "theme_color": "#1b1416",
+  "background_color": "#171113",
+  "theme_color": "#171113",
   "icons": [
     {
       "src": "/logo.svg",
@@ -15,10 +15,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Todos",
-      "short_name": "Todos",
+      "name": "Lists",
+      "short_name": "Lists",
       "description": "Jump straight to your todo lists",
-      "url": "/todos/folder",
+      "url": "/files/folder?filter=todo",
       "icons": [
         {
           "src": "/todo-done-icon.svg",
@@ -30,16 +30,41 @@
     {
       "name": "Notes",
       "short_name": "Notes",
-      "description": "Open your handwritten notes canvas",
-      "url": "/notes/folder",
-      "icons": [{ "src": "/pencil-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "description": "Open your handwritten notes",
+      "url": "/files/folder?filter=note",
+      "icons": [
+        {
+          "src": "/pencil-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     },
     {
       "name": "Docs",
       "short_name": "Docs",
-      "description": "Go to your documents workspace",
-      "url": "/docs/folder",
-      "icons": [{ "src": "/document-icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+      "description": "Browse your documents",
+      "url": "/files/folder?filter=doc",
+      "icons": [
+        {
+          "src": "/document-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Sheets",
+      "short_name": "Sheets",
+      "description": "Open your spreadsheets",
+      "url": "/files/folder?filter=sheet",
+      "icons": [
+        {
+          "src": "/sheet-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
     }
   ]
 }

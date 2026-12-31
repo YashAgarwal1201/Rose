@@ -1,52 +1,55 @@
 <!-- src/views/trash/TrashView.vue -->
 <template>
   <div class="p-4 md:p-6 lg:p-8 w-full min-h-full flex flex-col">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <div class="flex items-center gap-3">
-        <button
-          @click="goBack"
-          class="p-2 -ml-2 rounded-lg text-rose-text hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
-          aria-label="Go back"
-        >
-          <ArrowLeftIcon class="w-5 h-5 sm:w-6 sm:h-6" />
-        </button>
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="text-2xl sm:text-3xl font-bold text-rose-text tracking-tight">Trash</h1>
+    <!-- Header: single crisp top row on mobile & desktop -->
+    <div class="mb-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex min-w-0 items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            class="shrink-0 p-2 -ml-2 rounded-full text-rose-text-muted hover:text-rose-text hover:bg-rose-surface-overlay transition-colors"
+            aria-label="Go back"
+            @click="goBack"
+          >
+            <ArrowLeftIcon class="w-5 h-5" />
+          </button>
+          <div class="flex min-w-0 items-center gap-2">
+            <h1 class="truncate text-2xl sm:text-3xl font-bold text-rose-text tracking-tight">
+              Trash
+            </h1>
             <span
               v-if="trashStore.trashedCount > 0"
-              class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-primary/15 text-rose-primary"
+              class="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-rose-primary-container text-rose-on-primary-container"
             >
               {{ trashStore.trashedCount }}
             </span>
 
-            <!-- Info button & Popover -->
-            <div class="relative inline-block" ref="infoContainerRef">
+            <!-- Info button & M3 popover -->
+            <div class="relative shrink-0" ref="infoContainerRef">
               <button
                 type="button"
-                @click="isInfoOpen = !isInfoOpen"
-                class="p-1 rounded-full text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-alt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+                class="p-1.5 rounded-full text-rose-text-muted hover:text-rose-primary hover:bg-rose-surface-overlay transition-colors"
                 title="Trash Retention Policy"
                 aria-label="Trash retention policy info"
+                @click="isInfoOpen = !isInfoOpen"
               >
                 <InfoIcon class="w-4 h-4" />
               </button>
 
               <div
                 v-if="isInfoOpen"
-                class="absolute left-0 mt-2 w-72 sm:w-80 p-3.5 rounded-xl bg-rose-surface border border-rose-border shadow-xl z-30 text-xs text-rose-text-muted"
+                class="fixed inset-x-4 top-20 sm:absolute sm:inset-x-auto sm:left-0 sm:top-auto sm:mt-2 sm:w-80 p-4 rounded-2xl bg-rose-surface-elevated border border-rose-border/70 shadow-2xl z-30 text-sm text-rose-text-muted"
               >
                 <div class="flex items-start justify-between gap-2 mb-1.5">
-                  <div class="flex items-center gap-1.5 text-rose-text font-semibold text-xs">
-                    <InfoIcon class="w-3.5 h-3.5 text-rose-primary shrink-0" />
+                  <div class="flex items-center gap-1.5 text-rose-text font-semibold text-sm">
+                    <InfoIcon class="w-4 h-4 text-rose-primary shrink-0" />
                     <span>Retention Policy</span>
                   </div>
                   <button
                     type="button"
-                    @click="isInfoOpen = false"
-                    class="text-rose-text-muted hover:text-rose-text p-0.5 rounded"
+                    class="text-rose-text-muted hover:text-rose-text p-1 rounded-full hover:bg-rose-surface-overlay transition-colors"
                     aria-label="Close retention info"
+                    @click="isInfoOpen = false"
                   >
                     <XIcon class="w-3.5 h-3.5" />
                   </button>
@@ -58,89 +61,88 @@
               </div>
             </div>
           </div>
-          <p class="text-sm text-rose-text-muted mt-0.5">
-            Recover deleted items or delete them permanently.
-          </p>
         </div>
-      </div>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-3 self-end sm:self-center">
+        <!-- Empty Trash CTA: compact icon button on mobile, labeled pill on desktop -->
         <button
           type="button"
           :disabled="trashStore.trashedCount === 0"
-          @click="handleEmptyTrash"
-          class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+          aria-label="Empty Trash"
+          title="Empty Trash"
+          class="shrink-0 inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-all h-10 w-10 sm:h-auto sm:w-auto sm:px-4 sm:py-2"
           :class="
             trashStore.trashedCount > 0
-              ? 'bg-red-500/10 text-red-600 dark:text-red-400 hover:bg-red-500/20 active:scale-95 border border-red-500/20'
-              : 'opacity-40 cursor-not-allowed bg-rose-surface-alt text-rose-text-muted border border-rose-border'
+              ? 'bg-rose-error-container text-rose-on-error-container hover:opacity-90 active:scale-95'
+              : 'opacity-40 cursor-not-allowed bg-rose-surface-alt text-rose-text-muted'
           "
+          @click="handleEmptyTrash"
         >
           <Trash2Icon class="w-4 h-4" />
-          <span>Empty Trash</span>
+          <span class="hidden sm:inline">Empty Trash</span>
         </button>
       </div>
+
+      <p class="mt-1 pl-1 text-sm text-rose-text-muted sm:pl-9">
+        Recover deleted items or delete them permanently.
+      </p>
     </div>
 
-    <!-- Toolbar: Search filter on left, View toggle on right -->
+    <!-- Toolbar: single row on BOTH mobile and desktop -->
     <div
       v-if="trashStore.trashedItems.length > 0"
-      class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6"
+      class="flex items-center justify-between gap-2 sm:gap-3 mb-5"
     >
-      <div class="relative w-full max-w-sm">
+      <div class="relative flex-1 min-w-0 max-w-sm">
         <SearchIcon
-          class="w-4 h-4 text-rose-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          class="w-4 h-4 text-rose-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
         />
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="Filter trash..."
-          class="w-full pl-9 pr-8 py-2 rounded-xl border border-rose-border bg-rose-surface text-sm text-rose-text placeholder:text-rose-text-muted focus:outline-none focus:ring-2 focus:ring-rose-primary transition-colors"
+          placeholder="Filter trash…"
+          class="w-full pl-10 pr-9 py-2.5 rounded-full bg-rose-surface-alt text-sm text-rose-text placeholder:text-rose-text-muted/70 transition-colors hover:bg-rose-surface-overlay/70"
         />
         <button
           v-if="searchQuery"
           type="button"
-          @click="searchQuery = ''"
-          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-rose-text-muted hover:text-rose-text p-0.5 rounded"
+          class="absolute right-2.5 top-1/2 -translate-y-1/2 text-rose-text-muted hover:text-rose-text p-1 rounded-full"
           aria-label="Clear filter"
+          @click="searchQuery = ''"
         >
           <XIcon class="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <!-- View Mode Toggle Buttons -->
-      <div
-        class="flex items-center self-end sm:self-auto bg-rose-surface-alt p-1 rounded-xl border border-rose-border/60"
-      >
+      <!-- Segmented pill view toggle -->
+      <div class="flex shrink-0 items-center bg-rose-surface-alt p-1 rounded-full gap-0.5">
         <button
           type="button"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
           :class="
             viewMode === 'grid'
-              ? 'bg-rose-surface text-rose-primary shadow-xs'
+              ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
               : 'text-rose-text-muted hover:text-rose-text'
           "
           title="Cards view"
           aria-label="Cards view"
           @click="viewMode = 'grid'"
         >
-          <LayoutGridIcon class="w-3.5 h-3.5" />
+          <LayoutGridIcon class="w-4 h-4" />
           <span class="hidden sm:inline">Cards</span>
         </button>
         <button
           type="button"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors"
           :class="
             viewMode === 'list'
-              ? 'bg-rose-surface text-rose-primary shadow-xs'
+              ? 'bg-rose-secondary-container text-rose-on-secondary-container font-semibold'
               : 'text-rose-text-muted hover:text-rose-text'
           "
           title="List view"
           aria-label="List view"
           @click="viewMode = 'list'"
         >
-          <ListIcon class="w-3.5 h-3.5" />
+          <ListIcon class="w-4 h-4" />
           <span class="hidden sm:inline">List</span>
         </button>
       </div>
@@ -149,17 +151,17 @@
     <!-- Cards (Grid) view -->
     <div
       v-if="filteredItems.length > 0 && viewMode === 'grid'"
-      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-4"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4"
     >
       <div
         v-for="item in filteredItems"
         :key="item.kind + '-' + item.id"
-        class="group flex flex-col justify-between p-4 rounded-xl bg-rose-surface border border-rose-border hover:border-rose-primary/40 hover:shadow-md transition-all duration-150"
+        class="flex flex-col justify-between p-4 sm:p-5 rounded-3xl bg-rose-surface border border-rose-border/60 hover:bg-rose-surface-elevated hover:shadow-md transition-all duration-200"
       >
         <div>
-          <!-- Card Top: Icon + Days Remaining -->
-          <div class="flex items-start justify-between gap-2 mb-3">
-            <div class="p-2.5 rounded-lg shrink-0" :class="itemBgClass(item.kind)">
+          <!-- Card Top: Tonal Icon Pill + Days Remaining -->
+          <div class="flex items-start justify-between gap-2 mb-3.5">
+            <div class="p-2.5 rounded-2xl shrink-0" :class="itemBgClass(item.kind)">
               <component
                 :is="itemIcon(item.kind)"
                 class="w-5 h-5"
@@ -167,74 +169,69 @@
               />
             </div>
             <span
-              class="px-2 py-0.5 rounded-full text-xs font-medium border"
+              class="shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium"
               :class="countdownBadgeClass(item.daysRemaining)"
             >
-              {{ item.daysRemaining }} {{ item.daysRemaining === 1 ? "day" : "days" }} left
+              {{ item.daysRemaining }}d left
             </span>
           </div>
 
-          <!-- Card Title & Kind Badge -->
-          <h3
-            class="font-medium text-rose-text text-sm sm:text-base line-clamp-1 mb-1"
-            :title="item.title"
-          >
+          <h3 class="font-semibold text-rose-text text-base line-clamp-1 mb-1" :title="item.title">
             {{ item.title }}
           </h3>
 
           <div v-if="item.kind === 'folder' && item.childCount > 0" class="mb-2">
             <span
-              class="inline-block px-1.5 py-0.5 rounded text-xs font-medium bg-rose-surface-alt text-rose-text-muted border border-rose-border"
+              class="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-rose-surface-alt text-rose-text-muted"
             >
               Folder &bull; {{ item.childCount }} {{ item.childCount === 1 ? "item" : "items" }}
             </span>
           </div>
 
-          <!-- Card Metadata -->
-          <div class="flex flex-col gap-0.5 text-xs text-rose-text-muted mb-4">
+          <div class="flex flex-col gap-0.5 text-sm text-rose-text-muted mb-4">
             <span class="truncate" :title="formatLocation(item.originalFolderPath)">
-              Original: {{ formatLocation(item.originalFolderPath) }}
+              {{ formatLocation(item.originalFolderPath) }}
             </span>
-            <span>Deleted {{ formatRelativeTime(item.trashedAt) }}</span>
+            <span class="text-xs">Deleted {{ formatRelativeTime(item.trashedAt) }}</span>
           </div>
         </div>
 
-        <!-- Card Actions: Restore & Delete Forever -->
-        <div class="flex items-center gap-2 pt-3 border-t border-rose-border/60">
+        <!-- Card Actions -->
+        <div class="flex items-center gap-2 pt-3 border-t border-rose-border/50">
           <button
             type="button"
-            @click="handleRestore(item)"
-            class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-surface-alt hover:bg-rose-surface-alt/80 text-rose-text border border-rose-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 active:scale-95 transition-all"
             title="Restore to original location"
+            @click="handleRestore(item)"
           >
-            <RotateCcwIcon class="w-3.5 h-3.5 text-rose-primary" />
+            <RotateCcwIcon class="w-4 h-4" />
             <span>Restore</span>
           </button>
 
           <button
             type="button"
-            @click="handleDeleteForever(item)"
-            class="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-500 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+            class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium text-rose-error hover:bg-rose-error-container/50 active:scale-95 transition-all"
             title="Delete permanently"
             aria-label="Delete permanently"
+            @click="handleDeleteForever(item)"
           >
-            <Trash2Icon class="w-3.5 h-3.5" />
+            <Trash2Icon class="w-4 h-4" />
             <span>Delete</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- List view -->
+    <!-- List view (clean stacked mobile card, horizontal desktop row) -->
     <div v-else-if="filteredItems.length > 0 && viewMode === 'list'" class="flex flex-col gap-2.5">
       <div
         v-for="item in filteredItems"
         :key="item.kind + '-' + item.id"
-        class="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-rose-surface border border-rose-border hover:border-rose-primary/40 hover:shadow-sm transition-all duration-150"
+        class="flex flex-col gap-3 p-4 rounded-2xl bg-rose-surface border border-rose-border/60 hover:bg-rose-surface-elevated transition-colors sm:flex-row sm:items-center sm:justify-between"
       >
-        <!-- Left: Icon & Meta -->
-        <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div class="p-2.5 rounded-lg shrink-0" :class="itemBgClass(item.kind)">
+        <!-- Left: Tonal Icon, Title, Countdown (mobile top-right), Meta -->
+        <div class="flex items-start gap-3.5 min-w-0 flex-1 sm:items-center">
+          <div class="p-2.5 rounded-2xl shrink-0" :class="itemBgClass(item.kind)">
             <component
               :is="itemIcon(item.kind)"
               class="w-5 h-5"
@@ -242,63 +239,71 @@
             />
           </div>
 
-          <div class="flex flex-col min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex min-w-0 items-center gap-2">
+                <span class="font-semibold text-rose-text text-base truncate">
+                  {{ item.title }}
+                </span>
+                <span
+                  v-if="item.kind === 'folder' && item.childCount > 0"
+                  class="hidden sm:inline-block shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-surface-alt text-rose-text-muted"
+                >
+                  Folder &bull; {{ item.childCount }} {{ item.childCount === 1 ? "item" : "items" }}
+                </span>
+              </div>
+
+              <!-- Mobile-only countdown pill (never wraps) -->
               <span
-                class="font-medium text-rose-text text-sm sm:text-base truncate max-w-xs sm:max-w-md lg:max-w-2xl"
+                class="sm:hidden shrink-0 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium"
+                :class="countdownBadgeClass(item.daysRemaining)"
               >
-                {{ item.title }}
-              </span>
-              <span
-                v-if="item.kind === 'folder' && item.childCount > 0"
-                class="px-2 py-0.5 rounded-md text-xs font-medium bg-rose-surface-alt text-rose-text-muted border border-rose-border"
-              >
-                Folder &bull; {{ item.childCount }} {{ item.childCount === 1 ? "item" : "items" }}
+                {{ item.daysRemaining }}d left
               </span>
             </div>
 
-            <div class="flex items-center gap-2 text-xs text-rose-text-muted mt-0.5 flex-wrap">
-              <span>Original: {{ formatLocation(item.originalFolderPath) }}</span>
-              <span>&bull;</span>
-              <span>Deleted {{ formatRelativeTime(item.trashedAt) }}</span>
+            <div
+              class="mt-0.5 flex flex-col gap-0.5 text-sm text-rose-text-muted sm:flex-row sm:items-center sm:gap-2"
+            >
+              <span class="truncate">{{ formatLocation(item.originalFolderPath) }}</span>
+              <span class="hidden sm:inline" aria-hidden="true">&bull;</span>
+              <span class="text-xs sm:text-sm"
+                >Deleted {{ formatRelativeTime(item.trashedAt) }}</span
+              >
             </div>
           </div>
         </div>
 
-        <!-- Right: Badges & Action Buttons -->
+        <!-- Right: Desktop countdown + full-width balanced actions on mobile -->
         <div
-          class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-rose-border/50"
+          class="flex items-center gap-2 shrink-0 pt-3 border-t border-rose-border/50 sm:pt-0 sm:border-t-0"
         >
-          <!-- Days Remaining Badge -->
           <span
-            class="px-2.5 py-1 rounded-full text-xs font-medium border"
+            class="hidden sm:inline-block shrink-0 whitespace-nowrap px-3 py-1 rounded-full text-xs font-medium"
             :class="countdownBadgeClass(item.daysRemaining)"
           >
             {{ item.daysRemaining }} {{ item.daysRemaining === 1 ? "day" : "days" }} left
           </span>
 
-          <!-- Actions -->
-          <div class="flex items-center gap-1.5">
-            <button
-              type="button"
-              @click="handleRestore(item)"
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-surface-alt hover:bg-rose-surface-alt/80 text-rose-text border border-rose-border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
-              title="Restore to original location"
-            >
-              <RotateCcwIcon class="w-3.5 h-3.5 text-rose-primary" />
-              <span>Restore</span>
-            </button>
+          <button
+            type="button"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-sm font-medium bg-rose-secondary-container text-rose-on-secondary-container hover:opacity-90 active:scale-95 transition-all"
+            title="Restore to original location"
+            @click="handleRestore(item)"
+          >
+            <RotateCcwIcon class="w-4 h-4" />
+            <span>Restore</span>
+          </button>
 
-            <button
-              type="button"
-              @click="handleDeleteForever(item)"
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-red-500 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
-              title="Delete permanently"
-            >
-              <Trash2Icon class="w-3.5 h-3.5" />
-              <span>Delete</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3.5 py-2 sm:py-1.5 rounded-full text-sm font-medium text-rose-error hover:bg-rose-error-container/50 active:scale-95 transition-all"
+            title="Delete permanently"
+            @click="handleDeleteForever(item)"
+          >
+            <Trash2Icon class="w-4 h-4" />
+            <span>Delete</span>
+          </button>
         </div>
       </div>
     </div>
@@ -308,11 +313,11 @@
       v-else-if="trashStore.trashedItems.length === 0"
       class="flex flex-col items-center justify-center py-24 text-center my-auto"
     >
-      <div class="p-4 rounded-full bg-rose-surface-alt border border-rose-border mb-4">
+      <div class="p-5 rounded-full bg-rose-surface-alt mb-4">
         <Trash2Icon class="w-10 h-10 text-rose-text-muted" />
       </div>
-      <h3 class="text-lg font-semibold text-rose-text">Trash is empty</h3>
-      <p class="text-sm text-rose-text-muted max-w-sm mt-1">
+      <h3 class="text-xl font-semibold text-rose-text">Trash is empty</h3>
+      <p class="text-sm text-rose-text-muted max-w-sm mt-1.5">
         Items you delete will appear here for 30 days before being permanently removed.
       </p>
     </div>
@@ -378,63 +383,51 @@ function goBack() {
 
 function itemIcon(kind: TrashableKind) {
   switch (kind) {
-    case "folder": {
+    case "folder":
       return FolderIcon;
-    }
-    case "doc": {
+    case "doc":
       return FileTextIcon;
-    }
-    case "note": {
+    case "note":
       return PenLineIcon;
-    }
-    case "todoList": {
+    case "todoList":
       return ListTodoIcon;
-    }
   }
 }
 
 function itemIconClass(kind: TrashableKind): string {
   switch (kind) {
-    case "folder": {
+    case "folder":
       return "text-rose-primary";
-    }
-    case "doc": {
-      return "text-rose-cream";
-    }
-    case "note": {
-      return "text-rose-purple";
-    }
-    case "todoList": {
-      return "text-rose-blue";
-    }
+    case "doc":
+      return "text-rose-type-doc";
+    case "note":
+      return "text-rose-type-note";
+    case "todoList":
+      return "text-rose-type-todo";
   }
 }
 
 function itemBgClass(kind: TrashableKind): string {
   switch (kind) {
-    case "folder": {
-      return "bg-rose-primary/10";
-    }
-    case "doc": {
-      return "bg-rose-cream/10";
-    }
-    case "note": {
-      return "bg-rose-purple/10";
-    }
-    case "todoList": {
-      return "bg-rose-blue/10";
-    }
+    case "folder":
+      return "bg-rose-primary-container";
+    case "doc":
+      return "bg-rose-type-doc-container";
+    case "note":
+      return "bg-rose-type-note-container";
+    case "todoList":
+      return "bg-rose-type-todo-container";
   }
 }
 
 function countdownBadgeClass(daysRemaining: number): string {
   if (daysRemaining <= 7) {
-    return "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20";
+    return "bg-rose-error-container text-rose-on-error-container";
   }
   if (daysRemaining <= 14) {
-    return "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20";
+    return "bg-rose-warning/15 text-rose-warning";
   }
-  return "bg-rose-surface-alt text-rose-text-muted border-rose-border";
+  return "bg-rose-surface-alt text-rose-text-muted";
 }
 
 function formatLocation(path: string[]): string {

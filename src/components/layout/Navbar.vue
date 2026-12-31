@@ -76,7 +76,7 @@ const vaultExists = computed(() => foldersStore.folders.some((f) => f.id === "va
 
 const navItems = computed(() => {
   const items = [
-    { icon: HomeIcon, label: "Home", name: "home", path: "/" },
+    { icon: HomeIcon, label: "Home", name: "home", path: "/dashboard" },
     { icon: FolderIcon, label: "Files", name: "files", path: "/files/folder" },
   ];
   if (vaultExists.value) {
@@ -93,8 +93,8 @@ const navItems = computed(() => {
 const emit = defineEmits<{ toggleMenu: [] }>();
 
 function isActive(path: string): boolean {
-  if (path === "/") {
-    return route.path === "/";
+  if (path === "/dashboard") {
+    return route.path === "/dashboard";
   }
   if (path === "/files/folder/Secure Vault") {
     return route.path.includes("/Secure Vault") || route.path.includes("/Secure%20Vault");

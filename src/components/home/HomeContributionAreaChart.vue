@@ -1,12 +1,12 @@
 <!-- src/components/home/HomeContributionAreaChart.vue -->
 <template>
   <div class="flex items-center justify-center">
-    <svg viewBox="0 0 260 260" class="w-full max-w-65 mx-auto" role="img" :aria-label="ariaLabel">
+    <svg viewBox="0 0 310 260" class="w-full max-w-78 mx-auto" role="img" :aria-label="ariaLabel">
       <line
         v-for="point in axisPoints"
         :key="`axis-${point.type}`"
-        :x1="center"
-        :y1="center"
+        :x1="centerX"
+        :y1="centerY"
         :x2="point.axisX"
         :y2="point.axisY"
         class="stroke-rose-border"
@@ -61,27 +61,30 @@ import type { DistributionSegment } from "@/composables/home/useContributionDist
 
 const { segments } = defineProps<{ segments: DistributionSegment[] }>();
 
-const VIEWBOX_SIZE = 260;
-const CENTER = VIEWBOX_SIZE / 2;
-const MAX_RADIUS = 78;
-const PERCENT_LABEL_RADIUS = 100;
+const VIEWBOX_WIDTH = 310;
+const VIEWBOX_HEIGHT = 260;
+const CENTER_X = VIEWBOX_WIDTH / 2;
+const CENTER_Y = VIEWBOX_HEIGHT / 2;
+const MAX_RADIUS = 72;
+const PERCENT_LABEL_RADIUS = 92;
 
-const center = CENTER;
+const centerX = CENTER_X;
+const centerY = CENTER_Y;
 
 function pointOnAxis(index: number, count: number, radius: number) {
   const angleDeg = index * (360 / count) - 90;
   const angleRad = (angleDeg * Math.PI) / 180;
   return {
-    x: CENTER + radius * Math.cos(angleRad),
-    y: CENTER + radius * Math.sin(angleRad),
+    x: CENTER_X + radius * Math.cos(angleRad),
+    y: CENTER_Y + radius * Math.sin(angleRad),
   };
 }
 
 function anchorFor(x: number): "start" | "middle" | "end" {
-  if (x > CENTER + 4) {
+  if (x > CENTER_X + 4) {
     return "start";
   }
-  if (x < CENTER - 4) {
+  if (x < CENTER_X - 4) {
     return "end";
   }
   return "middle";
@@ -93,7 +96,7 @@ const axisPoints = computed(() => {
     const axis = pointOnAxis(index, count, MAX_RADIUS);
     const value = pointOnAxis(index, count, (segment.percentage / 100) * MAX_RADIUS);
     const percentLabel = pointOnAxis(index, count, PERCENT_LABEL_RADIUS);
-    const isTop = percentLabel.y < CENTER - 20;
+    const isTop = percentLabel.y < CENTER_Y - 20;
     return {
       anchor: anchorFor(percentLabel.x),
       axisX: axis.x,

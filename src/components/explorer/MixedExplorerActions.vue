@@ -7,15 +7,22 @@ import {
   ListTodoIcon,
   PenLineIcon,
   PlusIcon,
+  Table2Icon,
   XIcon,
 } from "@lucide/vue";
 import { useFocusTrap } from "@vueuse/integrations/useFocusTrap";
+import { SHEETS_ENABLED } from "@/utils/features";
+
+const { shiftFabUp = false } = defineProps<{
+  shiftFabUp?: boolean;
+}>();
 
 const emit = defineEmits<{
   createFolder: [];
   createDoc: [];
   createNote: [];
   createTodo: [];
+  createSheet: [];
 }>();
 
 const fabOpen = ref(false);
@@ -60,6 +67,11 @@ function handleTodoClick() {
   desktopPopoverOpen.value = false;
   emit("createTodo");
 }
+function handleSheetClick() {
+  fabOpen.value = false;
+  desktopPopoverOpen.value = false;
+  emit("createSheet");
+}
 </script>
 
 <template>
@@ -94,29 +106,37 @@ function handleTodoClick() {
             class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleDocClick"
           >
-            <FileTextIcon class="w-4 h-4 text-rose-info" /> New doc
+            <FileTextIcon class="w-4 h-4 text-rose-type-doc" /> New doc
           </button>
           <button
             class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleNoteClick"
           >
-            <PenLineIcon class="w-4 h-4 text-rose-primary" /> New note
+            <PenLineIcon class="w-4 h-4 text-rose-type-note" /> New note
           </button>
           <button
             class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
             @click="handleTodoClick"
           >
-            <ListTodoIcon class="w-4 h-4 text-rose-success" /> New list
+            <ListTodoIcon class="w-4 h-4 text-rose-type-todo" /> New list
+          </button>
+          <button
+            v-if="SHEETS_ENABLED"
+            class="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm text-rose-text hover:bg-rose-surface-overlay focus:outline-none focus:bg-rose-surface-overlay transition-colors"
+            @click="handleSheetClick"
+          >
+            <Table2Icon class="w-4 h-4 text-rose-type-sheet" /> New sheet
           </button>
         </div>
       </Transition>
     </div>
   </div>
 
-  <!-- Mobile: speed-dial FAB, fixed above bottom nav -->
+  <!-- Mobile: speed-dial FAB, dynamically shifts above filter pills when horizontal space is tight -->
   <div
     ref="fabContainerRef"
-    class="mr-1 md:hidden absolute right-4 bottom-4 z-30 flex flex-col items-end gap-3"
+    class="mr-1 md:hidden absolute right-4 z-30 flex flex-col items-end gap-3 transition-[bottom] duration-200 ease-[var(--ease-m3-standard)] motion-reduce:transition-none"
+    :class="shiftFabUp ? 'bottom-20' : 'bottom-4'"
     @keydown.escape="fabOpen = false"
   >
     <Transition
@@ -134,11 +154,11 @@ function handleTodoClick() {
           >
           <button
             type="button"
-            class="w-11 h-11 rounded-full bg-rose-primary text-white shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary-hover"
+            class="w-11 h-11 rounded-full bg-rose-type-doc-container text-rose-type-doc shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-type-doc"
             aria-label="New doc"
             @click="handleDocClick"
           >
-            <FileTextIcon class="w-5 h-5 text-rose-cream" />
+            <FileTextIcon class="w-5 h-5" />
           </button>
         </div>
         <div class="flex items-center gap-2">
@@ -147,11 +167,11 @@ function handleTodoClick() {
           >
           <button
             type="button"
-            class="w-11 h-11 rounded-full bg-rose-surface-alt text-rose-text shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="w-11 h-11 rounded-full bg-rose-type-note-container text-rose-type-note shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-type-note"
             aria-label="New note"
             @click="handleNoteClick"
           >
-            <PenLineIcon class="w-5 h-5 text-rose-purple" />
+            <PenLineIcon class="w-5 h-5" />
           </button>
         </div>
         <div class="flex items-center gap-2">
@@ -160,11 +180,24 @@ function handleTodoClick() {
           >
           <button
             type="button"
-            class="w-11 h-11 rounded-full bg-rose-surface-alt text-rose-text shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
+            class="w-11 h-11 rounded-full bg-rose-type-todo-container text-rose-type-todo shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-type-todo"
             aria-label="New list"
             @click="handleTodoClick"
           >
-            <ListTodoIcon class="w-5 h-5 text-rose-blue" />
+            <ListTodoIcon class="w-5 h-5" />
+          </button>
+        </div>
+        <div v-if="SHEETS_ENABLED" class="flex items-center gap-2">
+          <span class="px-2 py-1 rounded-md bg-rose-surface text-rose-text text-sm shadow"
+            >New sheet</span
+          >
+          <button
+            type="button"
+            class="w-11 h-11 rounded-full bg-rose-type-sheet-container text-rose-type-sheet shadow-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-type-sheet"
+            aria-label="New sheet"
+            @click="handleSheetClick"
+          >
+            <Table2Icon class="w-5 h-5" />
           </button>
         </div>
         <div class="flex items-center gap-2">
