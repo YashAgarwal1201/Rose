@@ -1,6 +1,6 @@
 <!-- src/views/files/FilesView.vue -->
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { FoldersIcon } from "@lucide/vue";
 import FolderTree from "@/components/explorer/FolderTree.vue";
@@ -41,7 +41,35 @@ const { showToast } = useToast();
 const isDrawerOpen = ref(false);
 const listItemCounts = ref<Record<string, number>>({});
 const explorerGridRef = ref<InstanceType<typeof MixedExplorerGrid> | null>(null);
+const filesContainerRef = ref<HTMLElement | null>(null);
+const mobileFilterBarRef = ref<HTMLElement | null>(null);
+const shouldShiftFabUp = ref(false);
+let filterLayoutObserver: ResizeObserver | null = null;
 let activeLoadToken = 0;
+
+function updateFabPosition() {
+  const container = filesContainerRef.value;
+  const pill = mobileFilterBarRef.value;
+  if (!container || !pill) {
+    shouldShiftFabUp.value = false;
+    return;
+  }
+  // Reserve space for left margin (16px) + gap (12px) + FAB (40px) + right margin (20px)
+  const reservedSpace = 88;
+  shouldShiftFabUp.value = pill.scrollWidth > container.clientWidth - reservedSpace;
+}
+
+onMounted(() => {
+  filterLayoutObserver = new ResizeObserver(updateFabPosition);
+  if (filesContainerRef.value) filterLayoutObserver.observe(filesContainerRef.value);
+  if (mobileFilterBarRef.value) filterLayoutObserver.observe(mobileFilterBarRef.value);
+  updateFabPosition();
+});
+
+onBeforeUnmount(() => {
+  filterLayoutObserver?.disconnect();
+  filterLayoutObserver = null;
+});
 
 type FilesFilterMode = "all" | "doc" | "note" | "todo" | "sheet";
 const VALID_FILTERS: FilesFilterMode[] = ["all", "doc", "note", "todo", "sheet"];
@@ -571,8 +599,11 @@ useKeyboardShortcuts([
 ]);
 </script>
 <template>
-  <div class="flex h-full relative">
-    <aside class="hidden md:block w-64 border-r border-rose-border p-4 overflow-y-auto shrink-0">
+  <div ref="filesContainerRef" class="flex h-full relative">
+    <aside
+      v-if="!isVaultLocked"
+      class="hidden md:block w-64 border-r border-rose-border p-4 overflow-y-auto shrink-0"
+    >
       <h2 class="text-lg font-semibold text-rose-text mb-3">Folders</h2>
       <FolderTree
         :active-folder-id="currentFolderId ?? null"
@@ -581,7 +612,7 @@ useKeyboardShortcuts([
       />
     </aside>
 
-    <FolderTreeDrawer :is-open="isDrawerOpen" @close="isDrawerOpen = false">
+    <FolderTreeDrawer v-if="!isVaultLocked" :is-open="isDrawerOpen" @close="isDrawerOpen = false">
       <FolderTree
         :active-folder-id="currentFolderId ?? null"
         @select="handleMobileSelect"
@@ -663,6 +694,7 @@ useKeyboardShortcuts([
               <FoldersIcon class="w-4 h-4" />
             </button>
             <MixedExplorerActions
+              :shift-fab-up="shouldShiftFabUp"
               @create-folder="explorerGridRef?.startCreate('folder')"
               @create-todo="explorerGridRef?.startCreate('todo')"
               @create-note="explorerGridRef?.startCreate('note')"
@@ -685,13 +717,15 @@ useKeyboardShortcuts([
         />
       </template>
     </main>
-    <!-- Mobile floating filter pills (kept left of the + FAB so they never overlap) -->
+    <!-- Mobile floating filter pills: side-by-side when space fits, centered below shifted FAB otherwise -->
     <div
       v-if="!isVaultLocked"
-      class="md:hidden absolute bottom-4 left-4 right-20 z-20 flex justify-start"
+      class="md:hidden absolute bottom-4 z-20 flex"
+      :class="shouldShiftFabUp ? 'inset-x-4 justify-center' : 'left-4 justify-start'"
     >
       <div
-        class="flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-rose-border bg-rose-surface/85 p-1.5 shadow-lg backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        ref="mobileFilterBarRef"
+        class="flex items-center gap-1 whitespace-nowrap rounded-full border border-rose-border bg-rose-surface/85 p-1.5 shadow-lg backdrop-blur-md"
       >
         <button
           class="px-3 py-1.5 rounded-full text-xs font-medium transition-colors"

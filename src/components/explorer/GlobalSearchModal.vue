@@ -246,6 +246,8 @@ function selectResult(index: number) {
         router.push({ name: "files-note", params: { pathMatch: result.path } });
       } else if (result.type === "doc") {
         router.push({ name: "files-doc", params: { pathMatch: result.path } });
+      } else if (result.type === "sheet") {
+        router.push({ name: "sheets-sheet", params: { id: result.id } });
       }
     }, 100);
   }

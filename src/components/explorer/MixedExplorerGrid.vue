@@ -177,16 +177,16 @@ function itemIconClass(kind: ItemKind): string {
       return "text-rose-primary";
     }
     case "doc": {
-      return "text-rose-cream";
+      return "text-rose-type-doc";
     }
     case "note": {
-      return "text-rose-purple";
+      return "text-rose-type-note";
     }
     case "todo": {
-      return "text-rose-blue";
+      return "text-rose-type-todo";
     }
     case "sheet": {
-      return "text-rose-green";
+      return "text-rose-type-sheet";
     }
   }
 }
