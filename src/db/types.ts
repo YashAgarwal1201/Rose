@@ -89,8 +89,8 @@ export type LinkedDocOpenBehavior = "split" | "tab" | "new-browser-tab";
 export interface AppSettings {
   id: 1;
   username: string | null;
-  onboardingCompleted: boolean;
-  onboardingStep: number;
+  onboardingCompleted?: boolean;
+  onboardingStep?: number;
   showActivityChart?: boolean;
   linkedDocOpenBehavior?: LinkedDocOpenBehavior;
   vaultPinSalt?: string | null;

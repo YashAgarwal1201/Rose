@@ -128,21 +128,6 @@
             </button>
           </div>
         </SettingsRow>
-
-        <SettingsRow
-          label="Replay onboarding"
-          description="Go through the welcome setup again."
-          v-slot="{ descriptionId }"
-        >
-          <button
-            type="button"
-            :aria-describedby="descriptionId"
-            class="px-4 py-1.5 rounded-full bg-rose-secondary-container text-rose-on-secondary-container text-sm sm:text-base font-medium hover:opacity-90 transition-opacity motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-primary"
-            @click="handleReplayOnboarding"
-          >
-            Replay
-          </button>
-        </SettingsRow>
       </SettingsSection>
 
       <!-- Data & Storage -->
@@ -232,7 +217,7 @@
 
         <SettingsRow
           label="Reset app completely"
-          description="Deletes everything, including your profile. Onboarding starts over."
+          description="Deletes everything, including your profile and preferences."
           v-slot="{ descriptionId }"
         >
           <button
@@ -362,8 +347,8 @@
               </button>
             </div>
             <p class="text-sm text-rose-text-muted mb-4">
-              This permanently deletes all folders, todos, docs, and your profile/preferences on
-              this device. You'll go through onboarding again. This can't be undone.
+              This permanently deletes all folders, lists, notes, docs, sheets, and your
+              profile/preferences on this device. This can't be undone.
             </p>
             <label for="reset-confirm-input" class="block text-xs text-rose-text-muted mb-1.5">
               Type <span class="font-mono font-semibold text-rose-text">RESET</span> to confirm
@@ -521,19 +506,6 @@ async function moveTodoStatus(index: number, delta: -1 | 1) {
     next.splice(target, 0, moved);
     await settingsStore.updateTodoStatuses(next);
   }
-}
-
-async function handleReplayOnboarding() {
-  const confirmed = await confirm({
-    confirmLabel: "Replay",
-    message: "This takes you back through the welcome setup. Your data won't be affected.",
-    title: "Replay onboarding?",
-  });
-  if (!confirmed) {
-    return;
-  }
-  await settingsStore.resetOnboarding();
-  await router.push({ name: "onboarding" });
 }
 
 async function handleClearContent() {

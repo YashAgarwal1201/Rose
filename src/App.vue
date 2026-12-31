@@ -12,7 +12,7 @@
     </a>
 
     <div
-      v-if="router.currentRoute.value.name !== 'onboarding'"
+      v-if="router.currentRoute.value.name !== 'landing'"
       class="w-full md:w-20 h-16 md:h-full shrink-0"
     >
       <Navbar @toggle-menu="isMenuOpen = true" />

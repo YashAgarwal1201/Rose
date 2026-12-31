@@ -37,8 +37,6 @@ function createDefaultSettings(): AppSettings {
     createdAt: Date.now(),
     id: SETTINGS_ID,
     linkedDocOpenBehavior: "split",
-    onboardingCompleted: false,
-    onboardingStep: 0,
     showActivityChart: true,
     closeModalOnBackdrop: true,
     username: null,
@@ -47,8 +45,6 @@ function createDefaultSettings(): AppSettings {
 
 export const useSettingsStore = defineStore("settings", () => {
   const username = ref<string | null>(null);
-  const onboardingCompleted = ref(false);
-  const onboardingStep = ref(0);
   const showActivityChart = ref(true);
   const linkedDocOpenBehavior = ref<LinkedDocOpenBehavior>("split");
   const todoStatuses = ref<TodoStatusConfig[]>(DEFAULT_TODO_STATUSES.map((s) => ({ ...s })));
@@ -57,8 +53,6 @@ export const useSettingsStore = defineStore("settings", () => {
 
   function applySettings(settings: AppSettings) {
     username.value = settings.username;
-    onboardingCompleted.value = settings.onboardingCompleted;
-    onboardingStep.value = settings.onboardingStep;
     showActivityChart.value = settings.showActivityChart ?? true;
     linkedDocOpenBehavior.value = settings.linkedDocOpenBehavior ?? "split";
     todoStatuses.value = normalizeTodoStatuses(settings.todoStatuses);
@@ -90,16 +84,8 @@ export const useSettingsStore = defineStore("settings", () => {
     await persist({ username: trimmed });
   }
 
-  async function setOnboardingStep(step: number) {
-    await persist({ onboardingStep: step });
-  }
-
   async function toggleActivityChart() {
     await persist({ showActivityChart: !showActivityChart.value });
-  }
-
-  async function completeOnboarding() {
-    await persist({ onboardingCompleted: true, onboardingStep: 0 });
   }
 
   async function setLinkedDocOpenBehavior(behavior: LinkedDocOpenBehavior) {
@@ -118,24 +104,14 @@ export const useSettingsStore = defineStore("settings", () => {
     await persist({ todoStatuses: DEFAULT_TODO_STATUSES.map((s) => ({ ...s })) });
   }
 
-  // Used by the "Replay onboarding" button and by "Reset app completely".
-  async function resetOnboarding() {
-    await persist({ onboardingCompleted: false, onboardingStep: 0 });
-  }
-
   return {
     closeModalOnBackdrop,
-    completeOnboarding,
     isLoaded,
     linkedDocOpenBehavior,
     loadSettings,
-    onboardingCompleted,
-    onboardingStep,
-    resetOnboarding,
     resetTodoStatuses,
     setCloseModalOnBackdrop,
     setLinkedDocOpenBehavior,
-    setOnboardingStep,
     showActivityChart,
     todoStatuses,
     toggleActivityChart,

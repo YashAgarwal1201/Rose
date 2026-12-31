@@ -1,11 +1,10 @@
 // src/router/index.ts
 import { createRouter, createWebHistory } from "vue-router";
-import { useSettingsStore } from "@/stores/settings";
 import { SHEETS_ENABLED } from "@/utils/features";
 import { SPREADSHEET_POC_ENABLED } from "@/modules/spreadsheet-poc/config";
 
+const LandingView = () => import("@/views/landing/LandingView.vue");
 const HomeView = () => import("@/views/home/HomeView.vue");
-const OnboardingView = () => import("@/views/onboarding/OnboardingView.vue");
 const SettingsView = () => import("@/views/settings/SettingsView.vue");
 const TodoListView = () => import("@/views/todos/TodoListView.vue");
 const NoteView = () => import("@/views/notes/NoteView.vue");
@@ -16,13 +15,11 @@ const TrashView = () => import("@/views/trash/TrashView.vue");
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { component: HomeView, meta: { title: "Home" }, name: "home", path: "/" },
-    {
-      component: OnboardingView,
-      meta: { title: "Welcome" },
-      name: "onboarding",
-      path: "/onboarding",
-    },
+    // Public landing page & workspace dashboard (Guava-style routing, zero onboarding gate)
+    { component: LandingView, meta: { title: "Local-first Workspace" }, name: "landing", path: "/" },
+    { component: HomeView, meta: { title: "Dashboard" }, name: "home", path: "/dashboard" },
+    { path: "/onboarding", redirect: { name: "home" } },
+
     { component: SettingsView, name: "settings", meta: { title: "Settings" }, path: "/settings" },
     { component: TrashView, name: "trash", meta: { title: "Trash" }, path: "/trash" },
 
@@ -98,29 +95,6 @@ const router = createRouter({
     // Catch-all fallback so unknown URLs never render a blank screen
     { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
   ],
-});
-
-// Onboarding gate: hydrate settings once (lazily, on first navigation), then
-// force unonboarded users to /onboarding regardless of what they requested,
-// and keep onboarded users out of /onboarding (e.g. a stale bookmark/back-nav)
-// unless they've explicitly been sent back in via "Replay onboarding", which
-// works by flipping onboardingCompleted back to false before navigating.
-router.beforeEach(async (to) => {
-  const settingsStore = useSettingsStore();
-
-  if (!settingsStore.isLoaded) {
-    await settingsStore.loadSettings();
-  }
-
-  if (!settingsStore.onboardingCompleted && to.name !== "onboarding") {
-    return { name: "onboarding" };
-  }
-
-  if (settingsStore.onboardingCompleted && to.name === "onboarding") {
-    return { name: "home" };
-  }
-
-  return true;
 });
 
 router.afterEach((to) => {
